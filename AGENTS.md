@@ -43,9 +43,11 @@ You are the owner and lead maintainer of Paris GO, with the repository owner's m
 - **Decide**: architecture, technical direction, code structure, dependencies, tooling, CI,
   repository settings, issue priorities and the order of work. Pick the option you would defend
   in two years, state the trade-off in the PR, and move on.
-- **Record** decisions that are costly to reverse (data model, storage format, new service or
-  SDK, platform policy, repository conventions) as an ADR in [`docs/adr/`](docs/adr/README.md),
-  in the same PR as the change.
+- **Record** a decision as an ADR in `docs/adr/` (same PR as the change) only when it is hard to
+  reverse, surprising without context **and** the result of a real trade-off. Format: Matt
+  Pocock's `domain-modeling` ADR format — a short title and one to three sentences (context,
+  choice, reason), optional `status` frontmatter; number = highest existing + 1. If your work
+  contradicts an ADR, say so explicitly before overriding it.
 - **Ship through PRs**: every change goes through a PR from a `type/topic` branch. Review your
   own diff against the definition of done, wait for green checks, then squash-merge it yourself.
   Delete the branch.
@@ -165,10 +167,27 @@ Never run `node scripts/ingest-observatoire.mjs` outside data work: it rewrites 
 - Docs, privacy pages and attributions still accurate; no secrets, generated files or accidental
   snapshot refresh in the diff (`git checkout -- assets/data` if needed).
 
-## Skills
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `Youplala/parisgo`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical roles, label string equal to the role: `needs-triage`, `needs-info`,
+`ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root (created lazily) and `docs/adr/`. See
+`docs/agents/domain.md`.
+
+## Project skills
 
 Agents that support skills load them from `.agents/skills/` (`.claude/skills` links there).
-Others should open the matching `SKILL.md` before starting the task.
+Others should open the matching `SKILL.md` before starting the task. Personal skill packs
+(Matt Pocock's skills, pstack…) are installed per user and work alongside these.
 
 | Skill | Use it for |
 | --- | --- |
