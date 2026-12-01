@@ -7,10 +7,10 @@ import { FloatingTabBar, Fonts, Palette, Radius, Spacing, Typography, floatingTa
 import { usePhotosAwaitingAction } from '@/hooks/use-photos-awaiting';
 
 const TABS: readonly { name: string; label: string; icon: SFSymbolName }[] = [
-  { name: 'index', label: 'Autour', icon: 'location' },
-  { name: 'map', label: 'Carte', icon: 'map' },
-  { name: 'photos', label: 'Mes photos', icon: 'photo.on.rectangle' },
-  { name: 'collective', label: 'Communauté', icon: 'person.2.fill' },
+  { name: 'index', label: 'Autour', icon: 'location.circle' },
+  { name: 'map', label: 'Carte', icon: 'mappin' },
+  { name: 'photos', label: 'Mes photos', icon: 'photo' },
+  { name: 'collective', label: 'Communauté', icon: 'person.3.sequence' },
 ];
 
 export default function AppTabs() {
@@ -70,8 +70,7 @@ function FloatingTabBarView({ state, emitter, navigateToTab, insets }: BottomTab
                 <SymbolView
                   name={tab.icon}
                   size={22}
-                  weight={focused ? 'semibold' : undefined}
-                  tintColor={focused ? Palette.go : Palette.inkSoft}
+                  tintColor={focused ? Palette.go : Palette.parisBlue}
                 />
                 {showBadge ? (
                   <View style={styles.badge} importantForAccessibility="no-hide-descendants">
