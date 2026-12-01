@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse de pousser une branche mal nommée. Voir CONTRIBUTING.md.
+branch=$(git symbolic-ref --quiet --short HEAD) || exit 0
+exec node scripts/lint-commit.mjs --branch "$branch"
