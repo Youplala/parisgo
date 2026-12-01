@@ -13,7 +13,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   /** Le maximum dans ce rayon, puis décroissance douce : trouver le bon quartier rapporte déjà. */
   const PERFECT_RADIUS = 25;
   const DECAY_METRES = 1600;
-  const SITE_URL = 'https://youplala.github.io/Paris-GO/';
+  const SITE_URL = 'https://youplala.github.io/parisgo/';
   const FICHE_URL = 'https://observatoire-photo.paris/map#/fiche/';
   const STORE_KEY = 'parisgo-jeu-v1';
   const PARIS = [[2.2242, 48.8156], [2.4699, 48.9022]];
