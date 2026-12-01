@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 
@@ -54,6 +54,19 @@ test('la barre Android garde les quatre onglets, la navigation et la pastille co
     expect(photos.findAllByType(Text).map(({ props }) => props.children)).toEqual([2, 'Mes photos']);
   } finally {
     mockAwaiting = 0;
+    await act(async () => { renderer.unmount(); });
+  }
+});
+
+test('la zone système Android masque le contenu défilant et laisse passer les gestes', async () => {
+  let renderer!: ReturnType<typeof create>;
+  await act(async () => { renderer = create(<AppTabs />); });
+  try {
+    expect(renderer.root.findAll((node) => node.props.pointerEvents === 'none').some(({ props }) => {
+      const style = StyleSheet.flatten(props.style);
+      return style?.bottom === 0 && style.height === 24 && Boolean(style.backgroundColor);
+    })).toBe(true);
+  } finally {
     await act(async () => { renderer.unmount(); });
   }
 });

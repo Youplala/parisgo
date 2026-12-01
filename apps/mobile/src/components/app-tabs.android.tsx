@@ -43,7 +43,8 @@ function FloatingTabBarView({ state, emitter, navigateToTab, insets }: BottomTab
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.wrap, { bottom: floatingTabBarTop(insets.bottom) - FloatingTabBar.height }]}>
+      style={[styles.wrap, { paddingBottom: floatingTabBarTop(insets.bottom) - FloatingTabBar.height }]}>
+      <View pointerEvents="none" style={[styles.systemInset, { height: insets.bottom }]} />
       <View role="tablist" style={styles.bar}>
         {state.routes.map((route, index) => {
           const tab = TABS.find((candidate) => candidate.name === route.name);
@@ -78,7 +79,11 @@ function FloatingTabBarView({ state, emitter, navigateToTab, insets }: BottomTab
                   </View>
                 ) : null}
               </View>
-              <Text numberOfLines={1} style={[styles.label, focused && styles.labelActive]}>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={[styles.label, focused && styles.labelActive]}>
                 {tab.label}
               </Text>
             </Pressable>
@@ -90,10 +95,12 @@ function FloatingTabBarView({ state, emitter, navigateToTab, insets }: BottomTab
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: Spacing.three, right: Spacing.three },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  systemInset: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: Palette.fog },
   bar: {
     height: FloatingTabBar.height,
-    paddingHorizontal: Spacing.one,
+    marginHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.twoHalf,
     borderRadius: Radius.pill,
     backgroundColor: Palette.white,
     borderWidth: StyleSheet.hairlineWidth,
@@ -106,7 +113,16 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   indicator: { width: 52, height: 30, alignItems: 'center', justifyContent: 'center' },
   indicatorFill: { ...StyleSheet.absoluteFill, borderRadius: Radius.pill, backgroundColor: Palette.goSoft },
-  label: { ...Typography.caption, fontSize: 12, lineHeight: 16, color: Palette.inkSoft, fontFamily: Fonts.sans },
+  label: {
+    ...Typography.caption,
+    maxWidth: '100%',
+    fontSize: 12,
+    lineHeight: 16,
+    includeFontPadding: false,
+    textAlign: 'center',
+    color: Palette.inkSoft,
+    fontFamily: Fonts.sans,
+  },
   labelActive: { color: Palette.go, fontWeight: '700' },
   badge: {
     position: 'absolute',
