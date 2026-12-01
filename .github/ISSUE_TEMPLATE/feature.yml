@@ -1,7 +1,7 @@
 name: ✨ Proposer une idée
 description: Une fonctionnalité ou une amélioration pour Paris GO.
 title: "feat: "
-labels: [enhancement]
+labels: [enhancement, needs-triage]
 body:
   - type: textarea
     id: problem
