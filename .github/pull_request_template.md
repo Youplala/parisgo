@@ -1,4 +1,4 @@
-<!-- Titre au format Conventional Commits, par exemple « feat(map): afficher la grille de 1970 ». -->
+<!-- Titre en anglais au format Conventional Commits, par exemple « feat(map): show the 1970 grid ». -->
 
 ## Changement
 

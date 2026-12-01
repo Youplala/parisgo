@@ -47,14 +47,15 @@ Ajoutez un test à chaque correction de bug et à chaque comportement nouveau :
 
 ## Commits et branches
 
-Le dépôt suit [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/). Les hooks
+Le dépôt suit [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/), en
+anglais. Les hooks
 `commit-msg` et `pre-push` le vérifient en local, et la CI contrôle le titre de la PR, le nom de
 la branche et chaque commit.
 
 ```text
-type(scope): description à l'infinitif, en français, sans point final
+type(scope): short imperative summary in English, no final period
 
-Corps facultatif : le pourquoi du changement, pas le comment.
+Optional body, in English: why the change, not how.
 ```
 
 | Type | Usage |
@@ -75,8 +76,8 @@ Scopes courants : `map`, `camera`, `submission`, `fieldbook`, `photos`, `walks`,
 `onboarding`, `data`, `site`, `parisdle`, `ios`, `android`, `deps`. Un `!` après le scope
 (`feat(data)!:`) signale un changement incompatible.
 
-Les branches partent de `main` et se nomment `type/sujet-en-kebab-case`, par exemple
-`feat/import-gps` ou `fix/depot-retour`.
+Les branches partent de `main` et se nomment `type/sujet-en-kebab-case` en anglais, par
+exemple `feat/photo-gps-import` ou `fix/submission-receipt`.
 
 L'historique public ne mentionne aucun assistant de code : ni dans les commits, ni dans les
 branches, ni dans les PR (pas de ligne `Co-Authored-By` automatique).
@@ -99,4 +100,5 @@ branches, ni dans les PR (pas de ligne `Co-Authored-By` automatique).
 - **Droits** : la licence MIT couvre le code, pas les photographies ni les données de
   l'Observatoire. Conservez les attributions existantes.
 - **Secrets** : rien dans le dépôt, rien dans une variable `EXPO_PUBLIC_*`.
-- **Langue** : l'interface, la documentation et les messages de commit sont en français.
+- **Langue** : l'interface et la documentation sont en français ; les messages de commit, les
+  titres de PR et les noms de branches sont en anglais.
