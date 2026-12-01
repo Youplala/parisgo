@@ -33,10 +33,10 @@ téléphone, puis compare les deux époques. L'application accompagne la campagn
 l'[Observatoire photo participatif des paysages parisiens](https://observatoire-photo.paris/),
 animée par le CAUE de Paris : vos photos peuvent y être déposées, en toute transparence.
 
-| | | | | |
-|:-:|:-:|:-:|:-:|:-:|
-| <img src="site/assets/screenshots/app/autour.jpg" width="160" alt="Accueil : la mission du jour dans le 4e arrondissement"> | <img src="site/assets/screenshots/app/camera.jpg" width="160" alt="Viseur : la photo de 1970 en transparence sur la caméra"> | <img src="site/assets/screenshots/app/point-de-vue.jpg" width="160" alt="Comparaison avant/après avenue Ledru-Rollin"> | <img src="site/assets/screenshots/app/mes-photos.jpg" width="160" alt="Mes photos : balades, statuts de dépôt et badges"> | <img src="site/assets/screenshots/app/collectif.jpg" width="160" alt="Communauté : contributeurs et dernières photos refaites"> |
-| Autour de vous | Le viseur | Avant / après | Mes photos | La communauté |
+| | | | | | |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="site/assets/screenshots/app/autour.jpg" width="140" alt="Accueil : la mission du jour dans le 4e arrondissement"> | <img src="site/assets/screenshots/app/carte.jpg" width="140" alt="Carte : la grille des carrés de 1970 sur tout Paris"> | <img src="site/assets/screenshots/app/camera.jpg" width="140" alt="Viseur : la photo de 1970 en transparence sur la caméra"> | <img src="site/assets/screenshots/app/point-de-vue.jpg" width="140" alt="Avant/après : entrée du parc Georges-Brassens, 1970 et 2026"> | <img src="site/assets/screenshots/app/mes-photos.jpg" width="140" alt="Mes photos : balades, photos à contribuer et badges"> | <img src="site/assets/screenshots/app/collectif.jpg" width="140" alt="Communauté : les plus actifs et les dernières photos refaites"> |
+| Autour de vous | La carte de 1970 | Le viseur | Avant / après | Mes photos | La communauté |
 
 ## Fonctionnalités
 
