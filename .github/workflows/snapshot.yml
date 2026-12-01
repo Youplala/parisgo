@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
       - name: Tester le contrat de source et le garde-fou vie privée
         run: npm run data:test
@@ -54,5 +54,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/data/observatoire-snapshot.json
-          git commit -m "Instantané du $(date -u +%Y-%m-%d) : ${reprises} reprises, ${carres} quartiers ouverts"
+          git commit -m "chore(data): actualiser l'instantané du $(date -u +%Y-%m-%d)" \
+            -m "Relevé quotidien automatique. Dernier état : ${reprises} reprises, ${carres} quartiers ouverts."
           git push

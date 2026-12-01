@@ -9,6 +9,7 @@ on:
       - "scripts/data/parisdle-mission-archives.json"
       - "src/utils/community-stats.ts"
       - ".github/workflows/pages.yml"
+      - ".nvmrc"
   # L'instantané quotidien est poussé avec le jeton du workflow, qui ne déclenche pas d'autre
   # workflow sur push : on redéploie quand il se termine, pour que le jeu suive les reprises.
   workflow_run:
@@ -39,7 +40,7 @@ jobs:
       - name: Configurer Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - name: Régénérer les données du jeu et de la page d'accueil
         # Liste blanche de champs publics, depuis l'instantané déjà contrôlé par snapshot.yml.
         run: node scripts/build-game-data.mjs
