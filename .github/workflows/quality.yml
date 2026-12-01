@@ -1,18 +1,52 @@
-name: Qualité de la pull request
+name: Qualité
 
 on:
   pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+  push:
     branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.event.pull_request.number }}
+  group: quality-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  conventions:
+    name: Conventions Git
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Récupérer le code et son historique
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Vérifier le titre, la branche et les commits
+        # Valeurs passées par l'environnement : un titre de PR n'est jamais interpolé dans le script.
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/lint-commit.mjs --title "$PR_TITLE"
+          node scripts/lint-commit.mjs --branch "$HEAD_REF"
+          node scripts/lint-commit.mjs --range "$BASE_SHA..$HEAD_SHA"
+
   verifier:
+    name: TypeScript, lint, tests et export iOS
+    if: github.event_name == 'push' || github.event.action != 'edited'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -23,14 +57,14 @@ jobs:
       - name: Installer Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Installer les dépendances verrouillées
         run: npm ci
 
       - name: Vérifier TypeScript
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Vérifier le lint
         run: npm run lint
@@ -39,4 +73,4 @@ jobs:
         run: npm test -- --runInBand
 
       - name: Exporter le bundle iOS JavaScript
-        run: npx expo export --platform ios --no-bytecode --output-dir /tmp/reprise-ios-export
+        run: npm run export:ios
