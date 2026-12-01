@@ -8,7 +8,7 @@ test('accepte les en-têtes Conventional Commits du dépôt', () => {
     'feat(map): afficher la grille de 1970',
     'fix: corriger le retour du dépôt',
     'build(deps)!: passer à Expo SDK 59',
-    "chore(data): actualiser l'instantané du 2026-12-01\n\nRelevé quotidien automatique.",
+    "chore(data): refresh snapshot for 2026-12-01\n\nAutomated daily refresh.",
     'Merge pull request #12 from Youplala/feat/carte',
     'Revert "feat(map): afficher la grille de 1970"',
   ]) assert.deepEqual(checkMessage(message), [], message);

@@ -54,6 +54,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/data/observatoire-snapshot.json
-          git commit -m "chore(data): actualiser l'instantané du $(date -u +%Y-%m-%d)" \
-            -m "Relevé quotidien automatique. Dernier état : ${reprises} reprises, ${carres} quartiers ouverts."
+          git commit -m "chore(data): refresh snapshot for $(date -u +%Y-%m-%d)" \
+            -m "Automated daily refresh: ${reprises} recaptures published, ${carres} squares opened."
           git push
