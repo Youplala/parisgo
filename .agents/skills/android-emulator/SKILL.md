@@ -30,7 +30,7 @@ fail transiently: retry. Gradle builds are disk-hungry; check `df -h` first.
 ## Pointing the app at another Metro
 
 Write `debug_http_host=localhost:PORT` in
-`shared_prefs/fr.youplala.repriseparis_preferences.xml` (via `adb shell run-as`), then
+`shared_prefs/fr.youplala.parisgo_preferences.xml` (via `adb shell run-as`), then
 `adb reverse tcp:PORT tcp:PORT`.
 
 ## Test data
@@ -46,7 +46,7 @@ AsyncStorage is `databases/RKStorage`, table `catalystLocalStorage`. Store value
 ## Debugging the official-form WebView
 
 ```bash
-adb shell pidof fr.youplala.repriseparis
+adb shell pidof fr.youplala.parisgo
 adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>
 ```
 
