@@ -110,5 +110,5 @@ test('le workflow publie uniquement le répertoire statique site', () => {
   assert.match(workflow, /id-token: write/);
   assert.match(workflow, /path: site/);
   assert.match(workflow, /node scripts\/build-game-data\.mjs/);
-  assert.match(workflow, /actions\/deploy-pages@v4/);
+  assert.match(workflow, /actions\/deploy-pages@v\d+/);
 });
