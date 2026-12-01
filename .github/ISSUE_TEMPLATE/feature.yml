@@ -1,0 +1,23 @@
+name: ✨ Proposer une idée
+description: Une fonctionnalité ou une amélioration pour Paris GO.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Le besoin
+      description: Quel problème cette idée résout-elle ? Pour qui ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: La proposition
+      description: Comment imaginez-vous la solution ?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées

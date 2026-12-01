@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Signaler une faille de sécurité
+    url: https://github.com/Youplala/parisgo/security/advisories/new
+    about: En privé, jamais dans une issue publique.
+  - name: 📷 Observatoire photo participatif
+    url: https://observatoire-photo.paris/
+    about: Questions sur le formulaire officiel, la modération ou les données publiées (CAUE de Paris).
+  - name: 💬 Assistance Paris GO
+    url: https://youplala.github.io/Paris-GO/support/
+    about: Aide à l'utilisation de l'application.
