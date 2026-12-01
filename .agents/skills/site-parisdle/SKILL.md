@@ -1,0 +1,44 @@
+---
+name: site-parisdle
+description: The Paris GO public site (GitHub Pages, site/) and Parisdle, the daily 1970 geo-guessing game — structure, data generation, design identity, privacy and copy facts. Use for any change under site/ or scripts/build-game-data.mjs.
+---
+
+# Public site and Parisdle
+
+- `site/index.html` + `site/assets/site.{css,js}`: landing in four parts (before/after hero
+  slider, mission with the live 250 m grid, the app told through iPhone screenshots, the game).
+  Data: `site/assets/data/vitrine.json`.
+- `site/play/`: **Parisdle**. A 1970 photo, a map of Paris, guess the exact spot; the reveal is
+  the before/after slider. `/daily/` redirects to the daily game. Daily numbering starts at
+  `EPOCH` in `site/play/daily.mjs` (currently 2026-11-24): set it to the public launch date.
+- `scripts/build-game-data.mjs` generates `site/play/photos.json` and `vitrine.json` from the
+  snapshot with a field allowlist; `pages.yml` reruns it on every deploy and after each daily
+  snapshot. Names are always « Prénom I. » (`tests/site-game.test.mjs` enforces it).
+- Map: MapLibre GL JS vendored in `site/play/vendor/` (the only lint exclusion) with OpenFreeMap
+  tiles: no API key, no tracking. System fonts only (Avenir Next Condensed, New York); palette
+  from `src/constants/theme.ts`. No Google Fonts or remote fonts.
+- Pages use absolute `/Paris-GO/` paths and canonical URLs on `youplala.github.io/Paris-GO`
+  (`tests/site-pages.test.mjs`). Do not change them without a planned site migration.
+
+## Design identity
+
+Keep Parisdle's own look: 1970 slide mount, « Plan de Paris » card, result stamps, « un bout
+d'aujourd'hui » hint, « Y aller » menu (Plans, Google Maps, Citymapper). It was inspired by
+TimeGuessr's flow; never copy its UI.
+
+## Security
+
+No `console.*` output and no debug globals in shipped site code; keep the browser console empty
+during a game. The game is client-side, so answers are in `photos.json` and cheating is possible.
+Planned, not built: a small server (Cloudflare Worker or VPS) that keeps answers, proxies images
+and signs scores.
+
+## Copy facts
+
+- The Observatoire campaign was extended by six months beyond 30 November 2026: never announce an
+  end date.
+- iOS and Android are both « bientôt » on the stores.
+- A friendly independent web version of the Observatoire exists
+  (`https://paris-1970-2026.legras.me/`, by Cyrille Legras, still a mockup): link it with a
+  button, never print the raw URL.
+- Backlog: anti-cheat server; « carnet de tampons » (one stamp per arrondissement).
