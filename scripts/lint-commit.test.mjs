@@ -8,6 +8,7 @@ test('accepte les en-têtes Conventional Commits du dépôt', () => {
     'feat(map): afficher la grille de 1970',
     'fix: corriger le retour du dépôt',
     'build(deps)!: passer à Expo SDK 59',
+    'chore: release 1.1.0',
     "chore(data): refresh snapshot for 2026-12-01\n\nAutomated daily refresh.",
     'Merge pull request #12 from Youplala/feat/carte',
     'Revert "feat(map): afficher la grille de 1970"',
@@ -36,7 +37,7 @@ test('ignore les commentaires que Git ajoute au message', () => {
 });
 
 test('impose type/sujet aux branches, sauf automatisations', () => {
-  for (const name of ['feat/import-gps', 'fix/depot-retour', 'docs/readme', 'main', 'dependabot/npm_and_yarn/expo-58.1.1']) {
+  for (const name of ['feat/import-gps', 'fix/depot-retour', 'docs/readme', 'main', 'dependabot/npm_and_yarn/expo-58.1.1', 'release-please--branches--main--components--parisgo']) {
     assert.deepEqual(checkBranch(name), [], name);
   }
   for (const name of ['import-gps', 'Feat/import', 'feat/Import_GPS', 'claude/ios27-uiscene', 'feat/codex-review', 'Youplala/parisgo-gps']) {

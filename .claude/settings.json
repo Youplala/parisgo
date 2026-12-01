@@ -30,7 +30,8 @@
       "Bash(gh issue view:*)",
       "Bash(gh issue list:*)",
       "Bash(gh run view:*)",
-      "Bash(gh run list:*)"
+      "Bash(gh run list:*)",
+      "Bash(npm run build:web)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -40,7 +41,8 @@
       "Bash(eas build:*)",
       "Bash(eas submit:*)",
       "Bash(npx eas-cli:*)",
-      "Bash(node scripts/ingest-observatoire.mjs:*)"
+      "Bash(node packages/data/scripts/ingest-observatoire.mjs:*)",
+      "Bash(gh workflow run release.yml:*)"
     ],
     "deny": [
       "Read(./.env)",
@@ -53,7 +55,8 @@
       "Read(./**/*.mobileprovision)",
       "Read(./**/*.pem)",
       "Bash(git push --force:*)",
-      "Bash(git push -f:*)"
+      "Bash(git push -f:*)",
+      "Bash(gh api *pending_deployments*)"
     ]
   }
 }

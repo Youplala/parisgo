@@ -90,6 +90,9 @@ détaillé à l'écran. Ce mode n'existe qu'en développement.
 
 ## Publication
 
+Les builds pour les stores passent par le workflow `release.yml` et l'approbation du
+propriétaire : voir [RELEASE.md](RELEASE.md).
+
 Le [site public](https://youplala.github.io/parisgo/) réunit la politique de confidentialité,
 l’assistance, les conditions d’utilisation et les sources. Ces URLs sont utilisées par App Store
 Connect et Play Console.
@@ -97,15 +100,6 @@ Connect et Play Console.
 La clé Google Maps Android ne doit jamais être commitée. Pour un build distant, créer la variable
 `GOOGLE_MAPS_API_KEY` dans l’environnement EAS `production`; le build Android de production est
 volontairement bloqué si elle manque.
-
-L'identifiant Apple utilisé pour la soumission n'est pas versionné. Il se fournit par
-l'environnement :
-
-```bash
-cd apps/mobile
-export EXPO_APPLE_ID="votre@adresse"
-eas build --platform ios --profile production --auto-submit
-```
 
 Les profils iOS de `apps/mobile/eas.json` fixent l’image `macos-tahoe-26.6-xcode-27.2`. Depuis avril 2027,
 App Store Connect refuse les binaires compilés avec un SDK antérieur à iOS 27 (avertissement

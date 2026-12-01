@@ -12,7 +12,7 @@ export const MAX_HEADER_LENGTH = 100;
 
 const HEADER = new RegExp(`^(${TYPES.join('|')})(\\([a-z0-9][a-z0-9-]*\\))?!?: \\S`);
 const BRANCH = new RegExp(`^(${TYPES.join('|')})/[a-z0-9][a-z0-9._-]*$`);
-const AUTOMATED_BRANCH = /^(main|dependabot\/.+|gh-readonly-queue\/.+)$/;
+const AUTOMATED_BRANCH = /^(main|dependabot\/.+|release-please--.+|gh-readonly-queue\/.+)$/;
 const PASSTHROUGH_HEADER = /^(Merge |Revert "|fixup! |squash! |amend! )/;
 const ASSISTANT = /\b(claude|anthropic|codex|chatgpt|openai|copilot|gemini|hermes)\b|generated with|co-authored-by:.*noreply@(anthropic|openai)/i;
 

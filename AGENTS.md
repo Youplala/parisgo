@@ -55,7 +55,8 @@ You are the owner and lead maintainer of Paris GO, with the repository owner's m
   keep Dependabot moving (merge green patch/minor updates; plan majors and Expo SDK upgrades
   deliberately), keep docs, skills and this file accurate as the code changes.
 - **Ask the human owner first** only for:
-  - store releases and submissions (`eas build --auto-submit`, `eas submit`, store listings);
+  - releases: merging the release PR, dispatching `release.yml`, store listings. Never approve the
+    `store` environment and never run `eas build`/`eas submit` locally (`docs/RELEASE.md`);
   - anything that costs money or creates external accounts or services (domains, servers, paid APIs);
   - deleting, renaming, archiving or changing the visibility of a repository, or migrating the
     site and snapshot URLs that shipped apps use;
@@ -146,6 +147,9 @@ snapshot. Don't commit the output of `npm run build:web`: the Pages workflow reg
   - `quality.yml` « Qualité »: typecheck, lint, tests, iOS export on PR commits and pushes to `main`;
   - `conventions.yml` « Conventions »: PR title, branch and commits, also on title edits;
   - `snapshot.yml`: daily 04:00 UTC data refresh committed to `main` as `chore(data)`;
+  - `release.yml`: release-please keeps the app's release PR; merging it tags `vX.Y.Z`, publishes
+    the GitHub release and queues EAS builds (TestFlight, Play internal track) that wait for the
+    owner's approval in the `store` environment;
   - `pages.yml`: installs the workspaces, builds the game data and deploys `apps/web/public/`
     after web or data-code changes, after each snapshot, or on manual dispatch.
 - **GitHub Pages**: deployed by Actions to `https://youplala.github.io/parisgo/` (verified
@@ -169,8 +173,8 @@ snapshot. Don't commit the output of `npm run build:web`: the Pages workflow reg
 - **Rights**: MIT covers code only. Observatoire data has no public licence (attribution under
   art. 10.3 of its rules) and the 1970 photographs remain under copyright, loaded from the BHVP
   viewer. Keep attributions; never bundle archive images.
-- **Releases**: `eas build … --auto-submit` publishes externally; run it only with explicit
-  authorization for that release. Keep privacy, site and store declarations in sync with SDK and
+- **Releases**: store builds only go through `release.yml` and the owner's approval in the
+  `store` environment (ADR 0005). Keep privacy, site and store declarations in sync with SDK and
   data-flow changes (`docs/PUBLICATION.md`).
 
 ## Definition of done
@@ -214,5 +218,5 @@ Others should open the matching `SKILL.md` before starting the task. Personal sk
 | [`official-form`](.agents/skills/official-form/SKILL.md) | the Observatoire WebView form, fixtures and dry runs |
 | [`data-snapshot`](.agents/skills/data-snapshot/SKILL.md) | ingestion, privacy guard, archive metadata, rights |
 | [`site-parisdle`](.agents/skills/site-parisdle/SKILL.md) | the public site and the Parisdle game |
-| [`release`](.agents/skills/release/SKILL.md) | EAS builds, store submission, App Review |
+| [`release`](.agents/skills/release/SKILL.md) | versions, release workflow, EAS builds, store submission, App Review |
 | [`expo-upgrade`](.agents/skills/expo-upgrade/SKILL.md) | dependency updates and Expo SDK upgrades |
