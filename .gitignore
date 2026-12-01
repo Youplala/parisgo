@@ -44,10 +44,12 @@ yarn-error.*
 /ios
 /android
 
-# outils de développement locaux
-.claude/
-CLAUDE.md
-AGENTS.md
+# assistants de code : réglages et skills partagés versionnés, le reste reste local
+.claude/*
+!.claude/settings.json
+!.claude/skills
+CLAUDE.local.md
+.codex/
 
 # captures de la revue UX (lourdes, régénérables depuis le simulateur)
 docs/ux-audit/screens/
