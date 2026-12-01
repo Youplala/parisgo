@@ -1,0 +1,14 @@
+{
+  "name": "@parisgo/web",
+  "private": true,
+  "scripts": {
+    "build": "node --no-warnings --experimental-strip-types scripts/build-game-data.mjs",
+    "test": "node --no-warnings --experimental-strip-types --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@parisgo/data": "*"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.13"
+  }
+}

@@ -11,7 +11,7 @@ voir [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ```bash
 npm ci
-npm run ios       # development build sur le simulateur
+npm run ios       # development build sur le simulateur (depuis la racine)
 npm run android   # development build sur l'émulateur
 ```
 
@@ -26,6 +26,8 @@ Un *development build* est nécessaire : l'app utilise `react-native-maps`, `exp
 | `npm run check` | TypeScript, lint, tests Node puis Jest |
 | `npm run export:ios` | bundle JavaScript iOS, comme la CI |
 | `npm run data:test` | contrat de source et garde-fou vie privée |
+| `npm run build:web` | données du site et de Parisdle, depuis le relevé |
+| `npm test -w @parisgo/mobile` | tests d’un seul espace (`@parisgo/web`, `@parisgo/data`) |
 | `npm run lint:commit -- --range origin/main..HEAD` | conventions des commits |
 
 Les tests Jest couvrent en priorité la persistance du carnet, le bridge du formulaire officiel,
@@ -38,12 +40,12 @@ bundle JavaScript iOS : il ne remplace ni une validation sur iPhone ni un build 
 
 ## Android, formulaire officiel et suivi des dépôts
 
-Sur Android, Google Maps requiert une clé native. La vraie valeur reste dans `.env.local` en local
+Sur Android, Google Maps requiert une clé native. La vraie valeur reste dans `apps/mobile/.env.local` en local
 et dans les variables d’environnement EAS pour les builds distants :
 
 ```bash
-cp .env.example .env.local
-# renseigner GOOGLE_MAPS_API_KEY dans .env.local
+cp apps/mobile/.env.example apps/mobile/.env.local
+# renseigner GOOGLE_MAPS_API_KEY dans apps/mobile/.env.local
 ```
 
 Pour tester le préremplissage, le sélecteur de photos de la WebView et son écran de confirmation
@@ -61,7 +63,7 @@ Pour tester également un vrai transfert HTTP, les doubles appuis et les répons
 un serveur de recette peut recevoir deux images synthétiques sur la boucle locale uniquement :
 
 ```bash
-node --experimental-strip-types scripts/official-submission-fixture-server.mjs
+node --experimental-strip-types apps/mobile/scripts/official-submission-fixture-server.mjs
 # Dans un autre terminal :
 EXPO_PUBLIC_OFFICIAL_SUBMISSION_FIXTURE=1 EXPO_PUBLIC_OFFICIAL_SUBMISSION_FIXTURE_SERVER=1 npx expo start --dev-client
 # Android : rediriger aussi le port local du serveur
@@ -100,11 +102,12 @@ L'identifiant Apple utilisé pour la soumission n'est pas versionné. Il se four
 l'environnement :
 
 ```bash
+cd apps/mobile
 export EXPO_APPLE_ID="votre@adresse"
 eas build --platform ios --profile production --auto-submit
 ```
 
-Les profils iOS de `eas.json` fixent l’image `macos-tahoe-26.6-xcode-27.2`. Depuis avril 2027,
+Les profils iOS de `apps/mobile/eas.json` fixent l’image `macos-tahoe-26.6-xcode-27.2`. Depuis avril 2027,
 App Store Connect refuse les binaires compilés avec un SDK antérieur à iOS 27 (avertissement
 ITMS-90725). Changer d’image impose de vérifier qu’elle embarque toujours Xcode 27 ou plus récent,
 et une version stable plutôt qu’une RC. Le cycle de vie UIScene qu’exige ce SDK est fourni par

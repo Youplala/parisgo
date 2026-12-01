@@ -22,7 +22,7 @@ photos, and the **user** fills identity, gives consent and presses Envoyer.
 | Mode | Start Metro with | Effect |
 | --- | --- | --- |
 | Local fixture | `EXPO_PUBLIC_OFFICIAL_SUBMISSION_FIXTURE=1` | local copy of the form, marked « TEST LOCAL », no network |
-| Fixture + HTTP server | add `EXPO_PUBLIC_OFFICIAL_SUBMISSION_FIXTURE_SERVER=1` and run `node --experimental-strip-types scripts/official-submission-fixture-server.mjs` | real upload to 127.0.0.1:8791; stats at `/__stats` |
+| Fixture + HTTP server | add `EXPO_PUBLIC_OFFICIAL_SUBMISSION_FIXTURE_SERVER=1` and run `node --experimental-strip-types apps/mobile/scripts/official-submission-fixture-server.mjs` | real upload to 127.0.0.1:8791; stats at `/__stats` |
 | Dry run | `EXPO_PUBLIC_OFFICIAL_SUBMISSION_DRY_RUN=1` | the real form loads, the final send is intercepted and reported |
 
 Always add `--dev-client --clear`. On Android, `adb reverse tcp:8791 tcp:8791` for the server.
@@ -42,5 +42,5 @@ Scenarios: `success`, `http500`, `slow` (receipt after 50 s). Use a fictional id
 - A « Élément en cours de saisie » dialog appears when a draft exists: dismiss it first.
 - Injected scripts are template literals: never put backticks in their comments.
 - Address prefill comes from `reverse-geocoding` against api-adresse.data.gouv.fr, declared in
-  `docs/CONFIDENTIALITE.md` and `site/confidentialite/`. Any new data flow must be declared too.
+  `docs/CONFIDENTIALITE.md` and `apps/web/public/confidentialite/`. Any new data flow must be declared too.
 - The site has had outages; an unreachable form is not an app bug.

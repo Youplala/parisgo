@@ -4,10 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "site/**"
-      - "scripts/build-game-data.mjs"
-      - "scripts/data/parisdle-mission-archives.json"
-      - "src/utils/community-stats.ts"
+      - "apps/web/**"
+      - "packages/data/src/**"
       - ".github/workflows/pages.yml"
       - ".nvmrc"
   # L'instantané quotidien est poussé avec le jeton du workflow, qui ne déclenche pas d'autre
@@ -41,15 +39,18 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
       - name: Régénérer les données du jeu et de la page d'accueil
         # Liste blanche de champs publics, depuis l'instantané déjà contrôlé par snapshot.yml.
-        run: node scripts/build-game-data.mjs
+        run: npm run build --workspace @parisgo/web
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v6
       - name: Charger le site statique
         uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: apps/web/public
       - name: Déployer
         id: deployment
         uses: actions/deploy-pages@v5

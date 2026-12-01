@@ -8,6 +8,7 @@ description: Update Paris GO dependencies safely — Expo-aligned patch updates,
 ## Patch alignment (routine)
 
 ```bash
+cd apps/mobile
 npx expo install --check     # lists packages off the SDK's expected versions
 npx expo install --fix
 npm run check && npm run export:ios
@@ -27,7 +28,7 @@ impact for packages with native code.
 
 1. Branch `build/expo-sdk-<n>`. Read the Expo SDK changelog and the React Native release notes.
 2. `npx expo install expo@^<n>.0.0 --fix`, then `npx expo-doctor`.
-3. Revisit workarounds: `jest/setup.js` (Reanimated `setCSSEventHandler`, Worklets mock),
+3. Revisit workarounds: `apps/mobile/test/jest.setup.js` (Reanimated `setCSSEventHandler`, Worklets mock),
    `eas.json` build image, `app.json` plugins.
 4. `npm run check`, `npm run export:ios`, then `npx expo prebuild --clean` and native builds on
    both platforms (see `ios-simulator` and `android-emulator`).

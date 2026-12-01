@@ -1,0 +1,14 @@
+{
+  "name": "@parisgo/data",
+  "private": true,
+  "exports": {
+    "./contributor-name": "./src/contributor-name.ts",
+    "./snapshot.json": "./snapshot/observatoire-snapshot.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "ingest": "node scripts/ingest-observatoire.mjs",
+    "import:paris1970": "node scripts/import-paris1970-metadata.mjs",
+    "test": "node --no-warnings --experimental-strip-types --test test/*.test.mjs"
+  }
+}
