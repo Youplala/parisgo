@@ -34,3 +34,11 @@ export const inspectInvite = (id) => request('/' + encodeURIComponent(id));
 export const createAttempt = (invite) => request('', { body: { invite } });
 export const resumeAttempt = (token) => request('/current', { token });
 export const sendGuess = (token, number, guess) => request('/current/guess', { token, body: { number, guess } });
+
+export async function fetchRoundPhoto(token, number, signal) {
+  const response = await fetch(API + '/current/photo?round=' + number, {
+    headers: { Authorization: 'Bearer ' + token }, signal,
+  });
+  if (!response.ok) throw new Error('Photo indisponible');
+  return response.blob();
+}

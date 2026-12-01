@@ -15,6 +15,10 @@ test('D1 records one score per round and lets a friend play the same photos', as
   const worker = server.getWorker();
   await worker.applyD1Migrations('DB');
 
+  for (const asset of ['/play/photos.json', '/play/daily.mjs', '/play/daily-pool.mjs', '/assets/data/vitrine.json']) {
+    assert.equal((await server.fetch(asset)).status, 404, asset);
+  }
+
   async function request(path, { body, token, status = 200 } = {}) {
     const headers = {};
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -28,13 +32,35 @@ test('D1 records one score per round and lets a friend play the same photos', as
 
   const guess = { lat: 48.8566, lon: 2.3522 };
   const host = await request('', { body: { invite: null }, status: 201 });
-  assert.deepEqual(Object.keys(host.nextPhoto).sort(), ['author1970', 'before']);
+  assert.deepEqual(host.nextPhoto, { unavailable: false });
   assert.equal(host.shareId, null);
   assert.deepEqual(host.rounds, []);
   await request('/current', { status: 404 });
+  await request('/current/photo?round=1', { status: 404 });
+  await request('/current/photo?round=2', { token: host.token, status: 409 });
   await request('/' + host.token, { status: 404 });
   await request('/current/guess', { token: host.token, body: { number: 2, guess }, status: 409 });
   await request('/current/guess', { token: host.token, body: { number: 1, guess: { lat: null, lon: 0 } }, status: 400 });
+
+  let upstreamPhoto;
+  let upstreamRedirect = true;
+  t.mock.method(globalThis, 'fetch', async (input) => {
+    upstreamPhoto = new URL(input?.url ?? input);
+    if (upstreamRedirect) return Response.redirect('https://example.com/answer.jpg');
+    return new Response(new Uint8Array([255, 216, 255, 217]), { headers: {
+      'Content-Type': 'image/jpeg', 'Content-Disposition': 'inline; filename="answer.jpg"',
+    } });
+  });
+  await request('/current/photo?round=1', { token: host.token, status: 502 });
+  upstreamRedirect = false;
+  const image = await server.fetch(api + '/current/photo?round=1', { headers: { Authorization: 'Bearer ' + host.token } });
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get('Content-Type'), 'image/jpeg');
+  assert.equal(image.headers.get('Content-Disposition'), null);
+  assert.equal(image.headers.get('Cache-Control'), 'private, no-store');
+  assert.deepEqual(new Uint8Array(await image.arrayBuffer()), new Uint8Array([255, 216, 255, 217]));
+  assert.equal(upstreamPhoto.origin, 'https://i0.wp.com');
+  assert.equal(upstreamPhoto.searchParams.get('strip'), 'all');
 
   const results = await Promise.all([
     request('/current/guess', { token: host.token, body: { number: 1, guess, pts: 999999 } }),
@@ -45,7 +71,10 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.deepEqual(state, results[0]);
   assert.equal(state.rounds.length, 1);
   const first = state.rounds[0];
-  assert.equal(first.photo.before, host.nextPhoto.before);
+  assert.equal(upstreamPhoto.pathname, '/' + first.photo.before);
+  assert.ok(first.photo.place);
+  assert.deepEqual(state.nextPhoto, { unavailable: false });
+  await request('/current/photo?round=1', { token: host.token, status: 409 });
   assert.equal(first.pts, pointsFor(distanceMetres(first.guess, first.photo)));
 
   for (let number = 2; number <= ROUNDS; number++) {

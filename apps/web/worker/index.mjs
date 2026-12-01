@@ -1,4 +1,5 @@
-import { distanceMetres, ROUNDS, spread } from '../public/play/daily.mjs';
+import gameCatalog from '../public/play/photos.json';
+import { distanceMetres, ROUNDS, spread } from '../public/play/game-rules.mjs';
 import { pointsFor } from '../public/play/scoring.mjs';
 
 const BASE = '/api/challenges';
@@ -6,15 +7,11 @@ const ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 const error = (code, status) => json({ error: code }, status);
 const score = (rounds) => rounds.reduce((sum, round) => sum + round.pts, 0);
+const photos = new Map(gameCatalog.photos.map((photo) => [photo.id, photo]));
+const photoSource = /^(observatoire-photo\.paris|opppp\.cartes\.xyz)\/uploads\/opppp\/images\/elements\/[a-z\d._%-]+\.(?:png|jpe?g)$/i;
+const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-async function catalog(env, url) {
-  const response = await env.ASSETS.fetch(new URL('/play/photos.json', url));
-  if (!response.ok) throw new Error('Catalogue indisponible');
-  const { photos } = await response.json();
-  return new Map(photos.map((photo) => [photo.id, photo]));
-}
-
-function pickPhotos(photos) {
+function pickPhotos() {
   const ordered = [...photos.values()];
   for (let i = ordered.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -37,7 +34,7 @@ async function findInvitation(db, id) {
     WHERE share_id = ? AND json_array_length(rounds) = ?`).bind(id, ROUNDS).first());
 }
 
-function attemptState(attempt, photos) {
+function attemptState(attempt) {
   const index = attempt.rounds.length;
   const complete = index === ROUNDS;
   const photo = photos.get(attempt.ids[index]);
@@ -46,10 +43,33 @@ function attemptState(attempt, photos) {
       ...round,
       photo: photos.get(attempt.ids[i]) ?? { unavailable: true },
     })),
-    nextPhoto: complete ? null : photo ? { before: photo.before, author1970: photo.author1970 } : { unavailable: true },
+    nextPhoto: complete ? null : { unavailable: !photo },
     shareId: complete ? attempt.share_id : null,
     opponent: attempt.opponent_score,
   };
+}
+
+async function loadCurrentPhoto(attempt, query) {
+  const number = attempt.rounds.length + 1;
+  if (number > ROUNDS || query.get('round') !== String(number)) return error('round_out_of_order', 409);
+  const source = photos.get(attempt.ids[number - 1])?.before;
+  if (!source || !photoSource.test(source)) return error('photo_unavailable', 404);
+
+  // Photon retire les métadonnées et applique l’orientation avant le redimensionnement.
+  const upstream = await fetch('https://i0.wp.com/' + source + '?ssl=1&w=1600&strip=all', {
+    redirect: 'manual', signal: AbortSignal.timeout(9000),
+  });
+  const type = upstream.headers.get('Content-Type')?.split(';')[0];
+  if (!upstream.ok || !imageTypes.has(type)) {
+    await upstream.body?.cancel();
+    return error('photo_unavailable', 502);
+  }
+  return new Response(upstream.body, { headers: {
+    'Content-Type': type,
+    'Cache-Control': 'private, no-store',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'X-Content-Type-Options': 'nosniff',
+  } });
 }
 
 async function requestBody(request) {
@@ -64,8 +84,7 @@ async function startAttempt(request, env) {
   if (!body || (body.invite !== null && !(typeof body.invite === 'string' && ID.test(body.invite)))) return error('invalid_request', 400);
   const invitation = body.invite ? await findInvitation(env.DB, body.invite) : null;
   if (body.invite && !invitation) return error('not_found', 404);
-  const photos = await catalog(env, request.url);
-  const ids = invitation?.ids ?? pickPhotos(photos);
+  const ids = invitation?.ids ?? pickPhotos();
   if (ids.length !== ROUNDS || ids.some((id) => !photos.has(id))) return error('photos_unavailable', 409);
   const attempt = {
     token: crypto.randomUUID(), share_id: crypto.randomUUID(), ids, rounds: [],
@@ -73,7 +92,7 @@ async function startAttempt(request, env) {
   };
   await env.DB.prepare('INSERT INTO challenge_attempts (token, share_id, photo_ids, opponent_score) VALUES (?, ?, ?, ?)')
     .bind(attempt.token, attempt.share_id, JSON.stringify(ids), attempt.opponent_score).run();
-  return json({ token: attempt.token, ...attemptState(attempt, photos) }, 201);
+  return json({ token: attempt.token, ...attemptState(attempt) }, 201);
 }
 
 function isGuess(point) {
@@ -81,7 +100,7 @@ function isGuess(point) {
     && Number.isFinite(point.lon) && Math.abs(point.lon) <= 180;
 }
 
-async function submitGuess(request, db, attempt, photos) {
+async function submitGuess(request, db, attempt) {
   const body = await requestBody(request);
   const number = body?.number;
   if (!Number.isInteger(number) || number < 1 || number > ROUNDS || !(body.guess === null || isGuess(body.guess))) {
@@ -89,7 +108,7 @@ async function submitGuess(request, db, attempt, photos) {
   }
   const index = number - 1;
   if (index > attempt.rounds.length) return error('round_out_of_order', 409);
-  if (index < attempt.rounds.length) return json(attemptState(attempt, photos));
+  if (index < attempt.rounds.length) return json(attemptState(attempt));
 
   const photo = photos.get(attempt.ids[index]);
   const guess = photo && body.guess ? { lat: body.guess.lat, lon: body.guess.lon } : null;
@@ -100,26 +119,32 @@ async function submitGuess(request, db, attempt, photos) {
   const result = await db.prepare(`UPDATE challenge_attempts SET rounds = ?
     WHERE token = ? AND json_array_length(rounds) = ?`).bind(JSON.stringify(rounds), attempt.token, index).run();
   const saved = result.meta.changes ? { ...attempt, rounds } : await findAttempt(db, attempt.token);
-  return json(attemptState(saved, photos));
+  return json(attemptState(saved));
 }
 
 async function handle(request, env) {
-  const { pathname } = new URL(request.url);
+  const { pathname, searchParams, origin } = new URL(request.url);
   const { method } = request;
+  if (pathname === '/' || pathname === '/daily' || pathname === '/daily/') {
+    return Response.redirect(origin + '/play/', 302);
+  }
   if (pathname === '/play/challenge-config.mjs') {
     return new Response('export const verifiedChallenges = true;', {
       headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' },
     });
   }
   if (pathname === BASE && method === 'POST') return startAttempt(request, env);
-  if ((pathname === BASE + '/current' && method === 'GET') || (pathname === BASE + '/current/guess' && method === 'POST')) {
+  const viewingAttempt = method === 'GET' && [BASE + '/current', BASE + '/current/photo'].includes(pathname);
+  const guessing = method === 'POST' && pathname === BASE + '/current/guess';
+  if (viewingAttempt || guessing) {
     const authorization = request.headers.get('Authorization');
     const token = authorization?.startsWith('Bearer ') && authorization.slice(7);
     if (!token || !ID.test(token)) return error('not_found', 404);
     const attempt = await findAttempt(env.DB, token);
     if (!attempt) return error('not_found', 404);
-    const photos = await catalog(env, request.url);
-    return method === 'GET' ? json(attemptState(attempt, photos)) : submitGuess(request, env.DB, attempt, photos);
+    if (guessing) return submitGuess(request, env.DB, attempt);
+    if (pathname.endsWith('/photo')) return loadCurrentPhoto(attempt, searchParams);
+    return json(attemptState(attempt));
   }
   const invitationId = pathname.startsWith(BASE + '/') && pathname.slice(BASE.length + 1);
   if (method === 'GET' && ID.test(invitationId)) {

@@ -2,12 +2,12 @@
    Une photo de 1970, une carte d'aujourd'hui : posez votre repère.
    Données : photos.json, généré par scripts/build-game-data.mjs depuis le snapshot public.
    Tout reste dans le navigateur : scores, réglages et parties sont dans localStorage. */
-import { dailyPhotos, dayNumber, distanceMetres, isDailyDate, parisDate, parisMidnight, ROUNDS, spread } from './daily.mjs';
+import { dayNumber, distanceMetres, isDailyDate, parisDate, parisMidnight, ROUNDS, spread } from './game-rules.mjs';
 import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage, readGameStorage } from './storage.mjs';
 import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squareCenter, squareContains, squareFeature } from './mission.mjs';
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
-import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs';
+import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs';
 
 (() => {
   'use strict';
@@ -24,6 +24,7 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
   const fmtInt = new Intl.NumberFormat('fr-FR');
   const fmtKm = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.classList.toggle('protected-game', verifiedChallenges);
 
   // ---------- Calculs ----------
   function formatDistance(m) {
@@ -124,12 +125,20 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
 
   // ---------- Images ----------
   let imagePrefix = 'https://i0.wp.com/';
+  let protectedPhotoRequest;
+  let protectedPhotoUrl;
   const imageUrl = (path, width) => imagePrefix + path + '?ssl=1&w=' + width;
   const photoWidth = () => Math.min(2000, Math.round(Math.max(window.innerWidth * 0.75, 700) * Math.min(window.devicePixelRatio || 1, 2) / 100) * 100);
   function preload(path, width) {
     const img = new Image();
     img.decoding = 'async';
     img.src = imageUrl(path, width);
+  }
+  function clearProtectedPhoto() {
+    protectedPhotoRequest?.abort();
+    protectedPhotoRequest = null;
+    if (protectedPhotoUrl) URL.revokeObjectURL(protectedPhotoUrl);
+    protectedPhotoUrl = null;
   }
 
   // ---------- Carte : OpenFreeMap, sans clé ni traçage, aux teintes de l'app ----------
@@ -352,6 +361,7 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
   let allPhotos = [];
   let missions = [];
   let lobbyPhoto;
+  let dailyPhotos;
   let photosById = new Map();
   let arrCounts = new Map();
   const game = {
@@ -398,6 +408,7 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
   }
   function openLobby() {
     stopTimers();
+    clearProtectedPhoto();
     game.verified = null;
     $('home-btn').disabled = false;
     setNotice();
@@ -407,14 +418,15 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
     mountMap('slot-dock');
     setState('lobby');
     $('mode-label').textContent = '';
+    $('verified-btn').hidden = !verifiedChallenges;
+    $('verified-title').textContent = verifiedInvite ? 'Relever le défi' : 'Jouer une partie';
+    $('verified-summary').textContent = verifiedInvite ? fmtInt.format(verifiedInvite.score) + ' pts à battre'
+      : '5 photos · score calculé par le serveur';
+    if (verifiedChallenges) return;
     renderSettings();
     showLobbyPair();
     const recent = (load() ?? store).active;
     $('resume-btn').hidden = recent?.key !== 'free';
-    $('verified-btn').hidden = !verifiedChallenges;
-    $('verified-title').textContent = verifiedInvite ? 'Relever le défi' : 'Défier un ami';
-    $('verified-summary').textContent = verifiedInvite ? fmtInt.format(verifiedInvite.score) + ' pts à battre'
-      : '5 photos · score vérifié';
 
     const today = parisDate();
     const n = dayNumber(today);
@@ -482,6 +494,7 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
 
   // ---------- Démarrage ----------
   function startDaily(date) {
+    if (!dailyPhotos) return;
     store.days = load()?.days ?? store.days;
     const saved = store.days[date];
     game.kind = 'daily';
@@ -595,12 +608,13 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
   // ---------- Manche ----------
   function modeLabel() {
     if (isDaily()) return dayNumber(game.date) === dayNumber(parisDate()) ? 'Partie du jour n°' + dayNumber(game.date) : 'Archives · n°' + dayNumber(game.date);
-    if (game.verified) return 'Défi vérifié';
+    if (game.verified) return game.opponent == null ? 'Partie protégée' : 'Défi vérifié';
     const chips = describeSettings(game.settings).filter((c) => c !== 'Sans chrono' && c !== 'Tout Paris');
     return (game.kind === 'challenge' ? 'Défi' : 'Partie libre') + (chips.length ? ' · ' + chips.join(', ') : '');
   }
   function startRound(progress) {
     stopTimers();
+    clearProtectedPhoto();
     const photo = current();
     const { blink, mono, nozoom, nolabels } = game.settings.modes;
     game.guess = photo.bounds && !pickedSquare(progress?.guess) ? null : progress?.guess ?? null;
@@ -649,10 +663,12 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
     $('photo-skip').disabled = false;
     $('hint-btn').hidden = true;
     $('hint-btn').disabled = false;
-    $('credit-guess').innerHTML = photo.unavailable ? '' : 'Photographie de 1970 · <b>' + esc(photo.author1970) + '</b> · Bibliothèque historique de la Ville de Paris';
+    const authorCredit = photo.author1970 ? ' · ' + photo.author1970 : '';
+    $('credit-guess').textContent = photo.unavailable ? '' : 'Photographie de 1970' + authorCredit + ' · Bibliothèque historique de la Ville de Paris';
     const onError = () => {
       if (current() !== photo || document.body.dataset.state !== 'guess') return;
       stopTimers();
+      clearProtectedPhoto();
       stage.classList.add('photo-failed');
       $('photo-error').hidden = false;
       $('photo-error-message').textContent = photo.unavailable ? 'Cette photo ne figure plus au catalogue.' : 'La photo n’a pas pu se charger.';
@@ -686,6 +702,15 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
     if (photo.unavailable) {
       img.removeAttribute('src');
       onError();
+    } else if (game.verified) {
+      img.removeAttribute('src');
+      const request = protectedPhotoRequest = new AbortController();
+      game.loadId = setTimeout(onError, 12000);
+      fetchRoundPhoto(game.verified.token, game.index + 1, request.signal).then((image) => {
+        if (request.signal.aborted || current() !== photo || document.body.dataset.state !== 'guess') return;
+        protectedPhotoUrl = URL.createObjectURL(image);
+        img.src = protectedPhotoUrl;
+      }).catch(() => { if (!request.signal.aborted) onError(); });
     } else {
       game.loadId = setTimeout(onError, 12000);
       img.src = imageUrl(photo.before, photoWidth());
@@ -957,6 +982,7 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
     reveal(photo, round);
   }
   function reveal(photo, round) {
+    clearProtectedPhoto();
     setState('reveal');
     renderHud();
     setLabelsHidden(false);
@@ -1268,7 +1294,7 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
     $('cta-text').textContent = mission ? 'Sur place, retrouvez le point de vue dans le ' + photoTitle(mission).toLowerCase()
       + '. Paris GO superpose la photo de 1970 à votre viseur.' : 'Sur place, Paris GO superpose la photo d’archive à votre viseur pour retrouver le même cadrage.';
     $('cta-link').textContent = mission ? 'Ouvrir cette photo dans Paris GO' : 'Voir le viseur en action';
-    $('cta-link').href = mission ? appStationLink(mission) : '../#app';
+    $('cta-link').href = mission ? appStationLink(mission) : (verifiedChallenges ? SITE_URL : '../') + '#app';
     $('cta-discover').hidden = !mission;
   }
 
@@ -1743,7 +1769,19 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
     $('load-retry').hidden = false;
     $('load-retry').onclick = () => location.reload();
   }
-  fetch('photos.json', { signal: AbortSignal.timeout(12000) })
+  async function loadClassicCatalog() {
+    dailyPhotos = (await import('./daily.mjs')).dailyPhotos;
+    return fetch('photos.json', { signal: AbortSignal.timeout(12000) });
+  }
+  const params = new URLSearchParams(location.search);
+  if (verifiedChallenges) {
+    $('home-btn').disabled = false;
+    if (params.has(INVITE_PARAM)) {
+      openVerified(params.get(INVITE_PARAM)).catch(() => setStateOnLoadError('Impossible de charger la partie.'));
+    } else openLobby();
+    return;
+  }
+  loadClassicCatalog()
     .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then((data) => {
       if (!Array.isArray(data?.photos) || data.photos.length < ROUNDS) throw new Error('Catalogue incomplet');
@@ -1780,7 +1818,6 @@ import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAtte
         store.settings.arr = +sel.options[0].value;
       }
 
-      const params = new URLSearchParams(location.search);
       if (params.has(INVITE_PARAM)) return openVerified(params.get(INVITE_PARAM));
       if (params.has('defi')) {
         const challenge = parseChallenge(params);

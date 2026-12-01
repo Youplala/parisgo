@@ -38,7 +38,7 @@ Le lint racine (`expo lint .`) couvre les sources mobiles, les tests, les script
 configuration ; les sorties générées et la carte MapLibre embarquée sont exclues. L'export vérifie le
 bundle JavaScript iOS : il ne remplace ni une validation sur iPhone ni un build EAS.
 
-## Défis Parisdle en local
+## Parisdle protégé en local
 
 Avec Node.js 22.12 ou plus récent, lancer depuis la racine :
 
@@ -48,15 +48,17 @@ npm run dev -w @parisgo/web
 ```
 
 Wrangler applique les migrations à la base D1 locale, puis sert le site et le Worker à la
-même adresse. Ouvrir [Parisdle en local](http://127.0.0.1:8787/play/) et choisir « Défier un ami ».
-Le défi vérifié se joue sur cinq vues, sans chrono ni joker. À la fin, copier le lien et l’ouvrir
+même adresse. Ouvrir [Parisdle en local](http://127.0.0.1:8787/play/) et choisir « Jouer une partie ».
+La partie protégée se joue sur cinq vues. À la fin, on peut copier un lien de défi et l’ouvrir
 dans une deuxième fenêtre pour jouer les mêmes vues et comparer les scores. Le lien dépend de ce
 serveur local. Recharger l’onglet reprend la partie à la première manche non validée.
 
 D1 conserve les repères et les scores dans `apps/web/.wrangler/state`, ignoré par Git. Le lien public
 du défi contient un identifiant de partage. Le jeton de partie reste dans le stockage de session de
-l’onglet. Le serveur calcule le score, mais les vues et leurs coordonnées figurent aussi au catalogue
-public. GitHub Pages utilise la configuration statique et les anciens liens de défi restent valides.
+l’onglet. Le catalogue et le tirage du mode classique sont exclus des fichiers servis par Wrangler.
+Le Worker relaie les octets de la seule photo en cours, sans métadonnées ni nom d’origine. Il envoie
+le lieu et les crédits détaillés après validation. Les données de référence restent publiques en
+dehors de ce serveur. GitHub Pages sert le mode classique, y compris les anciens liens de défi.
 
 ## Android, formulaire officiel et suivi des dépôts
 

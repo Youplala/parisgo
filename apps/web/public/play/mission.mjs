@@ -1,4 +1,4 @@
-import { distanceMetres } from './daily.mjs';
+import { distanceMetres } from './game-rules.mjs';
 
 export function squareContains([west, south, east, north], { lon, lat }) {
   return lon >= west && lon <= east && lat >= south && lat <= north;
