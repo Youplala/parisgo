@@ -7,7 +7,7 @@ import { SITE_URL, PRIVACY_POLICY_URL } from '../src/constants/legal.ts';
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('les liens partagés et la confidentialité pointent vers le site public Paris GO', () => {
-  assert.equal(SITE_URL, 'https://youplala.github.io/Paris-GO/');
+  assert.equal(SITE_URL, 'https://youplala.github.io/parisgo/');
   assert.equal(PRIVACY_POLICY_URL, `${SITE_URL}confidentialite/`);
 });
 

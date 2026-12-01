@@ -14,15 +14,16 @@ ou les flux réseau changent.
 - Catégorie principale suggérée : Photo et vidéo
 - Catégorie secondaire suggérée : Voyages
 - Politique de confidentialité :
-  `https://youplala.github.io/Paris-GO/confidentialite/`
-- Assistance : `https://youplala.github.io/Paris-GO/support/`
-- Marketing / projet : `https://youplala.github.io/Paris-GO/`
-- Conditions d’utilisation : `https://youplala.github.io/Paris-GO/conditions/`
-- Sources et crédits : `https://youplala.github.io/Paris-GO/sources/`
+  `https://youplala.github.io/parisgo/confidentialite/`
+- Assistance : `https://youplala.github.io/parisgo/support/`
+- Marketing / projet : `https://youplala.github.io/parisgo/`
+- Conditions d’utilisation : `https://youplala.github.io/parisgo/conditions/`
+- Sources et crédits : `https://youplala.github.io/parisgo/sources/`
 
 Le package, le slug Expo et le schéma restent `reprise` ; ce changement d’URL publique ne migre
-pas l’identité technique. L’URL raw du snapshot sous `Youplala/reprise` répond HTTP 200 au contrôle
-du 30 novembre 2026 et reste inchangée. Un HTTP 200 des pages publiques ne prouve ni leur mise à
+pas l’identité technique. Depuis le 1er décembre 2026, le site et le relevé téléchargé par l’app
+sont servis par le dépôt `Youplala/parisgo` ; les builds antérieurs pointaient vers
+`youplala.github.io/Paris-GO` et `Youplala/reprise`, qui disparaissent avec l’ancien dépôt. Un HTTP 200 des pages publiques ne prouve ni leur mise à
 jour ni la configuration de ces liens dans App Store Connect.
 
 ## App Store — français
@@ -222,9 +223,9 @@ valident pas les bibliothèques natives ; Expo Go ne remplace pas un development
 | --- | --- | --- |
 | Recette interne du dépôt | Candidat exact autorisé, contrôles natifs ci-dessus, parcours à blanc sans vrai dépôt | En attente ; aucun build ou upload lancé ici |
 | Accès externe `caue` | App Store Connect : traitement/conformité du build, éventuelle Beta App Review, affectation du build, lien public actif, éligibilité appareil/iOS et ouverture effective depuis TestFlight | Non vérifié ; un build EAS fini n’atteste pas l’accès |
-| App Store public | Recette du candidat, dossier/vidéo, déclarations de confidentialité, droits documentés et gate #29 | En attente ; aucune soumission autorisée par ce dossier |
+| App Store public | Recette du candidat, dossier/vidéo, déclarations de confidentialité, droits documentés et gate #11 | En attente ; aucune soumission autorisée par ce dossier |
 
-L’[issue #29](https://github.com/Youplala/Paris-GO/issues/29) autorise explicitement le TestFlight
+L’[issue #11](https://github.com/Youplala/parisgo/issues/11) autorise explicitement le TestFlight
 de recette avant le raccordement PostHog ; elle bloque la publication App Store tant que les
 événements privés ne sont pas visibles dans le projet dédié. Aucun SDK analytique n’est ajouté
 ici et le code actuel n’en intègre pas. Traiter ce raccordement séparément : hôte EU, événements
@@ -239,6 +240,6 @@ le dépôt, partage/export), sans déduire une autorisation d’un partenariat o
 Les brouillons dans `app-review/` ne prouvent ni un envoi de mail ni des droits acquis.
 
 Suivi : [Roadmap](https://github.com/users/Youplala/projects/2),
-[alignement publication #45](https://github.com/Youplala/Paris-GO/issues/45). La mise à jour de
-ces documents ne solde pas #45 : politique publique déployée, contrôle de son contenu et
+[alignement publication #12](https://github.com/Youplala/parisgo/issues/12). La mise à jour de
+ces documents ne solde pas #12 : politique publique déployée, contrôle de son contenu et
 déclarations du binaire dans App Store Connect restent à prouver.

@@ -103,7 +103,7 @@ aux tailles demandées par les stores.
 
 ## Publication
 
-Le [site public](https://youplala.github.io/Paris-GO/) réunit la politique de confidentialité,
+Le [site public](https://youplala.github.io/parisgo/) réunit la politique de confidentialité,
 l’assistance, les conditions d’utilisation et les sources. Ces URLs sont utilisées par App Store
 Connect et Play Console.
 

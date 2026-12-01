@@ -127,9 +127,9 @@ differences for the submitted binary: **[VERIFY IN THE CONSOLE AND CANDIDATE]**.
   without supporting records.
 
 Paris GO is independent and does not claim institutional endorsement.
-Sources: https://youplala.github.io/Paris-GO/sources/
-Support: https://youplala.github.io/Paris-GO/support/
-Privacy: https://youplala.github.io/Paris-GO/confidentialite/
+Sources: https://youplala.github.io/parisgo/sources/
+Support: https://youplala.github.io/parisgo/support/
+Privacy: https://youplala.github.io/parisgo/confidentialite/
 Source code: https://github.com/Youplala/parisgo
 
 Best regards,
@@ -147,7 +147,7 @@ Review automatically keeps the photo in Mes photos, then attempts an optional ad
 copy after the animation. Import uses the private Photos/Files picker, without general Photos
 access or another library copy; capture date/GPS are stored separately from the re-encoded image.
 The JPEG has no EXIF/XMP/IPTC/comments, retains colour profiles and does not restore OS-masked GPS.
-Sharing is voluntary and includes credits and https://youplala.github.io/Paris-GO/.
+Sharing is voluntary and includes credits and https://youplala.github.io/parisgo/.
 
 “Contribuer à l’Observatoire” opens https://observatoire-photo.paris/elements/add. It prepares
 public fields and two files; identity is prefilled only after local memorisation was chosen.
@@ -162,4 +162,4 @@ External services: MapKit (iOS), Google Maps (Android), OpenStreetMap tiles, Git
 BHVP public viewer, i0.wp.com and official WebView form. No user-data backend operated by the
 developer. Analytics status **[VERIFY AGAINST THIS BINARY AND #29]**.
 Rights evidence **[ACTUAL DOCUMENTS / STATUS]**; credits and privacy at
-https://youplala.github.io/Paris-GO/sources/ and https://youplala.github.io/Paris-GO/confidentialite/.
+https://youplala.github.io/parisgo/sources/ and https://youplala.github.io/parisgo/confidentialite/.

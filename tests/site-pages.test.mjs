@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const site = path.join(root, 'site');
-const pagesUrl = new URL('https://youplala.github.io/Paris-GO/');
+const pagesUrl = new URL('https://youplala.github.io/parisgo/');
 const pages = [
   ['/', 'index.html'],
   ['/support/', 'support/index.html'],

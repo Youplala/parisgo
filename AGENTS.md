@@ -28,12 +28,12 @@ parisiens (CAUE de Paris).
 | Code repository | `Youplala/parisgo` (public) | canonical since 2026-12-01 |
 | npm name, Expo slug, URL scheme | `reprise` | deep links in the wild |
 | Bundle / application ID | `fr.youplala.repriseparis` | App Store / Play identity |
-| Public site | `https://youplala.github.io/Paris-GO/` | declared in App Store Connect and Play Console |
-| `app.json` → `snapshotUrl` | `raw.githubusercontent.com/Youplala/reprise/…` | installed apps fetch it through the rename redirect to `Youplala/Paris-GO` |
+| Public site | `https://youplala.github.io/parisgo/` | declared in App Store Connect and Play Console |
+| `app.json` → `snapshotUrl` | `raw.githubusercontent.com/Youplala/parisgo/main/assets/data/…` | apps download the daily snapshot from it |
 
-`Youplala/Paris-GO` still serves the site and the snapshot for installed apps: never delete,
-rename or archive it, and never create a repository named `Youplala/reprise`, until a site and
-snapshot migration has been explicitly decided. Old issue and PR numbers (#1–#78) live there.
+The former repository (`Youplala/reprise`, renamed `Youplala/Paris-GO`) is retired: builds made
+before 2026-12-01 still point to its site and snapshot URLs and fall back to their bundled data.
+Its open issues were transferred here; do not link to it.
 
 ## Ownership
 

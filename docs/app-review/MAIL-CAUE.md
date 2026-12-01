@@ -72,8 +72,8 @@ Je me tiens à votre disposition pour tout ajustement, et je serais heureux de v
 l'application. Le code, la politique de confidentialité et la page des sources sont publics :
 
 - https://github.com/Youplala/parisgo
-- https://youplala.github.io/Paris-GO/sources/
-- https://youplala.github.io/Paris-GO/confidentialite/
+- https://youplala.github.io/parisgo/sources/
+- https://youplala.github.io/parisgo/confidentialite/
 
 Merci beaucoup pour cette campagne, et pour votre temps.
 
