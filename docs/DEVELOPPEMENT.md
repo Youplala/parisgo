@@ -33,7 +33,7 @@ la validation du snapshot et les utilitaires purs. Plusieurs tests Node vérifie
 de source (textes de confidentialité, URL publiques, garde-fous) en lisant les fichiers.
 
 Le lint racine (`expo lint .`) couvre les sources mobiles, les tests, les scripts et la
-configuration ; les sorties générées et `store-screenshots/` sont exclues. L'export vérifie le
+configuration ; les sorties générées et la carte MapLibre embarquée sont exclues. L'export vérifie le
 bundle JavaScript iOS : il ne remplace ni une validation sur iPhone ni un build EAS.
 
 ## Android, formulaire officiel et suivi des dépôts
@@ -85,21 +85,6 @@ rapprochés par nom, e-mail ou coordonnées. Le suivi reste sur le téléphone, 
 Pour rejouer le vrai formulaire sans rien envoyer, lancer Metro avec
 `EXPO_PUBLIC_OFFICIAL_SUBMISSION_DRY_RUN=1` : l'envoi final est intercepté dans la page et
 détaillé à l'écran. Ce mode n'existe qu'en développement.
-
-## Captures App Store
-
-L'éditeur des captures marketing vit dans un projet séparé, pour ne pas mélanger ses
-dépendances Next.js avec l'application Expo :
-
-```bash
-cd store-screenshots
-pnpm install
-pnpm dev
-```
-
-Ouvrir ensuite `http://localhost:3000`. La composition et les textes sont enregistrés dans
-`store-screenshots/app-store-screenshots.json` ; le bouton **Export bundle** génère les PNG
-aux tailles demandées par les stores.
 
 ## Publication
 
