@@ -1247,7 +1247,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     $('zoom-in').disabled = zoom.s >= 5.99;
     if (zoom.s > 1.01) hideZoomTip();
   }
-  /** Les zooms par bouton ou double-clic glissent ; la molette et les doigts suivent directement. */
+  /** Les zooms par bouton ou clic glissent ; la molette et les doigts suivent directement. */
   function smoothly(action) {
     const wrap = $('photo-wrap');
     if (!reducedMotion) {
@@ -1261,7 +1261,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   function showZoomTip() {
     const tip = $('zoom-tip');
     if (zoomTipSeen || game.settings?.modes.nozoom) { tip.hidden = true; return; }
-    tip.textContent = hoverQuery.matches ? 'Molette ou double-clic pour zoomer sur la photo' : 'Pincez la photo pour zoomer';
+    tip.textContent = hoverQuery.matches ? 'Cliquez sur la photo ou utilisez la molette pour zoomer' : 'Touchez ou pincez la photo pour zoomer';
     tip.classList.remove('gone');
     tip.hidden = false;
     clearTimeout(showZoomTip.id);
@@ -1311,12 +1311,13 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     e.preventDefault();
     zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0022));
   }, { passive: false });
-  photoViewport.addEventListener('dblclick', (e) => {
-    if (e.target.closest('button') || game.settings.modes.nozoom) return;
-    smoothly(() => (zoom.s > 1.01 ? resetZoom() : zoomAt(e.clientX, e.clientY, 2.5)));
-  });
+  /* Un clic (ou un toucher) sans glisser zoome sur le point visé, un second clic recadre :
+     c'est ce que promet le curseur loupe. Glisser déplace la photo zoomée. */
+  let tap = null;
   photoViewport.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button') || game.settings.modes.nozoom) return;
+    if (e.button !== 0 || e.target.closest('button') || game.settings.modes.nozoom) return;
+    // Au doigt, le toucher qui referme le plan ne zoome pas en plus.
+    tap = pointers.size ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), closesMap: e.pointerType !== 'mouse' && dockOpen && !dockPinned };
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     photoViewport.setPointerCapture(e.pointerId);
     if (pointers.size === 2) {
@@ -1327,6 +1328,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   photoViewport.addEventListener('pointermove', (e) => {
     const prev = pointers.get(e.pointerId);
     if (!prev) return;
+    if (tap?.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 6) tap = null;
     const cur = { x: e.clientX, y: e.clientY };
     pointers.set(e.pointerId, cur);
     if (pointers.size === 2 && pinch) {
@@ -1340,6 +1342,14 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
       zoom.y += cur.y - prev.y;
       applyZoom();
     }
+  });
+  photoViewport.addEventListener('pointerup', (e) => {
+    const t = tap;
+    tap = null;
+    if (e.button !== 0 || !t || t.id !== e.pointerId || t.closesMap || pointers.size !== 1) return;
+    if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 6 || performance.now() - t.t > 500) return;
+    if (document.body.dataset.state !== 'guess' || !$('stage').classList.contains('loaded')) return;
+    smoothly(() => (zoom.s > 1.01 ? resetZoom() : zoomAt(e.clientX, e.clientY, 2.5)));
   });
   const endPointer = (e) => {
     pointers.delete(e.pointerId);
