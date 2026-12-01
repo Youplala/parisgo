@@ -3,16 +3,16 @@
    Données : photos.json, généré par scripts/build-game-data.mjs depuis le snapshot public.
    Tout reste dans le navigateur : scores, réglages et parties sont dans localStorage. */
 import { dailyPhotos, dayNumber, distanceMetres, isDailyDate, parisDate, parisMidnight, ROUNDS, spread } from './daily.mjs';
-import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, MAX_POINTS, normalizeGameStorage, readGameStorage } from './storage.mjs';
+import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage, readGameStorage } from './storage.mjs';
 import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squareCenter, squareContains, squareFeature } from './mission.mjs';
+import { MAX_POINTS, pointsFor } from './scoring.mjs';
+import { verifiedChallenges } from './challenge-config.mjs';
+import { createAttempt, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs';
 
 (() => {
   'use strict';
 
   const GAME_NAME = 'Parisdle';
-  /** Le maximum dans ce rayon, puis décroissance douce : trouver le bon quartier rapporte déjà. */
-  const PERFECT_RADIUS = 25;
-  const DECAY_METRES = 1600;
   const SITE_URL = 'https://youplala.github.io/parisgo/';
   const FICHE_URL = 'https://observatoire-photo.paris/map#/fiche/';
   const STORE_KEY = 'parisgo-jeu-v1';
@@ -26,11 +26,6 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Calculs ----------
-  function pointsFor(d) {
-    if (d == null) return 0;
-    if (d <= PERFECT_RADIUS) return MAX_POINTS;
-    return Math.round(MAX_POINTS * Math.exp(-(d - PERFECT_RADIUS) / DECAY_METRES));
-  }
   function formatDistance(m) {
     if (m == null) return '—';
     return m < 1000 ? Math.round(m) + ' m' : fmtKm.format(m / 1000) + ' km';
@@ -361,8 +356,9 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   let arrCounts = new Map();
   const game = {
     kind: 'free', date: '', settings: null, photos: [], index: 0, rounds: [],
-    guess: null, guessMarker: null, hintCost: 0, hintOpen: false, opponent: null,
+    guess: null, guessMarker: null, hintCost: 0, hintOpen: false, opponent: null, verified: null,
   };
+  let verifiedInvite = null;
   let timerId = null;
   let blinkId = null;
 
@@ -402,6 +398,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   }
   function openLobby() {
     stopTimers();
+    game.verified = null;
     $('home-btn').disabled = false;
     setNotice();
     store.days = load()?.days ?? store.days;
@@ -414,6 +411,10 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     showLobbyPair();
     const recent = (load() ?? store).active;
     $('resume-btn').hidden = recent?.key !== 'free';
+    $('verified-btn').hidden = !verifiedChallenges;
+    $('verified-title').textContent = verifiedInvite ? 'Relever le défi' : 'Défier un ami';
+    $('verified-summary').textContent = verifiedInvite ? fmtInt.format(verifiedInvite.score) + ' pts à battre'
+      : '5 photos · score vérifié';
 
     const today = parisDate();
     const n = dayNumber(today);
@@ -484,6 +485,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     store.days = load()?.days ?? store.days;
     const saved = store.days[date];
     game.kind = 'daily';
+    game.verified = null;
     game.date = date;
     game.settings = DEFAULT_SETTINGS;
     game.opponent = null;
@@ -500,6 +502,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
       return;
     }
     game.kind = challenge ? 'challenge' : 'free';
+    game.verified = null;
     game.date = parisDate();
     game.settings = structuredClone(settings);
     game.opponent = opponent;
@@ -517,9 +520,82 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     startFree(photos, saved.settings, false, null, saved);
   }
 
+  function applyVerifiedState(state) {
+    game.verified.shareId = state.shareId;
+    game.opponent = state.opponent;
+    game.photos = state.rounds.map(({ photo }) => photo.unavailable ? photo : { ...photo, arr: arrondissementNumber(photo.place) });
+    game.rounds = state.rounds.map(({ photo, ...round }) => ({ ...round, id: photo.id }));
+    if (state.nextPhoto) game.photos.push(state.nextPhoto);
+  }
+
+  function startVerifiedGame(token, state) {
+    game.kind = 'verified';
+    game.settings = DEFAULT_SETTINGS;
+    game.verified = { token, pending: false, shareId: null };
+    applyVerifiedState(state);
+    game.index = game.rounds.length;
+    if (game.index === ROUNDS) finish(true);
+    else startRound();
+  }
+
+  async function beginVerified(button, invite = null) {
+    const state = document.body.dataset.state;
+    button.disabled = true;
+    try {
+      const attempt = await createAttempt(invite);
+      if (document.body.dataset.state !== state) return;
+      rememberAttempt(invite, attempt.token);
+      history.replaceState(null, '', verifiedChallengeUrl(invite ?? ''));
+      startVerifiedGame(attempt.token, attempt);
+    } catch (error) {
+      if (document.body.dataset.state !== state) return;
+      const message = error.status === 404 || error.status === 409
+        ? 'Ce défi n’est plus disponible.' : 'Impossible de lancer le défi. Réessayez.';
+      if (state === 'lobby') setNotice(message);
+      else toast(message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function openVerified(invite) {
+    if (!verifiedChallenges) {
+      openLobby();
+      setNotice('Les défis vérifiés sont disponibles dans la version locale de Parisdle.');
+      return;
+    }
+    const token = savedAttempt(invite);
+    if (token) {
+      try {
+        const state = await resumeAttempt(token);
+        if (document.body.dataset.state === 'loading') startVerifiedGame(token, state);
+        return;
+      } catch (error) {
+        if (document.body.dataset.state !== 'loading') return;
+        if (error.status !== 404) throw error;
+        rememberAttempt(invite, null);
+      }
+    }
+    if (invite) {
+      try {
+        const info = await inspectInvite(invite);
+        if (document.body.dataset.state !== 'loading') return;
+        verifiedInvite = { id: invite, score: info.score };
+      } catch (error) {
+        if (document.body.dataset.state !== 'loading') return;
+        if (error.status !== 404) throw error;
+        openLobby();
+        setNotice('Ce lien de défi n’est plus disponible.');
+        return;
+      }
+    }
+    openLobby();
+  }
+
   // ---------- Manche ----------
   function modeLabel() {
     if (isDaily()) return dayNumber(game.date) === dayNumber(parisDate()) ? 'Partie du jour n°' + dayNumber(game.date) : 'Archives · n°' + dayNumber(game.date);
+    if (game.verified) return 'Défi vérifié';
     const chips = describeSettings(game.settings).filter((c) => c !== 'Sans chrono' && c !== 'Tout Paris');
     return (game.kind === 'challenge' ? 'Défi' : 'Partie libre') + (chips.length ? ' · ' + chips.join(', ') : '');
   }
@@ -570,6 +646,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     const img = $('photo');
     img.classList.remove('ready');
     $('photo-error').hidden = true;
+    $('photo-skip').disabled = false;
     $('hint-btn').hidden = true;
     $('hint-btn').disabled = false;
     $('credit-guess').innerHTML = photo.unavailable ? '' : 'Photographie de 1970 · <b>' + esc(photo.author1970) + '</b> · Bibliothèque historique de la Ville de Paris';
@@ -631,7 +708,8 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   }
   function updateAction() {
     const stage = $('stage');
-    if (!mapReady) setAction(mapFailed ? 'Plan indisponible' : 'Chargement du plan…', false);
+    if (game.verified?.pending) setAction('Validation du repère…', false);
+    else if (!mapReady) setAction(mapFailed ? 'Plan indisponible' : 'Chargement du plan…', false);
     else if (!stage.classList.contains('loaded')) {
       setAction(stage.classList.contains('photo-failed') ? 'Photo indisponible' : 'Chargement de la photo…', false);
     } else {
@@ -639,7 +717,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     }
   }
   function placeGuess(lngLat) {
-    if (document.body.dataset.state !== 'guess' || !mapReady || !$('stage').classList.contains('loaded')) return;
+    if (document.body.dataset.state !== 'guess' || game.verified?.pending || !mapReady || !$('stage').classList.contains('loaded')) return;
     const guess = { lat: lngLat.lat, lon: lngLat.lng };
     const square = current().bounds && pickedSquare(guess);
     if (current().bounds && !square) {
@@ -817,6 +895,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   }
   function recordRound(reason) {
     if (document.body.dataset.state !== 'guess') return;
+    if (game.verified) return recordVerifiedRound(reason);
     const lockName = STORE_KEY + ':' + game.date;
     const expectedPhoto = current();
     const record = () => {
@@ -826,6 +905,29 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     };
     if (isDaily() && navigator.locks?.request) navigator.locks.request(lockName, record).catch(record);
     else record();
+  }
+  async function recordVerifiedRound(reason) {
+    const attempt = game.verified;
+    if (attempt.pending) return;
+    const index = game.index;
+    attempt.pending = true;
+    $('photo-skip').disabled = true;
+    updateAction();
+    try {
+      const state = await sendGuess(attempt.token, index + 1, reason === 'photo' ? null : game.guess);
+      if (game.verified !== attempt) return;
+      if (state.rounds.length !== index + 1) return startVerifiedGame(attempt.token, state);
+      applyVerifiedState(state);
+      reveal(current(), game.rounds[index]);
+    } catch {
+      if (game.verified === attempt) toast('Validation indisponible. Réessayez.');
+    } finally {
+      attempt.pending = false;
+      if (game.verified === attempt && document.body.dataset.state === 'guess') {
+        $('photo-skip').disabled = false;
+        updateAction();
+      }
+    }
   }
   function syncDaily() {
     const saved = load()?.days?.[game.date];
@@ -989,6 +1091,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     return { guess, hintCost, hintOpen, stripX, deadline, blinkEnds };
   }
   function persistProgress(inProgress = true) {
+    if (game.verified) return;
     const latest = load() ?? store;
     const record = {
       ids: game.photos.map(({ id }) => id),
@@ -1009,8 +1112,8 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     const latest = load() ?? store;
     const changes = { best: Math.max(latest.best ?? store.best, sum) };
     if (!isDaily()) {
-      if (!replay) changes.seen = (latest.seen ?? store.seen).concat(game.rounds.map((r) => r.id)).slice(-600);
-      changes[stateSlot()] = null;
+      if (!replay) changes.seen = (latest.seen ?? store.seen).concat(game.rounds.map((r) => r.id).filter(Boolean)).slice(-600);
+      if (!game.verified) changes[stateSlot()] = null;
     }
     save(changes);
     setState('end');
@@ -1037,8 +1140,10 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     }
     $('end-note').textContent = isDaily() && game.date === parisDate() ? 'Prochaine partie du jour dans ' + untilParisMidnight() + '.' : '';
     renderEndInvite(game.photos.find((photo) => photo.bounds));
-    $('defi-btn').hidden = game.photos.some((photo) => photo.unavailable);
-    $('share-btn').hidden = $('defi-btn').hidden && !isDaily();
+    const withdrawn = game.photos.some((photo) => photo.unavailable);
+    $('defi-btn').hidden = withdrawn && (!verifiedChallenges || !!game.verified);
+    $('defi-btn').textContent = verifiedChallenges && !game.verified ? 'Lancer un défi vérifié' : 'Défier un ami';
+    $('share-btn').hidden = withdrawn && !isDaily();
     $('share-fallback').hidden = true;
     $('end-title').focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -1218,7 +1323,8 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
     const best = scored.length ? Math.min(...scored.map((r) => r.d)) : null;
     const text = head + '\n' + game.rounds.map((r) => EMOJI[tier(r)]).join('') + '  ' + fmtInt.format(total()) + ' / 25 000'
       + (best != null ? '\n📍 au plus près : ' + formatDistance(best).replace(/ /g, ' ') : '');
-    const url = isDaily() ? SITE_URL + 'play/?jour=' + game.date : challengeUrl(game.photos, game.settings, total());
+    const url = game.verified ? verifiedChallengeUrl(game.verified.shareId)
+      : isDaily() ? SITE_URL + 'play/?jour=' + game.date : challengeUrl(game.photos, game.settings, total());
     shareOrCopy(text, url, 'Score copié, à coller où vous voulez.');
   }
   function toast(message) {
@@ -1533,11 +1639,14 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   $('zoom-out').addEventListener('click', () => smoothly(() => zoomCenter(1 / 1.6)));
   $('zoom-reset').addEventListener('click', () => smoothly(resetZoom));
   $('range').addEventListener('input', (e) => { cancelAnimationFrame(sweepId); setSplit(+e.target.value); });
-  $('home-btn').addEventListener('click', () => { history.replaceState(null, '', location.pathname); openLobby(); });
+  function returnToLobby() {
+    history.replaceState(null, '', location.pathname);
+    verifiedInvite = null;
+    openLobby();
+  }
+  $('home-btn').addEventListener('click', returnToLobby);
 
-  $('photo-retry').addEventListener('click', () => {
-    startRound(roundProgress());
-  });
+  $('photo-retry').addEventListener('click', () => { if (!game.verified?.pending) startRound(roundProgress()); });
   $('photo-skip').addEventListener('click', () => recordRound('photo'));
   $('resume-btn').addEventListener('click', resumeFree);
   // Ouvrir les crédits réduit le plan : on recadre sur les repères.
@@ -1576,6 +1685,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   $('play-btn').addEventListener('click', () => {
     startFree(freePick(store.settings), store.settings, false, null);
   });
+  $('verified-btn').addEventListener('click', (event) => beginVerified(event.currentTarget, verifiedInvite?.id));
   $('lob-range').addEventListener('input', (e) => {
     const cmp = $('lobby-compare');
     cmp.dataset.touched = '1';
@@ -1587,10 +1697,12 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
   });
   $('share-btn').addEventListener('click', shareScore);
   $('recap-view').addEventListener('click', () => openViewer(game.photos[selectedRecap], 50));
-  $('defi-btn').addEventListener('click', () => {
-    shareOrCopy(GAME_NAME + ' : ' + fmtInt.format(total()) + ' pts. À vous de battre ce score sur les mêmes photos de 1970.', challengeUrl(game.photos, game.settings, total()), 'Lien du défi copié.');
+  $('defi-btn').addEventListener('click', (event) => {
+    if (verifiedChallenges && !game.verified) return beginVerified(event.currentTarget);
+    const url = game.verified ? verifiedChallengeUrl(game.verified.shareId) : challengeUrl(game.photos, game.settings, total());
+    shareOrCopy(GAME_NAME + ' : ' + fmtInt.format(total()) + ' pts. À vous de battre ce score sur les mêmes photos de 1970.', url, 'Lien du défi copié.');
   });
-  $('again-btn').addEventListener('click', () => { history.replaceState(null, '', location.pathname); openLobby(); });
+  $('again-btn').addEventListener('click', returnToLobby);
 
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.repeat || $('viewer').open) return;
@@ -1669,6 +1781,7 @@ import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squ
       }
 
       const params = new URLSearchParams(location.search);
+      if (params.has(INVITE_PARAM)) return openVerified(params.get(INVITE_PARAM));
       if (params.has('defi')) {
         const challenge = parseChallenge(params);
         if (challenge) {

@@ -25,5 +25,8 @@
   "devDependencies": {
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4"
+  },
+  "overrides": {
+    "miniflare": { "ws": "8.23.0" }
   }
 }

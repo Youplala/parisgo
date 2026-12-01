@@ -38,6 +38,26 @@ Le lint racine (`expo lint .`) couvre les sources mobiles, les tests, les script
 configuration ; les sorties générées et la carte MapLibre embarquée sont exclues. L'export vérifie le
 bundle JavaScript iOS : il ne remplace ni une validation sur iPhone ni un build EAS.
 
+## Défis Parisdle en local
+
+Avec Node.js 22.12 ou plus récent, lancer depuis la racine :
+
+```bash
+npm ci
+npm run dev -w @parisgo/web
+```
+
+Wrangler applique les migrations à la base D1 locale, puis sert le site et le Worker à la
+même adresse. Ouvrir [Parisdle en local](http://127.0.0.1:8787/play/) et choisir « Défier un ami ».
+Le défi vérifié se joue sur cinq vues, sans chrono ni joker. À la fin, copier le lien et l’ouvrir
+dans une deuxième fenêtre pour jouer les mêmes vues et comparer les scores. Le lien dépend de ce
+serveur local. Recharger l’onglet reprend la partie à la première manche non validée.
+
+D1 conserve les repères et les scores dans `apps/web/.wrangler/state`, ignoré par Git. Le lien public
+du défi contient un identifiant de partage. Le jeton de partie reste dans le stockage de session de
+l’onglet. Le serveur calcule le score, mais les vues et leurs coordonnées figurent aussi au catalogue
+public. GitHub Pages utilise la configuration statique et les anciens liens de défi restent valides.
+
 ## Android, formulaire officiel et suivi des dépôts
 
 Sur Android, Google Maps requiert une clé native. La vraie valeur reste dans `apps/mobile/.env.local` en local

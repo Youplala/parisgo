@@ -12,7 +12,7 @@ module.exports = defineConfig([
   expoConfig,
   {
     // Sorties générées et bundle tiers de MapLibre.
-    ignores: ['**/.expo/**', '**/dist/**', '**/web-build/**', 'apps/mobile/ios/**', 'apps/mobile/android/**', 'apps/web/public/play/vendor/maplibre-gl.js'],
+    ignores: ['**/.expo/**', '**/.wrangler/**', '**/dist/**', '**/web-build/**', 'apps/mobile/ios/**', 'apps/mobile/android/**', 'apps/web/public/play/vendor/maplibre-gl.js'],
   },
   {
     settings: {
