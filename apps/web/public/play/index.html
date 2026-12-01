@@ -17,26 +17,34 @@
   <link rel="preconnect" href="https://i0.wp.com">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="game.css?v=comparateur">
+  <link rel="stylesheet" href="game.css?v=minicarte">
   <title>Parisdle — le jeu de Paris GO</title>
 </head>
 <body data-state="loading">
   <header class="top">
-    <a class="brand" href="../" aria-label="Paris GO, accueil">
-      <img src="../assets/app-icon.png" alt="" width="30" height="30">
-      <span>Paris&nbsp;GO</span>
-    </a>
-    <button class="game-name" id="home-btn" type="button" aria-label="Parisdle, accueil du jeu" disabled>Parisdle</button>
-    <p class="top-mode" id="mode-label" tabindex="-1"></p>
-    <div class="hud" id="hud">
-      <div class="hud-progress">
-        <p class="hud-round"><span class="sr">Manche </span><b id="hud-round">1/5</b></p>
-        <ol class="progress-marks" id="progress-marks" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+    <div class="top-left">
+      <a class="brand" href="../" aria-label="Paris GO, accueil">
+        <img src="../assets/app-icon.png" alt="" width="34" height="34">
+        <span>Paris&nbsp;GO</span>
+      </a>
+      <div class="title-block">
+        <button class="game-name" id="home-btn" type="button" aria-label="Parisdle, accueil du jeu" disabled>Parisdle</button>
+        <p class="top-mode" id="mode-label" tabindex="-1"></p>
       </div>
-      <p class="hud-score"><b id="hud-score">0</b> <span>pts</span></p>
-      <p class="hud-timer" id="hud-timer-wrap" role="timer" hidden><b id="hud-timer">60</b> <span>s</span></p>
     </div>
-    <a class="top-link" href="../#app">L’application</a>
+    <div class="hud hud-progress" id="hud">
+      <p class="hud-round"><span class="sr">Manche </span><b id="hud-round">1/5</b></p>
+      <ol class="progress-marks" id="progress-marks" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+    </div>
+    <div class="top-right">
+      <p class="hud hud-timer" id="hud-timer-wrap" role="timer" hidden><b id="hud-timer">60</b> <span>s</span></p>
+      <p class="hud hud-score"><b id="hud-score">0</b> <span>pts</span></p>
+      <nav class="top-nav" aria-label="Navigation principale">
+        <a href="../#mission">La mission</a>
+        <a href="../#app">L’application</a>
+        <a href="../#jeu" aria-current="page">Le jeu</a>
+      </nav>
+    </div>
   </header>
 
   <div class="load-state" id="load-state" role="status">
@@ -57,7 +65,6 @@
         <span class="tag tag-after">Aujourd’hui</span>
         <input class="range" id="lob-range" type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer 1970 et aujourd’hui">
       </div>
-      <span class="postmark" aria-hidden="true"><span>Paris</span><b>1970</b><span>aujourd’hui</span></span>
       <figcaption>
         <span id="lob-caption"></span>
         <button class="ghost compact" id="lob-full" type="button" disabled>Agrandir</button>
@@ -65,9 +72,9 @@
     </figure>
 
     <div class="lobby-copy">
-      <p class="kicker">Le jeu de Paris GO</p>
-      <h1 id="lobby-title">Parisdle.</h1>
+      <h1 id="lobby-title">Parisdle</h1>
       <p class="lead">Une photo de 1970. Retrouvez-la sur le plan de Paris.</p>
+      <p class="partner-line">Un jeu gratuit et amateur, en partenariat avec la <b>Bibliothèque historique de la Ville de Paris</b>.</p>
 
       <p class="notice" id="lobby-notice" role="status" hidden></p>
       <button class="daily" id="daily-card" type="button">
@@ -122,6 +129,48 @@
 
       <p class="record" id="record"></p>
     </div>
+
+    <section class="collective" aria-labelledby="collective-title">
+      <h2 id="collective-title">Une aventure collective, gratuite et amateur</h2>
+      <ol class="collective-list">
+        <li>
+          <span class="credit-era">1970</span>
+          <div><b>Bibliothèque historique de la Ville de Paris</b><small>Elle conserve les photos du concours «&nbsp;C’était Paris en 1970&nbsp;» et accompagne Paris&nbsp;GO en partenaire.</small></div>
+        </li>
+        <li>
+          <span class="credit-era now">Aujourd’hui</span>
+          <div><b><span id="collective-authors">Des centaines de</span> photographes amateurs</b><small>Ils refont ces vues pour l’Observatoire photo participatif des paysages parisiens, animé par le CAUE de Paris.</small></div>
+        </li>
+        <li>
+          <span class="credit-era you">Paris GO</span>
+          <div><b>Un projet amateur, ouvert à tous</b><small>Gratuit, sans compte ni publicité, et son code est libre. Pour retrouver les lieux, refaire la photo et jouer.</small></div>
+        </li>
+      </ol>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="../"><img src="../assets/app-icon.png" alt="" width="30" height="30"><span>Paris&nbsp;GO</span></a>
+          <p>Projet amateur, gratuit et open source, mené en partenariat avec la Bibliothèque historique de la Ville de Paris. Paris&nbsp;GO n’est ni éditée ni approuvée par la Ville de Paris ou le CAUE de Paris&nbsp;; elle accompagne la campagne de l’Observatoire sans s’y substituer.</p>
+        </div>
+        <div>
+          <h3>Sur les épaules de</h3>
+          <p>Photographies de 1970&nbsp;: fonds «&nbsp;C’était Paris en 1970&nbsp;», Bibliothèque historique de la Ville de Paris. Photographies d’aujourd’hui et progression&nbsp;: Observatoire photo participatif des paysages parisiens (CAUE de Paris). Métadonnées&nbsp;: projet paris-1970. Projet ami&nbsp;: <a href="https://paris-1970-2026.legras.me/">le site de Cyrille Legras</a>. Cartes&nbsp;: © contributeurs OpenStreetMap, OpenMapTiles, OpenFreeMap.</p>
+        </div>
+        <div>
+          <h3>Liens</h3>
+          <ul>
+            <li><a href="../sources/">Sources et crédits</a></li>
+            <li><a href="../confidentialite/">Confidentialité</a></li>
+            <li><a href="../conditions/">Conditions d’utilisation</a></li>
+            <li><a href="../support/">Assistance</a></li>
+            <li><a href="https://github.com/Youplala/parisgo">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© 2026 Élie Brosset · Code sous licence MIT · Les photographies conservent les droits de leurs auteurs</p>
+    </footer>
   </section>
 
   <!-- ============ Partie ============ -->
@@ -144,23 +193,34 @@
           <button class="ghost" id="photo-skip" type="button">Passer cette manche</button>
         </div>
       </div>
-      <div class="photo-toolbar">
-        <div class="zoom-tools" id="zoom-tools" aria-label="Zoom photo">
+      <div class="photo-tools">
+        <div class="zoom-tools" id="zoom-tools" role="group" aria-label="Zoom sur la photo">
           <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
-          <button type="button" id="zoom-reset" aria-label="Recadrer">⟲</button>
+          <button type="button" id="zoom-reset" class="zoom-level" aria-label="Recadrer la photo" title="Recadrer"><span id="zoom-level">1×</span></button>
           <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
         </div>
-        <button class="hint" id="hint-btn" type="button" aria-controls="now-strip" aria-expanded="false"><span id="hint-label">Aperçu actuel</span> <span class="hint-price" id="hint-price">−500 pts</span></button>
-        <button class="hint" id="hint-full-btn" type="button" aria-controls="now-strip" aria-label="Voir la photo entière pour 500 points de plus" hidden>Photo entière <span class="hint-price">−500 pts</span></button>
+        <button class="joker" id="hint-btn" type="button" aria-controls="now-strip" aria-expanded="false">
+          <span class="joker-icon" aria-hidden="true"></span>
+          <span class="joker-text"><small>Joker</small><span id="hint-label">Un bout d’aujourd’hui</span></span>
+          <span class="joker-price" id="hint-price">−500</span>
+        </button>
+        <button class="joker joker-full" id="hint-full-btn" type="button" aria-controls="now-strip" aria-label="Voir la photo entière pour 500 points de plus" hidden>
+          <span class="joker-text"><small>Encore</small><span>Photo entière</span></span>
+          <span class="joker-price">−500</span>
+        </button>
         <p class="hint-text" id="hint-text" role="status" hidden></p>
         <span id="credit-guess" class="sr"></span>
       </div>
+      <p class="zoom-tip" id="zoom-tip" aria-hidden="true" hidden></p>
     </div>
 
     <div class="dock" id="dock">
       <div class="dock-head">
         <p id="dock-title">Plan de Paris</p>
-        <button class="ghost compact" type="button" id="dock-grow" aria-pressed="false">Agrandir le plan</button>
+        <div class="dock-tools">
+          <button class="dock-btn" id="dock-pin" type="button" aria-pressed="false" title="Garder le plan agrandi">Épingler</button>
+          <button class="dock-btn" id="dock-toggle" type="button" aria-expanded="false" aria-controls="dock">Voir la photo</button>
+        </div>
       </div>
       <div class="slot slot-dock" id="slot-dock">
         <div id="map"></div>
@@ -168,36 +228,17 @@
           <p role="status">Impossible de charger le plan de Paris.</p>
           <button class="ghost" id="map-retry" type="button">Recharger le plan</button>
         </div>
+        <button class="map-opener" id="map-opener" type="button" aria-label="Agrandir le plan pour poser votre repère"><span>Agrandir le plan</span></button>
       </div>
       <div class="dock-footer">
-        <p class="dock-instruction" id="dock-instruction" role="status">Posez votre repère</p>
-        <button class="go dock-action" id="action-btn" type="button" hidden>Valider ce point</button>
+        <p class="sr" id="dock-instruction" role="status"></p>
+        <button class="go dock-action" id="action-btn" type="button" disabled>Posez votre repère</button>
       </div>
     </div>
 
     <!-- Résultat de la manche -->
     <div class="result" id="result">
-      <div class="result-left">
-        <div class="slot slot-result" id="slot-result"></div>
-        <details class="res-links" id="res-links">
-          <summary>Crédits et itinéraires</summary>
-          <p class="res-credits" id="res-credits"></p>
-          <details class="go-menu" id="res-go">
-            <summary>Y aller</summary>
-            <div class="go-list"></div>
-          </details>
-          <a id="res-fiche" target="_blank" rel="noopener">Fiche de l’Observatoire ↗</a>
-        </details>
-      </div>
-      <div class="result-right">
-        <div class="result-place">
-          <div class="reveal-labels">
-            <p class="kicker" id="res-kicker"></p>
-            <span class="stamp" id="sc-stamp"></span>
-          </div>
-          <h2 id="res-place" tabindex="-1"></h2>
-          <p class="res-headline" id="res-headline"></p>
-        </div>
+      <div class="result-media">
         <div class="result-photo" id="result-photo">
           <div class="compare" id="compare">
             <img id="cmp-before" alt="" decoding="async" draggable="false">
@@ -227,14 +268,40 @@
             </div>
           </figcaption>
         </figure>
-        <div class="scores">
-          <div class="score"><span id="sc-distance-label">Distance</span><b id="sc-distance"></b><small id="sc-walk"></small></div>
-          <div class="score"><span>Points</span><b id="sc-points"></b><small id="sc-points-max">/ 5&nbsp;000</small></div>
-          <div class="score"><span>Total</span><b id="sc-total"></b><small id="sc-total-max"></small></div>
-          <div class="next">
-            <p class="kbd-hint"><kbd>Espace</kbd> pour continuer</p>
-            <button class="go" id="next-btn" type="button">Manche suivante</button>
+      </div>
+      <div class="result-panel">
+        <div class="result-place">
+          <div class="reveal-labels">
+            <p class="kicker" id="res-kicker"></p>
+            <span class="stamp" id="sc-stamp"></span>
           </div>
+          <h2 id="res-place" tabindex="-1"></h2>
+          <p class="res-headline" id="res-headline"></p>
+        </div>
+        <div class="scores">
+          <div class="score score-main"><span>Points</span><b id="sc-points"></b><small id="sc-points-max">/ 5&nbsp;000</small></div>
+          <div class="score"><span id="sc-distance-label">Distance</span><b id="sc-distance"></b><small id="sc-walk"></small></div>
+          <div class="score"><span>Total</span><b id="sc-total"></b><small id="sc-total-max"></small></div>
+        </div>
+        <div class="slot slot-result" id="slot-result"></div>
+        <div class="res-actions" id="res-actions">
+          <a class="maps-btn" id="res-gmaps" target="_blank" rel="noopener">
+            <span class="maps-pin" aria-hidden="true"></span>
+            <span class="maps-text"><b>Voir le lieu</b><small>sur Google Maps</small></span>
+            <span class="maps-arrow" aria-hidden="true">↗</span>
+          </a>
+          <details class="go-menu" id="res-go">
+            <summary>Y aller</summary>
+            <div class="go-list"></div>
+          </details>
+        </div>
+        <details class="credits" id="res-links">
+          <summary><span class="credits-title">Crédits</span><span class="credits-preview" id="res-credits-sum"></span></summary>
+          <div class="credits-body" id="res-credits"></div>
+        </details>
+        <div class="next">
+          <button class="go" id="next-btn" type="button">Manche suivante</button>
+          <p class="kbd-hint"><kbd>Entrée</kbd> pour continuer</p>
         </div>
       </div>
     </div>
@@ -246,10 +313,12 @@
       <div class="end-summary">
         <p class="kicker" id="end-kicker"></p>
         <p class="total"><b id="end-score">0</b><span>/ 25&nbsp;000 pts</span></p>
+        <div class="score-bar" id="end-bar" aria-hidden="true"><span></span></div>
         <h1 id="end-title" tabindex="-1"></h1>
+        <dl class="end-stats" id="end-stats"></dl>
         <p class="versus" id="end-versus" hidden></p>
         <div class="end-actions">
-          <button class="ghost compact" id="share-btn" type="button">Partager le score</button>
+          <button class="go" id="share-btn" type="button">Partager le score</button>
           <button class="ghost compact" id="defi-btn" type="button">Défier un ami</button>
           <button class="ghost compact" id="again-btn" type="button">Rejouer</button>
         </div>
@@ -286,7 +355,7 @@
         </div>
         <div class="recap-actions">
           <button class="ghost compact" type="button" id="recap-view">Comparer les photos</button>
-          <a id="recap-route" target="_blank" rel="noopener">Itinéraire à pied ↗</a>
+          <a class="maps-btn compact" id="recap-route" target="_blank" rel="noopener">Voir le lieu sur Google Maps ↗</a>
           <a id="recap-source" target="_blank" rel="noopener">Fiche de l’Observatoire ↗</a>
         </div>
       </article>
