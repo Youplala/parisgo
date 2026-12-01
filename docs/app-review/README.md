@@ -43,6 +43,3 @@ n’est pas vérifié. Aucun SDK analytique n’est ajouté par ce dossier.
 Les validations du prochain candidat, la vidéo, les vérifications de console et les confirmations
 de droits restent **en attente** dans ce dossier. Aucune soumission, aucun mail ni aucune
 distribution n’est déclenché par ces instructions de préparation.
-
-Le [tri des anciennes PR et issues](SUIVI-PR-ANCIENNES.md) distingue les travaux remplacés,
-les contrôles manquants et les corrections à rapprocher avec le site public.
