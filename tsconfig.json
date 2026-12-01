@@ -21,7 +21,6 @@
     "expo-env.d.ts"
   ],
   "exclude": [
-    "store-screenshots",
     "ios",
     "android"
   ]

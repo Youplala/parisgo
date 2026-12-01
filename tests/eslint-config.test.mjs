@@ -19,8 +19,8 @@ test('le lint racine reconnaît les globales Jest et Node seulement dans leurs c
   assert.ok(app.messages.some((message) => message.ruleId === 'no-undef' && message.message.includes('Buffer')));
 });
 
-test('le lint racine exclut l’éditeur autonome et les sorties générées, mais couvre l’app et les tests', async () => {
-  for (const path of ['store-screenshots/src/app/page.tsx', '.expo/cache/generated.js', 'dist/generated.js', 'web-build/generated.js', 'ios/generated.js', 'android/generated.js']) {
+test('le lint racine exclut les sorties générées, mais couvre l’app et les tests', async () => {
+  for (const path of ['.expo/cache/generated.js', 'dist/generated.js', 'web-build/generated.js', 'ios/generated.js', 'android/generated.js']) {
     assert.equal(await eslint.isPathIgnored(path), true, path);
   }
   for (const path of ['src/screens/home/index.tsx', 'scripts/ingest-observatoire.mjs', 'tests/official-prefill.test.mjs', '__tests__/about.test.js']) {
