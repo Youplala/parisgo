@@ -24,8 +24,8 @@ description: Run and interpret Paris GO's automated checks (TypeScript, ESLint, 
   privacy or security assertion to make a test pass.
 - `jest/setup.js` mocks Worklets and neutralises Reanimated's `setCSSEventHandler`; a Jest crash
   mentioning CSS handlers after an upgrade usually means that workaround needs revisiting.
-- `expo lint .` covers `src/`, tests, scripts and config; `store-screenshots/` and the vendored
-  MapLibre bundle are excluded on purpose.
+- `expo lint .` covers `src/`, tests, scripts and config; the vendored MapLibre bundle is
+  excluded on purpose.
 
 ## Reporting
 
