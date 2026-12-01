@@ -1,0 +1,3 @@
+#!/bin/sh
+# Installé par `npm install` (script prepare). Voir CONTRIBUTING.md.
+exec node scripts/lint-commit.mjs --message-file "$1"
