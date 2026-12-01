@@ -2,7 +2,7 @@
 
 Code livré : `8ed159e006fb686c935e60e0ef3287ac371a4574`, sur la branche `Youplala/parisgo-android-reprise`, depuis `f7ac1d9e5c99d0d14516503fabb4539259b029dc`. Les commits `1335d67` et `75b4e8d` introduisent respectivement la session d’import et la protection du lancement/navigation ; `c27eb84` garde le contexte jusqu’au choix explicite. La recette native finale ci-dessous porte sur `c27eb84d913cc16792877580307a5911a9d1ba74` ; le dernier commit `8ed159e` ajoute seulement le nettoyage d’une mission disparue, avec son assertion d’intégration, et les vérifications automatiques ont été rejouées sur ce dernier code. Ce rapport complète le code sans modifier son comportement.
 
-Le projet Roadmap réel est [Roadmap nº 2](https://github.com/users/Youplala/projects/2), dont les éléments Paris GO ont été consultés. Aucun élément existant ne décrivait précisément cette régression ; le périmètre provient de la recette supervisée. Le sujet voisin [dépôt et carnet nº 67](https://github.com/Youplala/Paris-GO/issues/67) est déjà `Done` ; son statut n’a pas été modifié.
+Le projet Roadmap réel est [Roadmap nº 2](https://github.com/users/Youplala/projects/2), dont les éléments Paris GO ont été consultés. Aucun élément existant ne décrivait précisément cette régression ; le périmètre provient de la recette supervisée. Le sujet voisin « dépôt et carnet » (nº 67 de l’ancien dépôt) est déjà `Done` ; son statut n’a pas été modifié.
 
 ## Cause établie et limite du SDK
 

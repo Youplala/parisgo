@@ -21,7 +21,7 @@ et ne couvre pas les changements intervenus depuis ce commit.
   la date/GPS de l’import séparés du fichier ré-encodé, la copie Photos en ajout uniquement,
   le partage et le formulaire sans dépôt réel. Relever modèle, OS, build et résultat.
 
-Le [gate #29](https://github.com/Youplala/Paris-GO/issues/29) permet le TestFlight de recette
+Le [gate #11](https://github.com/Youplala/parisgo/issues/11) permet le TestFlight de recette
 avant PostHog ; il bloque encore l’App Store public tant que le raccordement privé demandé
 n’est pas vérifié. Aucun SDK analytique n’est ajouté par ce dossier.
 
@@ -32,7 +32,7 @@ n’est pas vérifié. Aucun SDK analytique n’est ajouté par ce dossier.
    à adapter au contexte ; leur envoi et les réponses sont à confirmer. Ils ne constituent pas
    des autorisations.
 2. Vérifier le contenu effectivement déployé du site et ses liens sous
-   `https://youplala.github.io/Paris-GO/` (confidentialité, support, conditions, sources), puis
+   `https://youplala.github.io/parisgo/` (confidentialité, support, conditions, sources), puis
    les URL saisies dans App Store Connect. Un HTTP 200 seul ne prouve pas la mise à jour du contenu.
 3. Filmer le **candidat retenu** sur iPhone physique selon
    [SCRIPT-ENREGISTREMENT.md](SCRIPT-ENREGISTREMENT.md), avec modèle/iOS/build réellement observés.

@@ -42,7 +42,7 @@ Le contrôle du 30 novembre 2026 n’est pas une garantie pour le jour de l’en
    nouvelle copie dans la photothèque. Relever la date et, si disponible, le point GPS conservé
    séparément du fichier ré-encodé. Vérifier le repli sans GPS sans inventer une position précise.
 7. Partage : ouvrir la feuille de partage d’une comparaison ; vérifier carte, crédits, texte et
-   lien `https://youplala.github.io/Paris-GO/`, puis annuler sans message envoyé.
+   lien `https://youplala.github.io/parisgo/`, puis annuler sans message envoyé.
 8. Avant d’ouvrir « Contribuer à l’Observatoire », montrer l’avis : la position disponible est
    communiquée au formulaire et à son géocodeur dès l’ouverture pour préparer l’adresse.
    Utiliser une donnée synthétique pour la recette ; sans GPS à communiquer, ne pas inventer

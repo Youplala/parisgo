@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://youplala.github.io/Paris-GO/">Site</a> ·
-  <a href="https://youplala.github.io/Paris-GO/play/">Parisdle</a> ·
+  <a href="https://youplala.github.io/parisgo/">Site</a> ·
+  <a href="https://youplala.github.io/parisgo/play/">Parisdle</a> ·
   <a href="CONTRIBUTING.md">Contribuer</a> ·
   <a href="https://github.com/Youplala/parisgo/issues/new/choose">Signaler un problème</a>
 </p>

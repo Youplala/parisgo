@@ -17,8 +17,9 @@ description: The Paris GO public site (GitHub Pages, site/) and Parisdle, the da
 - Map: MapLibre GL JS vendored in `site/play/vendor/` (the only lint exclusion) with OpenFreeMap
   tiles: no API key, no tracking. System fonts only (Avenir Next Condensed, New York); palette
   from `src/constants/theme.ts`. No Google Fonts or remote fonts.
-- Pages use absolute `/Paris-GO/` paths and canonical URLs on `youplala.github.io/Paris-GO`
-  (`tests/site-pages.test.mjs`). Do not change them without a planned site migration.
+- Canonical URLs point to `https://youplala.github.io/parisgo/`; only `404.html` uses absolute
+  `/parisgo/` paths (`tests/site-pages.test.mjs`). The public URL is declared in App Store Connect
+  and Play Console: changing it means updating the store listings too.
 
 ## Design identity
 
