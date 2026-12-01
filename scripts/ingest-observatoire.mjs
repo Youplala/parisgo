@@ -21,7 +21,7 @@ import { SOURCE_URL } from './observatoire-source.mjs';
 import { assertNoPersonalData, sanitizePublicText } from './privacy-guard.mjs';
 
 const OFFICIAL_FICHE = 'https://observatoire-photo.paris/map#/fiche/';
-const USER_AGENT = 'Reprise/1.0 (+https://github.com/Youplala/reprise) snapshot quotidien';
+const USER_AGENT = 'ParisGO/1.0 (+https://github.com/Youplala/parisgo) snapshot quotidien';
 
 // Identifiants de `categoriesFull`. 3 est réutilisé pour les deux catégories 2022.
 const CATEGORY = { PHOTOS_2022: 3, RECAPTURE_1970: 4, ARCHIVE_1970: 6 };

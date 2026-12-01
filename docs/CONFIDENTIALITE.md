@@ -119,5 +119,5 @@ contributeurs sont affichés uniquement pour l’attribution des œuvres et des 
 ## Contact
 
 Pour toute question relative à cette politique ou pour signaler un problème, ouvrez une demande
-sur le [dépôt public de Paris GO](https://github.com/Youplala/reprise/issues). Cette politique sera
+sur le [dépôt public de Paris GO](https://github.com/Youplala/parisgo/issues). Cette politique sera
 mise à jour si les pratiques de l’application évoluent.

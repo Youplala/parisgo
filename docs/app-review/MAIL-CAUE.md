@@ -71,7 +71,7 @@ Pourriez-vous me confirmer par retour que :
 Je me tiens à votre disposition pour tout ajustement, et je serais heureux de vous présenter
 l'application. Le code, la politique de confidentialité et la page des sources sont publics :
 
-- https://github.com/Youplala/reprise
+- https://github.com/Youplala/parisgo
 - https://youplala.github.io/Paris-GO/sources/
 - https://youplala.github.io/Paris-GO/confidentialite/
 
