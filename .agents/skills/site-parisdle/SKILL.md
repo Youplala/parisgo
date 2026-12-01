@@ -29,6 +29,15 @@ Keep Parisdle's own look: 1970 slide mount, « Plan de Paris » card, result sta
 d'aujourd'hui » hint, « Y aller » menu (Plans, Google Maps, Citymapper). It was inspired by
 TimeGuessr's flow; never copy its UI.
 
+- The landing and Parisdle share one design language: same nav, pill buttons, plain-text
+  labels (no spaced capitals), headings without a final period, the same photo caption, the
+  « Une aventure collective » block and the same footer. `apps/web/test/site-pages.test.mjs`
+  fails if their shared copy drifts. Keep the landing's Parisdle quiz.
+- Guess screen: the photo fills the stage; the « Plan de Paris » is a corner mini-map that
+  grows on hover (pin to keep it open) or on tap, keeping its extent while it resizes. Valider
+  never moves; Entrée validates and continues. The reveal shows « Voir le lieu » on Google Maps
+  (the place, not directions) next to the « Y aller » menu.
+
 ## Security
 
 No `console.*` output and no debug globals in shipped site code; keep the browser console empty
@@ -38,6 +47,11 @@ and signs scores.
 
 ## Copy facts
 
+- Paris GO is made **in partnership with the Bibliothèque historique de la Ville de Paris** (written
+  agreement, confirmed by the owner on 2026-12-01). The Observatoire photo participatif, the CAUE
+  de Paris and the Ville de Paris are not partners: describe them factually and keep « ni éditée
+  ni approuvée par la Ville de Paris ou le CAUE de Paris ». Never add an institution's logo without
+  its explicit consent.
 - The Observatoire campaign was extended by six months beyond 30 November 2026: never announce an
   end date.
 - iOS and Android are both « bientôt » on the stores.

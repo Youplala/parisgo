@@ -112,3 +112,23 @@ test('le workflow publie uniquement le répertoire statique du site', () => {
   assert.match(workflow, /npm run build --workspace @parisgo\/web/);
   assert.match(workflow, /actions\/deploy-pages@v\d+/);
 });
+
+test('l’accueil du site et Parisdle racontent la même chose, avec les mêmes mots', () => {
+  const landing = read('public/index.html');
+  const game = read('public/play/index.html');
+  const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;| | /g, ' ').replace(/\s+/g, ' ').trim();
+  const footerNotice = (html) => text(/<footer class="footer">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(html)[1]);
+  assert.equal(footerNotice(game), footerNotice(landing), 'la mention légale du pied de page doit être identique');
+  assert.match(footerNotice(landing), /en partenariat avec la Bibliothèque historique de la Ville de Paris/);
+
+  const landingCards = [...landing.matchAll(/<li>\s*<span class="era[^"]*">[\s\S]*?<p>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
+  const gameCards = [...game.matchAll(/<li>\s*<span class="credit-era[^"]*">[\s\S]*?<small>([\s\S]*?)<\/small>/g)].map((m) => text(m[1]));
+  assert.equal(landingCards.length, 3);
+  assert.deepEqual(gameCards, landingCards, 'les trois cartes « Une aventure collective » doivent être identiques');
+  for (const html of [landing, game]) assert.match(html, /Une aventure collective, gratuite et amateur/);
+
+  // Les petits titres restent en texte simple dans les deux feuilles de style.
+  for (const css of ['public/assets/site.css', 'public/play/game.css']) {
+    assert.doesNotMatch(read(css).match(/^\.kicker \{[^}]*\}/m)[0], /uppercase/, css + ' : .kicker sans capitales');
+  }
+});

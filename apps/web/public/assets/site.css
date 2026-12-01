@@ -47,9 +47,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 .skip-link { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--ink); color: var(--fog); padding: 8px 14px; border-radius: 8px; }
 .skip-link:focus { left: 8px; }
-.kicker {
-  margin: 0 0 10px; font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--go);
-}
+/* Petits titres en texte simple, comme dans le jeu (pas de capitales espacées). */
+.kicker { margin: 0 0 10px; font: 600 17px var(--display); color: var(--ink-soft); }
 .kicker.light { color: var(--brass); }
 .lead { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; }
 
@@ -100,15 +99,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .range:disabled { cursor: default; }
 .compare.locked .after, .compare.locked .handle, .compare.locked .tag-after { visibility: hidden; }
 
-.postmark {
-  position: absolute; left: -26px; top: -30px; z-index: 2; pointer-events: none;
-  width: 112px; height: 112px; border-radius: 50%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  border: 3px double var(--go); color: var(--go); background: rgba(244, 241, 236, 0.88);
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; line-height: 1.3;
-  transform: rotate(12deg); box-shadow: 0 10px 24px -14px rgba(13, 42, 60, 0.6);
-}
-.postmark b { font-family: var(--display); font-size: 30px; letter-spacing: 0; line-height: 1; }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -163,6 +153,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Application */
 .app { border-top: 1px solid var(--line); }
 .section-head { max-width: 760px; margin-bottom: 30px; }
+/* Ceux qui font le projet : la bibliothèque partenaire, les photographes d'aujourd'hui, Paris GO. */
+.together { max-width: var(--content); margin: 0 auto; padding: 0 var(--gutter) clamp(50px, 7vw, 90px); }
+.together h2 { margin: 0 0 18px; font-size: clamp(26px, 3vw, 38px); line-height: 1.05; }
+.together-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.together-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.together-list b { font-family: var(--display); font-size: 21px; line-height: 1.15; }
+.together-list p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+.together .era { padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--fog); font: 700 13px var(--display); }
+.together .era.now { background: var(--go); }
+.together .era.you { background: var(--lichen); }
 .story { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(30px, 6vw, 90px); }
 .phone-col { position: relative; }
 .phone {
@@ -209,7 +209,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .perks li::before { content: ""; position: absolute; left: 0; top: 7px; width: 12px; height: 12px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--go); }
 .perks b { color: #fff; font-family: var(--display); font-size: 19px; }
 .quiz { background: var(--fog); color: var(--ink); border-radius: 24px; padding: 18px; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.7); }
-.quiz-k { margin: 2px 4px 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--go); }
+.quiz-k { margin: 2px 4px 10px; font: 600 15px var(--display); color: var(--ink-soft); }
 .quiz-photo .compare { aspect-ratio: 4 / 3; border-radius: 14px; }
 .quiz-q { margin: 14px 4px 10px; font-family: var(--display); font-weight: 700; font-size: 24px; }
 .choices { display: grid; gap: 8px; }
@@ -227,7 +227,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- Pied de page ---------- */
 .footer { padding: 50px max(var(--gutter), calc((100% - var(--content)) / 2)) 30px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-soft); }
 .footer-grid { display: grid; grid-template-columns: 1.2fr 1.4fr 0.8fr; gap: 34px; }
-.footer h3 { font-size: 15px; font-family: var(--mono); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); margin-bottom: 10px; }
+.footer h3 { font: 700 16px var(--display); color: var(--ink); margin-bottom: 10px; }
 .footer p { margin: 10px 0 0; }
 .footer p a { color: var(--ink); }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -243,10 +243,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hero { padding-top: 28px; }
   .slide { order: -1; }
   .slide .compare { border-width: 7px; }
-  .postmark { width: 84px; height: 84px; left: -6px; top: -20px; font-size: 8px; }
-  .postmark b { font-size: 22px; }
   .slide figcaption { flex-direction: column; gap: 6px; }
   .story { grid-template-columns: minmax(0, 1fr); }
+  .together-list { grid-template-columns: minmax(0, 1fr); }
   .phone-col { display: none; }
   .step { min-height: 0; opacity: 1; padding: 26px 0; border-top: 1px solid var(--line); }
   .step > img:first-child { width: 72px; height: 72px; }
