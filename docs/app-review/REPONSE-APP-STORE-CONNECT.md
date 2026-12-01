@@ -130,7 +130,7 @@ Paris GO is independent and does not claim institutional endorsement.
 Sources: https://youplala.github.io/Paris-GO/sources/
 Support: https://youplala.github.io/Paris-GO/support/
 Privacy: https://youplala.github.io/Paris-GO/confidentialite/
-Source code: https://github.com/Youplala/reprise
+Source code: https://github.com/Youplala/parisgo
 
 Best regards,
 Élie Brosset
