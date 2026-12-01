@@ -27,33 +27,33 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Tester le contrat de source et le garde-fou vie privée
-        run: npm run data:test
+        run: node --no-warnings --experimental-strip-types --test packages/data/test/*.test.mjs
 
       - name: Régénérer l'instantané
-        run: node scripts/ingest-observatoire.mjs
+        run: node packages/data/scripts/ingest-observatoire.mjs
 
       - name: Vérifier qu'aucune donnée personnelle n'est passée
         # Le script refuse déjà d'écrire si une adresse survit à la liste blanche. Ce second
         # contrôle porte sur le fichier réellement produit : c'est lui qui sera publié.
         run: |
-          if grep -qE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' assets/data/observatoire-snapshot.json; then
+          if grep -qE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' packages/data/snapshot/observatoire-snapshot.json; then
             echo "::error::Une adresse e-mail est présente dans l'instantané, publication annulée."
             exit 1
           fi
 
       - name: Commiter si la donnée a changé
         run: |
-          if git diff --quiet -- assets/data/observatoire-snapshot.json; then
+          if git diff --quiet -- packages/data/snapshot/observatoire-snapshot.json; then
             echo "Aucun changement."
             exit 0
           fi
 
-          reprises=$(node -p "require('./assets/data/observatoire-snapshot.json').metrics.recapturesPublished")
-          carres=$(node -p "require('./assets/data/observatoire-snapshot.json').metrics.squaresOpened")
+          reprises=$(node -p "require('./packages/data/snapshot/observatoire-snapshot.json').metrics.recapturesPublished")
+          carres=$(node -p "require('./packages/data/snapshot/observatoire-snapshot.json').metrics.squaresOpened")
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/data/observatoire-snapshot.json
+          git add packages/data/snapshot/observatoire-snapshot.json
           git commit -m "chore(data): refresh snapshot for $(date -u +%Y-%m-%d)" \
             -m "Automated daily refresh: ${reprises} recaptures published, ${carres} squares opened."
           git push

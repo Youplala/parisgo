@@ -11,13 +11,15 @@ description: Build and run Paris GO on the Android emulator — JDK 17, AVD, Goo
 - **JDK 17**: Android Studio's bundled JDK 25 breaks `:react-native-worklets:configureCMakeDebug`
   (« A restricted method in java.lang.System has been called »).
   `export JAVA_HOME=$(/usr/libexec/java_home -v 17)`.
-- `GOOGLE_MAPS_API_KEY` in `.env.local` (copy `.env.example`; only `.env*.local` is ignored).
+- `GOOGLE_MAPS_API_KEY` in `apps/mobile/.env.local` (copy `apps/mobile/.env.example`; only
+  `.env*.local` is ignored).
   Without it the app crashes at launch with « API key not found » because the map tab mounts
   eagerly. Copy `.env.local` into each worktree.
 
 ## Build and run
 
 ```bash
+cd apps/mobile
 npx expo prebuild --platform android --clean --no-install
 npx expo run:android --device Pixel_9      # the AVD name, not emulator-5554
 ```

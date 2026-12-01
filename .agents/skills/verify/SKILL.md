@@ -11,21 +11,22 @@ description: Run and interpret Paris GO's automated checks (TypeScript, ESLint, 
    npm run export:ios   # iOS JavaScript bundle into dist/ios-export
    ```
 2. Faster loops while iterating:
-   - one Node test: `node --no-warnings --experimental-strip-types --test tests/<name>.test.mjs`
-   - one Jest file: `npx jest __tests__/<name>.test.js`
+   - one workspace: `npm test -w @parisgo/mobile` (or `@parisgo/web`, `@parisgo/data`)
+   - one Node test, from `apps/mobile`: `node --no-warnings --experimental-strip-types --test test/<name>.test.mjs`
+   - one Jest file, from `apps/mobile`: `npx jest test/<name>.test.js`
    - data and privacy only: `npm run data:test`
    - commit conventions: `npm run lint:commit -- --range origin/main..HEAD`
 
 ## Reading failures
 
-- Many `tests/*.test.mjs` are **source-contract tests**: they read files (screens, workflows,
+- Many `test/*.test.mjs` files are **source-contract tests**: they read files (screens, workflows,
   README, site pages) and assert on text. When one fails after a refactor, read what the test
   protects (privacy wording, URLs, a security check) before changing either side. Never weaken a
   privacy or security assertion to make a test pass.
-- `jest/setup.js` mocks Worklets and neutralises Reanimated's `setCSSEventHandler`; a Jest crash
+- `apps/mobile/test/jest.setup.js` mocks Worklets and neutralises Reanimated's `setCSSEventHandler`; a Jest crash
   mentioning CSS handlers after an upgrade usually means that workaround needs revisiting.
-- `expo lint .` covers `src/`, tests, scripts and config; the vendored MapLibre bundle is
-  excluded on purpose.
+- `npm run lint` (ESLint from the root) covers every workspace, tests, scripts and config; only
+  generated folders and the vendored MapLibre bundle are excluded.
 
 ## Reporting
 

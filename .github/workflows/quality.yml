@@ -39,7 +39,7 @@ jobs:
         run: npm run lint
 
       - name: Exécuter les tests
-        run: npm test -- --runInBand
+        run: npm test
 
       - name: Exporter le bundle iOS JavaScript
         run: npm run export:ios

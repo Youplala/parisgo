@@ -21,7 +21,7 @@ Prérequis : Node.js 22 (voir `.nvmrc`), npm, et pour les builds natifs un Mac a
 git clone https://github.com/Youplala/parisgo.git
 cd parisgo
 npm ci                       # installe aussi les hooks Git de .githooks/
-cp .env.example .env.local   # Android : renseigner GOOGLE_MAPS_API_KEY
+cp apps/mobile/.env.example apps/mobile/.env.local   # Android : renseigner GOOGLE_MAPS_API_KEY
 npm run ios                  # ou : npm run android
 ```
 
@@ -42,8 +42,9 @@ sur un build natif. Indiquez dans la PR ce que vous avez réellement testé.
 
 Ajoutez un test à chaque correction de bug et à chaque comportement nouveau :
 
-- `tests/*.test.mjs` : tests Node (`node:test`), utilitaires purs et contrats de sources ;
-- `__tests__/` : tests Jest des composants et services React Native.
+- `apps/mobile/test/` : `*.test.mjs` pour les tests Node (`node:test`, utilitaires purs et contrats
+  de sources), `*.test.{js,ts,tsx}` pour les tests Jest des composants et services ;
+- `apps/web/test/` : site et Parisdle ; `packages/data/test/` : ingestion et garde-fou vie privée.
 
 ## Commits et branches
 

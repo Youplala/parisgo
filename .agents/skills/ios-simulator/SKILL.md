@@ -9,6 +9,7 @@ Expo Go is not enough (maps, camera, media library, glass effect): use a develop
 
 ```bash
 npm ci
+cd apps/mobile
 npx expo run:ios                 # simulator; Xcode 27.2 or newer (iOS 27 SDK)
 npx expo run:ios --device        # iPhone over USB
 ```

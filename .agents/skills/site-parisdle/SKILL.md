@@ -1,24 +1,26 @@
 ---
 name: site-parisdle
-description: The Paris GO public site (GitHub Pages, site/) and Parisdle, the daily 1970 geo-guessing game — structure, data generation, design identity, privacy and copy facts. Use for any change under site/ or scripts/build-game-data.mjs.
+description: The Paris GO public site (GitHub Pages, apps/web/) and Parisdle, the daily 1970 geo-guessing game — structure, data generation, design identity, privacy and copy facts. Use for any change under apps/web/.
 ---
 
 # Public site and Parisdle
 
-- `site/index.html` + `site/assets/site.{css,js}`: landing in four parts (before/after hero
+Everything published lives in `apps/web/public/`; paths below are relative to it.
+
+- `index.html` + `assets/site.{css,js}`: landing in four parts (before/after hero
   slider, mission with the live 250 m grid, the app told through iPhone screenshots, the game).
-  Data: `site/assets/data/vitrine.json`.
-- `site/play/`: **Parisdle**. A 1970 photo, a map of Paris, guess the exact spot; the reveal is
+  Data: `assets/data/vitrine.json` (generated).
+- `play/`: **Parisdle**. A 1970 photo, a map of Paris, guess the exact spot; the reveal is
   the before/after slider. `/daily/` redirects to the daily game. Daily numbering starts at
-  `EPOCH` in `site/play/daily.mjs` (currently 2026-11-24): set it to the public launch date.
-- `scripts/build-game-data.mjs` generates `site/play/photos.json` and `vitrine.json` from the
+  `EPOCH` in `play/daily.mjs` (currently 2026-11-24): set it to the public launch date.
+- `apps/web/scripts/build-game-data.mjs` (`npm run build:web`) generates `play/photos.json` and `vitrine.json` from the
   snapshot with a field allowlist; `pages.yml` reruns it on every deploy and after each daily
-  snapshot. Names are always « Prénom I. » (`tests/site-game.test.mjs` enforces it).
-- Map: MapLibre GL JS vendored in `site/play/vendor/` (the only lint exclusion) with OpenFreeMap
+  snapshot. Names are always « Prénom I. » (`apps/web/test/site-game.test.mjs` enforces it).
+- Map: MapLibre GL JS vendored in `play/vendor/` (the only lint exclusion) with OpenFreeMap
   tiles: no API key, no tracking. System fonts only (Avenir Next Condensed, New York); palette
-  from `src/constants/theme.ts`. No Google Fonts or remote fonts.
+  from `apps/mobile/src/constants/theme.ts`. No Google Fonts or remote fonts.
 - Canonical URLs point to `https://youplala.github.io/parisgo/`; only `404.html` uses absolute
-  `/parisgo/` paths (`tests/site-pages.test.mjs`). The public URL is declared in App Store Connect
+  `/parisgo/` paths (`apps/web/test/site-pages.test.mjs`). The public URL is declared in App Store Connect
   and Play Console: changing it means updating the store listings too.
 
 ## Design identity

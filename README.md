@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/assets/app-icon.png" alt="" width="96" height="96">
+  <img src="apps/web/public/assets/app-icon.png" alt="" width="96" height="96">
 </p>
 
 <h1 align="center">Paris GO</h1>
@@ -35,7 +35,7 @@ animée par le CAUE de Paris : vos photos peuvent y être déposées, en toute t
 
 | | | | | | |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <img src="site/assets/screenshots/app/autour.jpg" width="140" alt="Accueil : la mission du jour dans le 4e arrondissement"> | <img src="site/assets/screenshots/app/carte.jpg" width="140" alt="Carte : la grille des carrés de 1970 sur tout Paris"> | <img src="site/assets/screenshots/app/camera.jpg" width="140" alt="Viseur : la photo de 1970 en transparence sur la caméra"> | <img src="site/assets/screenshots/app/point-de-vue.jpg" width="140" alt="Avant/après : entrée du parc Georges-Brassens, 1970 et 2026"> | <img src="site/assets/screenshots/app/mes-photos.jpg" width="140" alt="Mes photos : balades, photos à contribuer et badges"> | <img src="site/assets/screenshots/app/collectif.jpg" width="140" alt="Communauté : les plus actifs et les dernières photos refaites"> |
+| <img src="apps/web/public/assets/screenshots/app/autour.jpg" width="140" alt="Accueil : la mission du jour dans le 4e arrondissement"> | <img src="apps/web/public/assets/screenshots/app/carte.jpg" width="140" alt="Carte : la grille des carrés de 1970 sur tout Paris"> | <img src="apps/web/public/assets/screenshots/app/camera.jpg" width="140" alt="Viseur : la photo de 1970 en transparence sur la caméra"> | <img src="apps/web/public/assets/screenshots/app/point-de-vue.jpg" width="140" alt="Avant/après : entrée du parc Georges-Brassens, 1970 et 2026"> | <img src="apps/web/public/assets/screenshots/app/mes-photos.jpg" width="140" alt="Mes photos : balades, photos à contribuer et badges"> | <img src="apps/web/public/assets/screenshots/app/collectif.jpg" width="140" alt="Communauté : les plus actifs et les dernières photos refaites"> |
 | Autour de vous | La carte de 1970 | Le viseur | Avant / après | Mes photos | La communauté |
 
 ## Fonctionnalités
@@ -60,7 +60,7 @@ sont relues chaque jour depuis ce dépôt.
 git clone https://github.com/Youplala/parisgo.git
 cd parisgo
 npm ci
-npm run ios          # ou : npm run android (clé Google Maps requise, voir .env.example)
+npm run ios          # ou : npm run android (clé Google Maps requise, voir apps/mobile/.env.example)
 npm run check        # TypeScript, lint et tests
 ```
 
@@ -70,20 +70,20 @@ complet (simulateur, émulateur, formulaire de test, publication) est dans
 
 ## Organisation du dépôt
 
+Un monorepo npm workspaces, un dossier par livrable :
+
 ```text
-src/
-├── app/          routes Expo Router
-├── screens/      écrans
-├── components/   composants partagés
-├── services/     carnet, captures, imports, formulaire officiel
-├── data/         validation, stockage et synchronisation du relevé
-└── …             hooks, providers, constants, types, utils
-assets/data/      relevé public de l'Observatoire et index des archives de 1970
-scripts/          ingestion, garde-fou vie privée, données du jeu, conventions Git
-site/             site GitHub Pages et jeu Parisdle
-docs/             développement, confidentialité, publication, App Review
-tests/, __tests__/  tests Node et Jest
+apps/
+├── mobile/      l'application iOS et Android (Expo) : src/, assets/, test/, app.json, eas.json
+└── web/         le site et le jeu Parisdle : public/ est publié tel quel sur GitHub Pages
+packages/
+└── data/        le relevé de l'Observatoire : ingestion, garde-fou vie privée, JSON générés
+scripts/         outillage du dépôt (conventions Git)
+docs/            développement, confidentialité, publication, décisions d'architecture (adr/)
 ```
+
+Chaque espace a ses tests dans son dossier `test/` ; `npm run check` les lance tous depuis la
+racine.
 
 ## Les données
 
