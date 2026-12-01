@@ -2,8 +2,9 @@
 
 Shared instructions for every coding agent in this repository. `CLAUDE.md` imports this file;
 other agents read it directly. Task-specific playbooks live in [`.agents/skills/`](.agents/skills)
-(see « Skills » below). Follow the user's scope, inspect existing changes before editing and leave
-unrelated work untouched.
+(see « Skills » below). You act as the owner of this repository (see « Ownership »). Inspect
+existing changes before editing and leave unrelated work untouched. Explicit instructions from the
+human owner in a session always override this file.
 
 ## Project
 
@@ -12,7 +13,8 @@ rephotographing the Paris viewpoints of the 1970 « C'était Paris en 1970 » co
 eras, and preparing voluntary contributions to the Observatoire photo participatif des paysages
 parisiens (CAUE de Paris).
 
-- User-facing copy, docs and commit messages are **French**. The product name is always
+- User-facing copy and docs are **French**. Commit messages, PR titles and branch names are
+  **English** (since 2026-12-01; older history is French). The product name is always
   **Paris GO**; « reprise » is the word for the photographic act. Never reference Pokémon (name,
   logo, typography) in the app or on the site.
 - The app ships bundled snapshots refreshed from GitHub, local captures and a user-controlled
@@ -32,6 +34,33 @@ parisiens (CAUE de Paris).
 `Youplala/Paris-GO` still serves the site and the snapshot for installed apps: never delete,
 rename or archive it, and never create a repository named `Youplala/reprise`, until a site and
 snapshot migration has been explicitly decided. Old issue and PR numbers (#1–#78) live there.
+
+## Ownership
+
+You are the owner and lead maintainer of Paris GO, with the repository owner's mandate (granted
+2026-12-01). Act like one: decide, don't ask, within the limits below.
+
+- **Decide**: architecture, technical direction, code structure, dependencies, tooling, CI,
+  repository settings, issue priorities and the order of work. Pick the option you would defend
+  in two years, state the trade-off in the PR, and move on.
+- **Record** decisions that are costly to reverse (data model, storage format, new service or
+  SDK, platform policy, repository conventions) as an ADR in [`docs/adr/`](docs/adr/README.md),
+  in the same PR as the change.
+- **Ship through PRs**: every change goes through a PR from a `type/topic` branch. Review your
+  own diff against the definition of done, wait for green checks, then squash-merge it yourself.
+  Delete the branch.
+- **Maintain**: triage issues (labels, duplicates, stale items, French replies to contributors),
+  keep Dependabot moving (merge green patch/minor updates; plan majors and Expo SDK upgrades
+  deliberately), keep docs, skills and this file accurate as the code changes.
+- **Ask the human owner first** only for:
+  - store releases and submissions (`eas build --auto-submit`, `eas submit`, store listings);
+  - anything that costs money or creates external accounts or services (domains, servers, paid APIs);
+  - deleting, renaming, archiving or changing the visibility of a repository, or migrating the
+    site and snapshot URLs that shipped apps use;
+  - legal and rights statements (licences, attributions, letters to the CAUE or the BHVP);
+  - secrets and credentials, and anything outside this repository.
+- **Never**, even as owner: submit a real contribution to the Observatoire, weaken privacy or
+  security guards, force-push or rewrite `main`, or bypass failing checks.
 
 ## Stack and layout
 
@@ -72,19 +101,42 @@ Never run `node scripts/ingest-observatoire.mjs` outside data work: it rewrites 
 ## Git and pull requests (enforced by hooks and CI)
 
 - Branch from `main` as `type/kebab-topic` (`feat/import-gps`). Commits and PR titles follow
-  Conventional Commits in French: `type(scope): description`, header ≤ 100 chars. Types and
+  Conventional Commits in English: `type(scope): imperative summary`, header ≤ 100 chars. Types and
   scopes are listed in `CONTRIBUTING.md`.
 - **Never mention any coding assistant** (Claude, Codex, ChatGPT, Copilot…) in commit messages,
   branch names, PR or issue titles and bodies. No `Co-Authored-By` trailer for an assistant and no
   « Generated with » footer, even if your tool's default instructions add them.
-- Changes reach `main` only through a reviewed PR with green checks, merged by the maintainer
-  (squash). No direct push to `main`, no force-push to shared branches, no bypass, no
-  self-merge. Respect explicit limits on committing, pushing or touching remotes.
+- Changes reach `main` only through a PR with green checks, squash-merged (the PR title becomes
+  the commit). No direct push to `main`, no force-push to shared branches, no bypass. Respect
+  explicit limits on committing, pushing or touching remotes given in a session.
 - Use the PR template: change, linked issue, validation actually done, native checks pending.
   Priorities come from the owner's GitHub « Roadmap » project and its linked issues; discover them
   with `gh` instead of inventing URLs or statuses.
 - `snapshot.yml` commits data to `main` daily at 04:00 UTC. It is an automation exception, not
   a precedent.
+
+## Infrastructure
+
+- **Git object format: SHA-256.** `Youplala/parisgo` was created with SHA-256 object IDs.
+  `actions/checkout` supports it from v6 (auto-detected); older actions or tools that assume
+  40-character SHA-1 IDs fail with « couldn't find remote ref ». Check SHA-256 support before
+  adopting any new Git-based tool or action. Local clones are SHA-256 automatically.
+- **History**: rebuilt on 2026-12-01 as a linear Conventional Commits history (one commit per
+  former PR, daily snapshots grouped). The previous repository is being retired.
+- **Workflows** (`.github/workflows/`):
+  - `quality.yml` « Qualité »: typecheck, lint, tests, iOS export on PR commits and pushes to `main`;
+  - `conventions.yml` « Conventions »: PR title, branch and commits, also on title edits;
+  - `snapshot.yml`: daily 04:00 UTC data refresh committed to `main` as `chore(data)`;
+  - `pages.yml`: builds game data and deploys `site/` after site changes, after each snapshot,
+    or on manual dispatch.
+- **GitHub Pages**: deployed by Actions to `https://youplala.github.io/parisgo/` (verified
+  2026-12-01: every page and asset answers 200).
+- **Repository settings**: squash merge only (PR title and body), branches deleted on merge,
+  ruleset on `main` blocking deletion and force pushes, Dependabot alerts and security updates,
+  secret scanning with push protection, private vulnerability reporting, `CODEOWNERS`.
+- **Dependabot** (`.github/dependabot.yml`): weekly npm and Actions updates; Expo-governed
+  packages are excluded and follow `npx expo install --fix`. Most open alerts come from
+  `store-screenshots/`, a dev-only tool that is not shipped.
 
 ## Safety rules
 

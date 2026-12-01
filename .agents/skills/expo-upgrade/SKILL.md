@@ -13,7 +13,7 @@ npx expo install --fix
 npm run check && npm run export:ios
 ```
 
-Commit as `build(deps): aligner les paquets Expo sur le SDK <version>`.
+Commit as `build(deps): align Expo packages with SDK <version>`.
 
 ## Dependabot
 
@@ -31,4 +31,4 @@ impact for packages with native code.
    `eas.json` build image, `app.json` plugins.
 4. `npm run check`, `npm run export:ios`, then `npx expo prebuild --clean` and native builds on
    both platforms (see `ios-simulator` and `android-emulator`).
-5. Commit as `build(deps)!: passer à Expo SDK <n>` if anything breaks for users or contributors.
+5. Commit as `build(deps)!: upgrade to Expo SDK <n>` if anything breaks for users or contributors.
