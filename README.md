@@ -1,144 +1,101 @@
-# Paris GO
+<p align="center">
+  <img src="site/assets/app-icon.png" alt="" width="96" height="96">
+</p>
 
-Application mobile gratuite pour retrouver les points de vue photographiques de Paris et les
-reconduire aujourd'hui.
+<h1 align="center">Paris GO</h1>
+
+<p align="center">
+  <strong>Retrouvez les photos de Paris prises en 1970 et refaites-les aujourd'hui.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Youplala/parisgo/actions/workflows/quality.yml"><img src="https://github.com/Youplala/parisgo/actions/workflows/quality.yml/badge.svg" alt="Qualité"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue.svg" alt="Licence MIT"></a>
+  <a href="https://docs.expo.dev/"><img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&amp;logoColor=white" alt="Expo SDK 58"></a>
+  <a href="https://www.conventionalcommits.org/fr/v1.0.0/"><img src="https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&amp;logoColor=white" alt="Conventional Commits"></a>
+</p>
+
+<p align="center">
+  <a href="https://youplala.github.io/Paris-GO/">Site</a> ·
+  <a href="https://youplala.github.io/Paris-GO/play/">Parisdle</a> ·
+  <a href="CONTRIBUTING.md">Contribuer</a> ·
+  <a href="https://github.com/Youplala/parisgo/issues/new/choose">Signaler un problème</a>
+</p>
+
+---
 
 En 1970, la FNAC et la Ville de Paris organisent un concours amateur d'une ampleur inédite :
 Paris est découpé en carrés de 250 m, et 2 800 photographes en rapportent des dizaines de
 milliers d'images, aujourd'hui conservées par la Bibliothèque historique de la Ville de Paris.
-Paris GO vous aide à retrouver ces points de vue, à caler le cadrage avec la caméra du téléphone,
-et à comparer les deux époques.
 
-Le projet accompagne la campagne de l'[Observatoire photo participatif des paysages
-parisiens](https://observatoire-photo.paris/), animée par le CAUE de Paris.
+**Paris GO** vous guide jusqu'à ces points de vue, vous aide à caler le cadrage avec la caméra du
+téléphone, puis compare les deux époques. L'application accompagne la campagne de
+l'[Observatoire photo participatif des paysages parisiens](https://observatoire-photo.paris/),
+animée par le CAUE de Paris : vos photos peuvent y être déposées, en toute transparence.
 
-| | | | |
-|:-:|:-:|:-:|:-:|
-| <img src="docs/screenshots/01-accueil.png" width="200" alt="Écran d'accueil : la mission et le pouls du collectif"> | <img src="docs/screenshots/02-carte-grille.png" width="200" alt="Carte : la grille du concours de 1970 sur tout Paris"> | <img src="docs/screenshots/03-carte-reprises.png" width="200" alt="Carte : les reprises publiées, place des Vosges"> | <img src="docs/screenshots/04-collectif.png" width="200" alt="Collectif : contributeurs et comparaisons avant/après"> |
-| Les points de vue autour de vous | Les 1 755 carrés historiques | Les reprises déjà publiées | Le collectif et ses comparaisons |
+| | | | | |
+|:-:|:-:|:-:|:-:|:-:|
+| <img src="site/assets/screenshots/app/autour.jpg" width="160" alt="Accueil : la mission du jour dans le 4e arrondissement"> | <img src="site/assets/screenshots/app/camera.jpg" width="160" alt="Viseur : la photo de 1970 en transparence sur la caméra"> | <img src="site/assets/screenshots/app/point-de-vue.jpg" width="160" alt="Comparaison avant/après avenue Ledru-Rollin"> | <img src="site/assets/screenshots/app/mes-photos.jpg" width="160" alt="Mes photos : balades, statuts de dépôt et badges"> | <img src="site/assets/screenshots/app/collectif.jpg" width="160" alt="Communauté : contributeurs et dernières photos refaites"> |
+| Autour de vous | Le viseur | Avant / après | Mes photos | La communauté |
 
-## Développement
+## Fonctionnalités
+
+- **Carte des 1 755 carrés de 1970** et des points de vue déjà refaits, avec une mission du jour.
+- **Viseur en surimpression** : la photo d'archive en transparence sur la caméra, zoom et
+  comparaison à deux doigts.
+- **Carnet et balades** : les photos sont gardées sur le téléphone, regroupées par sortie, avec
+  badges et progression par quartier.
+- **Dépôt à l'Observatoire** : le formulaire officiel est préparé (position, adresse, photos) ;
+  vous gardez la main sur l'identité, l'accord et l'envoi, puis l'app suit la publication.
+- **Partage** d'une carte avant/après prête à publier.
+- **Parisdle**, un jeu quotidien sur le web : retrouver sur la carte où a été prise une photo
+  de 1970.
+
+Aucun compte, aucun serveur : les captures restent sur l'appareil, et les données publiques
+sont relues chaque jour depuis ce dépôt.
+
+## Démarrage rapide
 
 ```bash
-npm install
-npx expo run:ios --device
-```
-
-Un development build est nécessaire : l'app utilise `react-native-maps`, `expo-camera`,
-`expo-media-library` et `expo-glass-effect`, qui ne sont pas disponibles dans Expo Go.
-
-### Vérifications locales
-
-La CI des pull requests exécute les mêmes commandes, avec une installation strictement issue du
-lockfile et sans build natif :
-
-```bash
+git clone https://github.com/Youplala/parisgo.git
+cd parisgo
 npm ci
-npx tsc --noEmit
-npm run lint
-npm test -- --runInBand
-npx expo export --platform ios --no-bytecode --output-dir /tmp/reprise-ios-export
+npm run ios          # ou : npm run android (clé Google Maps requise, voir .env.example)
+npm run check        # TypeScript, lint et tests
 ```
 
-Les tests Jest couvrent en priorité la persistance du carnet, le bridge du formulaire officiel,
-la validation du snapshot et les utilitaires purs. L'export vérifie le bundle JavaScript iOS ; il
-ne remplace pas une validation sur iPhone ni un build EAS.
+Node.js 22 est requis, ainsi qu'Xcode 27 ou Android Studio pour les builds natifs. Le guide
+complet (simulateur, émulateur, formulaire de test, publication) est dans
+[docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md).
 
-Le lint racine (`expo lint .`) couvre les sources mobiles, les tests, les scripts et la
-configuration. Les globales Jest et Node sont déclarées par groupe de fichiers, sans relâcher les
-règles applicatives. Les sorties générées (`.expo/`, `dist/`, `web-build/`, `ios/`, `android/`)
-et le projet autonome `store-screenshots/` sont exclus ; ce dernier conserve ses propres
-dépendances et sa validation séparée. Le point explicite évite la portée par défaut d’Expo,
-limitée à `src/`, `app/` et `components/`.
+## Organisation du dépôt
 
-Sur Android, Google Maps requiert une clé native. La vraie valeur reste dans `.env.local` en local
-et dans les variables d’environnement EAS pour les builds distants :
-
-```bash
-cp .env.example .env.local
-# renseigner GOOGLE_MAPS_API_KEY dans .env.local
+```text
+src/
+├── app/          routes Expo Router
+├── screens/      écrans
+├── components/   composants partagés
+├── services/     carnet, captures, imports, formulaire officiel
+├── data/         validation, stockage et synchronisation du relevé
+└── …             hooks, providers, constants, types, utils
+assets/data/      relevé public de l'Observatoire et index des archives de 1970
+scripts/          ingestion, garde-fou vie privée, données du jeu, conventions Git
+site/             site GitHub Pages et jeu Parisdle
+docs/             développement, confidentialité, publication, App Review
+tests/, __tests__/  tests Node et Jest
 ```
-
-Pour tester le préremplissage, le sélecteur de photos de la WebView et son écran de confirmation
-sans envoyer de contribution réelle — notamment si le serveur officiel est indisponible — lancer
-Metro avec la fixture réservée au mode développement :
-
-```bash
-EXPO_PUBLIC_OFFICIAL_SUBMISSION_FIXTURE=1 npx expo start --dev-client --clear
-```
-
-La fixture affiche explicitement « TEST LOCAL », ne fait aucune requête et ne peut pas être activée
-dans un build de production.
-
-Pour tester également un vrai transfert HTTP, les doubles appuis et les réponses lentes/500,
-un serveur de recette peut recevoir deux images synthétiques sur la boucle locale uniquement :
-
-```bash
-node --experimental-strip-types scripts/official-submission-fixture-server.mjs
-# Dans un autre terminal :
-EXPO_PUBLIC_OFFICIAL_SUBMISSION_FIXTURE=1 EXPO_PUBLIC_OFFICIAL_SUBMISSION_FIXTURE_SERVER=1 npx expo start --dev-client
-# Android : rediriger aussi le port local du serveur
-adb reverse tcp:8791 tcp:8791
-```
-
-Ouvrir `reprise://official-submit?id=fixture-e2e&simulated=1&latitude=48.856614&longitude=2.352222&fixtureScenario=success`
-dans le simulateur. Les scénarios `http500` et `slow` simulent respectivement une erreur et un reçu
-après 50 secondes. Renseigner une identité fictive et accepter le règlement dans la recette.
-`http://127.0.0.1:8791/__stats` expose les compteurs et les contrôles de préremplissage sans noms,
-adresses e-mail ni contenu des fichiers. Ce mode bloque la navigation vers la production et ne relaie
-aucun envoi. Retirer les deux variables pour revenir au vrai formulaire officiel.
-
-Le Carnet conserve le résultat du dépôt et, si le reçu le fournit, son identifiant officiel.
-À l’ouverture et au retour dans l’app, il recherche cet identifiant exact dans le relevé public
-actualisé. Une photo publiée déclenche une alerte locale une seule fois avec accès à sa fiche.
-La modération peut prendre plusieurs jours et le relevé peut arriver plus tard : une absence
-n’est pas un refus. Les anciens dépôts sans identifiant et les réponses incertaines ne sont pas
-rapprochés par nom, e-mail ou coordonnées. Le suivi reste sur le téléphone, sans compte ni notification push.
-
-### Captures App Store
-
-L’éditeur des captures marketing iPhone vit dans un projet séparé afin de ne pas mélanger ses
-dépendances Next.js avec l’application Expo :
-
-```bash
-cd store-screenshots
-pnpm install
-pnpm dev
-```
-
-Ouvrir ensuite `http://localhost:3000`. La composition et les textes sont enregistrés dans
-`store-screenshots/app-store-screenshots.json`; le bouton **Export bundle** génère les PNG pour
-les tailles iPhone prises en charge.
 
 ## Les données
 
-L'app n'interroge jamais l'API de l'Observatoire à l'exécution. Un script produit un relevé
-normalisé, embarqué dans le bundle :
-
-```bash
-node scripts/ingest-observatoire.mjs
-```
-
-Ce relevé est régénéré chaque nuit par une action planifiée et publié dans ce dépôt. L'app le
-télécharge au lancement, avec repli sur la copie embarquée : elle reste utilisable hors connexion
-et n'a pas besoin d'une mise à jour App Store pour rafraîchir ses chiffres.
-
-Trois raisons à ce choix. L'API amont est servie sans CDN ni compression et en
-`cache-control: private`, une ouverture coûtait 4,5 Mo ; la campagne se termine le 30 novembre
-2026 et l'endpoint peut évoluer ; enfin les clés du formulaire sont auto-générées, un champ
-renommé côté serveur casserait une app déjà publiée.
-
-Le script filtre les champs par liste blanche et refuse d'écrire si une adresse e-mail survit.
-Le même contrôle est rejoué en intégration continue avant publication.
+L'app n'interroge jamais l'API de l'Observatoire à l'exécution. Une action planifiée relit chaque
+nuit les contributions publiées, filtre les champs par liste blanche, refuse toute adresse e-mail,
+puis publie un relevé normalisé dans ce dépôt. L'app le télécharge au lancement, avec repli sur la
+copie embarquée : elle fonctionne hors connexion et n'a pas besoin d'une mise à jour sur les
+stores pour suivre la campagne.
 
 Les auteurs et les lieux des dossiers de 1970 proviennent des notices BHVP normalisées par le
-projet [paris-1970](https://framagit.org/dohseven/paris-1970). Seul un index de
-métadonnées de moins de 300 Ko est versionné ; aucune de ses copies d'images n'est embarquée.
-Pour reconstruire cet index depuis un clone local :
-
-```bash
-npm run data:import-paris1970 -- /chemin/vers/paris-1970
-```
+projet [paris-1970](https://framagit.org/dohseven/paris-1970). Seul un index de métadonnées est
+versionné ; aucune image d'archive n'est embarquée.
 
 ## Sources et licences
 
@@ -168,31 +125,23 @@ la photographie d'archive dans le formulaire officiel, comme l'exige le mode d'e
 l'Observatoire. Cette reproduction ne fait à ce jour l'objet d'aucune autorisation écrite de la
 BHVP ni du CAUE.
 
-## Publication
+## Contribuer
 
-Le [site public](https://youplala.github.io/Paris-GO/) réunit la politique de confidentialité,
-l’assistance, les conditions d’utilisation et les sources. Ces URLs sont utilisées par App Store
-Connect et Play Console.
+Les contributions sont bienvenues : lisez [CONTRIBUTING.md](CONTRIBUTING.md) et le
+[code de conduite](CODE_OF_CONDUCT.md). Pour une faille de sécurité, suivez
+[SECURITY.md](SECURITY.md). Les assistants de code trouvent leurs consignes dans
+[AGENTS.md](AGENTS.md).
 
-La clé Google Maps Android ne doit jamais être commitée. Pour un build distant, créer la variable
-`GOOGLE_MAPS_API_KEY` dans l’environnement EAS `production`; le build Android de production est
-volontairement bloqué si elle manque.
+## Remerciements
 
-L'identifiant Apple utilisé pour la soumission n'est pas versionné. Il se fournit par
-l'environnement :
-
-```bash
-export EXPO_APPLE_ID="votre@adresse"
-eas build --platform ios --profile production --auto-submit
-```
-
-Les profils iOS de `eas.json` fixent l’image `macos-tahoe-26.6-xcode-27.2`. Depuis avril 2027,
-App Store Connect refuse les binaires compilés avec un SDK antérieur à iOS 27 (avertissement
-ITMS-90725). Changer d’image impose de vérifier qu’elle embarque toujours Xcode 27 ou plus récent,
-et une version stable plutôt qu’une RC. Le cycle de vie UIScene qu’exige ce SDK est fourni par
-Expo depuis le SDK 58, sans réglage particulier.
+- le [CAUE de Paris](https://www.caue75.fr/) et l'Observatoire photo participatif des paysages
+  parisiens ;
+- la Bibliothèque historique de la Ville de Paris, qui conserve le fonds « C'était Paris en 1970 » ;
+- le projet [paris-1970](https://framagit.org/dohseven/paris-1970) ;
+- [MapLibre](https://maplibre.org/) et [OpenFreeMap](https://openfreemap.org/) pour la carte de
+  Parisdle.
 
 ## Licence
 
-Le code est publié sous licence MIT (voir `LICENSE`). Les données et les photographies relèvent
-des licences indiquées ci-dessus.
+Le code est publié sous [licence MIT](LICENSE). Les données de l'Observatoire et les photographies
+relèvent des conditions décrites dans « Sources et licences » ci-dessus.
