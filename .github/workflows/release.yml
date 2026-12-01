@@ -1,0 +1,93 @@
+name: Release
+
+# Les versions de l'app suivent les Conventional Commits : release-please tient à jour une PR de
+# release (version, CHANGELOG). La fusionner crée le tag vX.Y.Z et la GitHub Release, puis lance
+# les builds EAS. Ces builds passent par l'environnement « store », qui attend l'approbation du
+# propriétaire avant de démarrer : aucun build ni envoi aux stores ne part sans son accord.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plateformes à construire
+        type: choice
+        options: [all, ios, android]
+        default: all
+      submit:
+        description: Envoyer sur TestFlight et la piste interne du Play Store
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: PR de release et tag
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs['apps/mobile--release_created'] }}
+      tag_name: ${{ steps.release.outputs['apps/mobile--tag_name'] }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build:
+    name: Build EAS ${{ matrix.platform }}
+    needs: release-please
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true')
+    environment: store
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.platform != 'all' && format('["{0}"]', inputs.platform) || '["ios","android"]') }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name || github.ref }}
+
+      - name: Vérifier le jeton Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Le secret EXPO_TOKEN manque dans l'environnement store (voir docs/RELEASE.md)."
+            exit 1
+          fi
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installer EAS
+        uses: expo/expo-github-action@9.0.2
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Construire et envoyer
+        working-directory: apps/mobile
+        env:
+          SUBMIT: ${{ (github.event_name == 'push' || inputs.submit) && '--auto-submit' || '' }}
+        run: eas build --platform ${{ matrix.platform }} --profile production --non-interactive $SUBMIT

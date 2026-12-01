@@ -1,0 +1,75 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "pull-request-title-pattern": "chore: release ${version}",
+  "pull-request-header": "This release PR is maintained by release-please. Merging it tags the version, publishes the GitHub release and starts the store build, which waits for the owner's approval in the `store` environment.",
+  "changelog-sections": [
+    {
+      "type": "feat",
+      "section": "✨ Features"
+    },
+    {
+      "type": "fix",
+      "section": "🐛 Bug Fixes"
+    },
+    {
+      "type": "perf",
+      "section": "⚡ Performance"
+    },
+    {
+      "type": "revert",
+      "section": "⏪ Reverts"
+    },
+    {
+      "type": "refactor",
+      "section": "♻️ Refactoring",
+      "hidden": true
+    },
+    {
+      "type": "docs",
+      "section": "📝 Documentation",
+      "hidden": true
+    },
+    {
+      "type": "build",
+      "section": "📦 Build",
+      "hidden": true
+    },
+    {
+      "type": "ci",
+      "section": "👷 CI",
+      "hidden": true
+    },
+    {
+      "type": "test",
+      "section": "✅ Tests",
+      "hidden": true
+    },
+    {
+      "type": "style",
+      "section": "🎨 Style",
+      "hidden": true
+    },
+    {
+      "type": "chore",
+      "section": "🧹 Chores",
+      "hidden": true
+    }
+  ],
+  "packages": {
+    "apps/mobile": {
+      "release-type": "node",
+      "package-name": "parisgo",
+      "component": "parisgo",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": "app.json",
+          "jsonpath": "$.expo.version"
+        }
+      ]
+    }
+  }
+}

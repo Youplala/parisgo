@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Youplala/parisgo/actions/workflows/quality.yml"><img src="https://github.com/Youplala/parisgo/actions/workflows/quality.yml/badge.svg" alt="Qualité"></a>
+  <a href="https://github.com/Youplala/parisgo/releases"><img src="https://img.shields.io/github/v/release/Youplala/parisgo?label=version" alt="Dernière version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue.svg" alt="Licence MIT"></a>
   <a href="https://docs.expo.dev/"><img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&amp;logoColor=white" alt="Expo SDK 58"></a>
   <a href="https://www.conventionalcommits.org/fr/v1.0.0/"><img src="https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&amp;logoColor=white" alt="Conventional Commits"></a>
