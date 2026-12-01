@@ -157,12 +157,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .together { max-width: var(--content); margin: 0 auto; padding: 0 var(--gutter) clamp(50px, 7vw, 90px); }
 .together h2 { margin: 0 0 18px; font-size: clamp(26px, 3vw, 38px); line-height: 1.05; }
 .together-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.together-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.together-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .together-list b { font-family: var(--display); font-size: 21px; line-height: 1.15; }
 .together-list p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
-.together .era { padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--fog); font: 700 13px var(--display); }
-.together .era.now { background: var(--go); }
-.together .era.you { background: var(--lichen); }
+.together-k { font: 600 15px var(--display); color: var(--ink-soft); }
 .story { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(30px, 6vw, 90px); }
 .phone-col { position: relative; }
 .phone {
