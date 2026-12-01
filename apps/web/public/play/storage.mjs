@@ -1,6 +1,6 @@
-import { isDailyDate, ROUNDS } from './daily.mjs';
+import { isDailyDate, ROUNDS } from './game-rules.mjs';
+import { MAX_POINTS } from './scoring.mjs';
 
-export const MAX_POINTS = 5000;
 export const HINT_PEEK_COST = 500;
 export const HINT_FULL_COST = 1000;
 export const DEFAULT_SETTINGS = {

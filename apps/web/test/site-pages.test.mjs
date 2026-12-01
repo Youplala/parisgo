@@ -104,11 +104,12 @@ test('les métadonnées Apple partagent une base commune pour le site', () => {
   assert.equal(info.privacyPolicyUrl, new URL('confidentialite/', marketing).href);
 });
 
-test('le workflow publie uniquement le répertoire statique du site', () => {
+test('le workflow publie uniquement les fichiers préparés pour le site', () => {
   const workflow = read('../../.github/workflows/pages.yml');
   assert.match(workflow, /pages: write/);
   assert.match(workflow, /id-token: write/);
-  assert.match(workflow, /path: apps\/web\/public/);
+  assert.match(workflow, /path: apps\/web\/dist\/pages/);
+  assert.match(workflow, /node apps\/web\/scripts\/prepare-pages\.mjs/);
   assert.match(workflow, /npm run build --workspace @parisgo\/web/);
   assert.match(workflow, /actions\/deploy-pages@v\d+/);
 });

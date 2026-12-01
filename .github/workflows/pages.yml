@@ -47,10 +47,14 @@ jobs:
         run: npm run build --workspace @parisgo/web
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v6
+      - name: Préparer les fichiers publics
+        env:
+          PARISDLE_API_ORIGIN: ${{ vars.PARISDLE_API_ORIGIN }}
+        run: node apps/web/scripts/prepare-pages.mjs
       - name: Charger le site statique
         uses: actions/upload-pages-artifact@v5
         with:
-          path: apps/web/public
+          path: apps/web/dist/pages
       - name: Déployer
         id: deployment
         uses: actions/deploy-pages@v5

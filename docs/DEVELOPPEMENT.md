@@ -38,6 +38,47 @@ Le lint racine (`expo lint .`) couvre les sources mobiles, les tests, les script
 configuration ; les sorties générées et la carte MapLibre embarquée sont exclues. L'export vérifie le
 bundle JavaScript iOS : il ne remplace ni une validation sur iPhone ni un build EAS.
 
+## Parisdle protégé en local
+
+Avec Node.js 22.12 ou plus récent, lancer depuis la racine :
+
+```bash
+npm ci
+npm run dev -w @parisgo/web
+```
+
+Wrangler applique les migrations à la base D1 locale, puis sert le site et le Worker à la
+même adresse. Ouvrir [Parisdle en local](http://127.0.0.1:8787/play/) pour tester le comparateur,
+la partie du jour, les archives, la partie libre et ses options, ou un lien de défi. Recharger
+l’onglet reprend la partie à la première manche non validée. Un défi à deux se teste avec deux
+profils de navigateur car chaque profil conserve sa partie.
+
+D1 conserve les tirages, les repères, les jokers et les scores dans `apps/web/.wrangler/state`,
+ignoré par Git. Le navigateur conserve un jeton de reprise et le brouillon de la manche en cours.
+Le lien de défi contient un identifiant de partage distinct. La partie reprend côté serveur pour
+les parties commencées avec le Worker. Les historiques du mode statique restent dans leur stockage
+local. Les modes d’affichage et le chrono sont gérés par le navigateur.
+
+Le Worker relaie la photo en cours sans ses métadonnées ni son nom d’origine. Le lieu et les
+crédits détaillés arrivent après validation. Le joker partiel est recadré côté CDN. Les photos de
+démonstration restent publiques et sont exclues des nouveaux tirages protégés. Les archives
+antérieures à la bascule gardent leur sélection historique. La protection vise les données visibles
+dans les outils du navigateur. Les archives publiques et les tentatives sur plusieurs profils restent possibles.
+
+### Brancher GitHub Pages
+
+1. Après accord pour les ressources Cloudflare, préparer le Worker et la base D1 de production.
+   Appliquer les migrations. Régénérer le catalogue à partir du relevé avec `npm run build:web`
+   avant de construire le Worker. Configurer `CLIENT_ORIGIN` à `https://youplala.github.io` et
+   fixer `PROTECTED_FROM` au premier jour protégé (date de Paris au format `AAAA-MM-JJ`).
+2. Vérifier la réponse de `/api/challenges/lobby` et une prévalidation `OPTIONS` depuis l’origine
+   GitHub Pages. Faire valider les mentions de confidentialité et la conservation des données du jeu
+   avant d’ouvrir la base au public.
+3. Renseigner la variable GitHub `PARISDLE_API_ORIGIN` avec l’origine HTTPS du Worker et lancer le
+   workflow Pages. Le script `prepare-pages.mjs` prépare `apps/web/dist/pages` et en écarte les trois
+   fichiers contenant le catalogue et le tirage historique. La variable vide sélectionne le mode
+   statique. Vérifier la partie du jour depuis l’adresse publique et le statut `404` du catalogue.
+
 ## Android, formulaire officiel et suivi des dépôts
 
 Sur Android, Google Maps requiert une clé native. La vraie valeur reste dans `apps/mobile/.env.local` en local

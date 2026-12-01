@@ -41,9 +41,10 @@ TimeGuessr's flow; never copy its UI.
 ## Security
 
 No `console.*` output and no debug globals in shipped site code; keep the browser console empty
-during a game. The game is client-side, so answers are in `photos.json` and cheating is possible.
-Planned, not built: a small server (Cloudflare Worker or VPS) that keeps answers, proxies images
-and signs scores.
+during a game. The public GitHub Pages build serves the classic game and its answer catalog.
+For the protected Worker preview, see [local development](../../../docs/DEVELOPPEMENT.md#parisdle-protégé-en-local).
+Keep the catalog and daily draw out of the Worker’s static assets. Deliver only the current image
+before validation and return the location after D1 records the guess.
 
 ## Copy facts
 
@@ -58,4 +59,4 @@ and signs scores.
 - A friendly independent web version of the Observatoire exists
   (`https://paris-1970-2026.legras.me/`, by Cyrille Legras, still a mockup): link it with a
   button, never print the raw URL.
-- Backlog: anti-cheat server; « carnet de tampons » (one stamp per arrondissement).
+- Backlog: publish the protected game; « carnet de tampons » (one stamp per arrondissement).

@@ -3,12 +3,15 @@
   "private": true,
   "scripts": {
     "build": "node --no-warnings --experimental-strip-types scripts/build-game-data.mjs",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "dev": "npm run db:local && wrangler dev --local",
     "test": "node --no-warnings --experimental-strip-types --test test/*.test.mjs"
   },
   "dependencies": {
     "@parisgo/data": "*"
   },
   "devDependencies": {
-    "linkedom": "^0.18.13"
+    "linkedom": "^0.18.13",
+    "wrangler": "4.170.0"
   }
 }
