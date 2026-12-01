@@ -8,7 +8,7 @@ ou les flux réseau changent.
 
 - Nom : `Paris GO`
 - Identifiant iOS : `fr.youplala.repriseparis`
-- Identifiant Android : `fr.youplala.repriseparis`
+- Identifiant Android : `fr.youplala.parisgo`
 - Version initiale : `1.0.0`
 - Langue principale : français (`fr-FR`)
 - Catégorie principale suggérée : Photo et vidéo
@@ -20,8 +20,9 @@ ou les flux réseau changent.
 - Conditions d’utilisation : `https://youplala.github.io/parisgo/conditions/`
 - Sources et crédits : `https://youplala.github.io/parisgo/sources/`
 
-Le package, le slug Expo et le schéma restent `reprise` ; ce changement d’URL publique ne migre
-pas l’identité technique. Depuis le 1er décembre 2026, le site et le relevé téléchargé par l’app
+Le nom du package npm, le slug Expo et le schéma utilisent `reprise`. L’APK bêta Android diffusé
+avant la création de la fiche Play utilise `fr.youplala.repriseparis` et s’installe séparément.
+Depuis le 1er décembre 2026, le site et le relevé téléchargé par l’app
 sont servis par le dépôt `Youplala/parisgo` ; les builds antérieurs pointaient vers
 `youplala.github.io/Paris-GO` et `Youplala/reprise`, qui disparaissent avec l’ancien dépôt. Un HTTP 200 des pages publiques ne prouve ni leur mise à
 jour ni la configuration de ces liens dans App Store Connect.

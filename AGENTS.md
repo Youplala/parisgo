@@ -27,7 +27,8 @@ parisiens (CAUE de Paris).
 | --- | --- | --- |
 | Code repository | `Youplala/parisgo` (public) | canonical since 2026-12-01 |
 | npm name, Expo slug, URL scheme | `reprise` | deep links in the wild |
-| Bundle / application ID | `fr.youplala.repriseparis` | App Store / Play identity |
+| iOS bundle ID | `fr.youplala.repriseparis` | App Store identity |
+| Android application ID | `fr.youplala.parisgo` | Google Play identity |
 | Public site | `https://youplala.github.io/parisgo/` | declared in App Store Connect and Play Console |
 | `app.json` → `snapshotUrl` | `raw.githubusercontent.com/Youplala/parisgo/main/packages/data/snapshot/…` | apps download the daily snapshot from it |
 

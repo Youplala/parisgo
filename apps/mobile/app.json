@@ -17,7 +17,7 @@
       }
     },
     "android": {
-      "package": "fr.youplala.repriseparis",
+      "package": "fr.youplala.parisgo",
       "adaptiveIcon": {
         "backgroundColor": "#FCF6F0",
         "foregroundImage": "./assets/images/parisgo-android-foreground.png",
