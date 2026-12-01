@@ -1,0 +1,47 @@
+name: 🐛 Signaler un bug
+description: Quelque chose ne fonctionne pas comme prévu dans l'app ou sur le site.
+title: "fix: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème. Pour une faille de sécurité, utilisez plutôt le [signalement privé](https://github.com/Youplala/parisgo/security/advisories/new).
+  - type: textarea
+    id: description
+    attributes:
+      label: Ce qui se passe
+      description: Décrivez le problème et ce que vous attendiez à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Ouvrir l'onglet Carte
+        2. Toucher un carré de 1970
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Où ?
+      options:
+        - App iOS
+        - App Android
+        - Site web
+        - Parisdle
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de l'app et du système
+      placeholder: "Paris GO 1.0.0 (16), iOS 27.1, iPhone 15"
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Captures d'écran
+      description: Floutez toute information personnelle (nom, e-mail, position précise).
