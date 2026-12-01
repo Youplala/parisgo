@@ -59,7 +59,8 @@ jobs:
       - name: Récupérer le code
         uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release-please.outputs.tag_name || github.ref }}
+          ref: ${{ needs.release-please.outputs.tag_name || github.sha }}
+          persist-credentials: false
 
       - name: Vérifier le jeton Expo
         env:
@@ -83,11 +84,27 @@ jobs:
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
 
+      # EAS limits its Git metadata to SHA-1. Export only the tracked files from the exact checkout.
+      - name: Préparer les sources pour EAS
+        id: eas-source
+        shell: bash
+        run: |
+          source_dir="$RUNNER_TEMP/parisgo-eas-source"
+          mkdir "$source_dir"
+          git archive HEAD | tar -xf - -C "$source_dir"
+          commit_sha=$(git rev-parse HEAD)
+          printf 'path=%s\ncommit=%s\n' "$source_dir" "$commit_sha" >> "$GITHUB_OUTPUT"
+          printf 'Sources EAS pour %s — `%s`\n' '${{ matrix.platform }}' "$commit_sha" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Installer les dépendances
+        working-directory: ${{ steps.eas-source.outputs.path }}
         run: npm ci
 
       - name: Construire et envoyer
-        working-directory: apps/mobile
+        working-directory: ${{ steps.eas-source.outputs.path }}/apps/mobile
         env:
+          EAS_NO_VCS: '1'
+          EAS_PROJECT_ROOT: ${{ steps.eas-source.outputs.path }}
+          PARISGO_SOURCE_COMMIT: ${{ steps.eas-source.outputs.commit }}
           SUBMIT: ${{ (github.event_name == 'push' || inputs.submit) && '--auto-submit' || '' }}
-        run: eas build --platform ${{ matrix.platform }} --profile production --non-interactive $SUBMIT
+        run: eas build --platform ${{ matrix.platform }} --profile production --non-interactive --message "Paris GO $PARISGO_SOURCE_COMMIT" $SUBMIT

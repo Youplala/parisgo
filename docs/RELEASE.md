@@ -30,6 +30,10 @@ consoles.
 Actions → **Release** → *Run workflow* : choisir la plateforme et l'envoi aux stores. Le build
 attend lui aussi l'approbation dans l'environnement `store`.
 
+Le workflow exporte les fichiers versionnés du commit sélectionné, puis lance EAS en mode sans
+Git. EAS attend un hash SHA-1 pour ses métadonnées Git. Le SHA-256 du dépôt figure dans le
+résumé du job GitHub et dans le message du build EAS.
+
 ## Rôle des agents de code
 
 - Ils ne fusionnent la PR de release et ne lancent `release.yml` que lorsque le propriétaire le
