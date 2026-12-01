@@ -2,12 +2,12 @@
    Une photo de 1970, une carte d'aujourd'hui : posez votre repère.
    Données : photos.json, généré par scripts/build-game-data.mjs depuis le snapshot public.
    Tout reste dans le navigateur : scores, réglages et parties sont dans localStorage. */
-import { dayNumber, distanceMetres, isDailyDate, parisDate, parisMidnight, ROUNDS, spread } from './game-rules.mjs';
+import { arrondissementNumber, dayNumber, distanceMetres, isDailyDate, parisDate, parisMidnight, ROUNDS, shuffle } from './game-rules.mjs';
 import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage, readGameStorage } from './storage.mjs';
-import { distanceToSquare, missionPool, nearestPointInSquare, photoSequence, squareCenter, squareContains, squareFeature } from './mission.mjs';
+import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squareContains, squareFeature } from './mission.mjs';
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
-import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs';
+import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs';
 
 (() => {
   'use strict';
@@ -24,7 +24,6 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
   const fmtInt = new Intl.NumberFormat('fr-FR');
   const fmtKm = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.body.classList.toggle('protected-game', verifiedChallenges);
 
   // ---------- Calculs ----------
   function formatDistance(m) {
@@ -55,13 +54,6 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     if (total >= 4000) return 'Touriste averti';
     return 'Perdu dans le métro';
   }
-  function arrondissementNumber(place) {
-    const m = /\b75(\d{3})\b/.exec(place || '');
-    if (!m) return null;
-    let n = parseInt(m[1], 10);
-    if (n === 116) n = 16;
-    return n >= 1 && n <= 20 ? n : null;
-  }
   const arrLabel = (n) => (n === 1 ? '1er' : n + 'e');
 
   // ---------- Dates de Paris ----------
@@ -71,32 +63,6 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
   function untilParisMidnight() {
     const left = Math.max(0, Math.floor((parisMidnight() - Date.now()) / 1000));
     return Math.floor(left / 3600) + ' h ' + String(Math.floor((left % 3600) / 60)).padStart(2, '0');
-  }
-
-  // ---------- Tirages ----------
-  function shuffle(list) {
-    const a = list.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-  function freePick(settings) {
-    let pool = allPhotos;
-    let minSpread = 1200;
-    if (settings.area === 'quartier') {
-      pool = allPhotos.filter((p) => p.arr === settings.arr);
-      minSpread = 200;
-    }
-    const recent = new Set(store.seen);
-    const eligibleMissions = missionPool(missions, settings.area === 'quartier' ? settings.arr : null);
-    const freshMissions = eligibleMissions.filter((p) => !recent.has(p.id));
-    const mission = shuffle(freshMissions.length ? freshMissions : eligibleMissions)[0];
-    const count = mission ? ROUNDS - 1 : ROUNDS;
-    const fresh = pool.filter((p) => !recent.has(p.id));
-    const picked = spread(shuffle(fresh.length >= count * 3 ? fresh : pool), count, minSpread);
-    return photoSequence(picked.length >= count ? picked : shuffle(pool), mission, ROUNDS);
   }
 
   // ---------- Stockage local ----------
@@ -127,6 +93,8 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
   let imagePrefix = 'https://i0.wp.com/';
   let protectedPhotoRequest;
   let protectedPhotoUrl;
+  let protectedHintRequest;
+  let protectedHintUrl;
   const imageUrl = (path, width) => imagePrefix + path + '?ssl=1&w=' + width;
   const photoWidth = () => Math.min(2000, Math.round(Math.max(window.innerWidth * 0.75, 700) * Math.min(window.devicePixelRatio || 1, 2) / 100) * 100);
   function preload(path, width) {
@@ -139,6 +107,10 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     protectedPhotoRequest = null;
     if (protectedPhotoUrl) URL.revokeObjectURL(protectedPhotoUrl);
     protectedPhotoUrl = null;
+    protectedHintRequest?.abort();
+    protectedHintRequest = null;
+    if (protectedHintUrl) URL.revokeObjectURL(protectedHintUrl);
+    protectedHintUrl = null;
   }
 
   // ---------- Carte : OpenFreeMap, sans clé ni traçage, aux teintes de l'app ----------
@@ -352,7 +324,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     const slot = $(slotId);
     if ($('map').parentElement !== slot) slot.appendChild($('map'));
     map.getCanvas().setAttribute('aria-label', slotId === 'slot-dock'
-      ? 'Plan de Paris. Flèches pour déplacer la carte, Espace pour ' + (current()?.bounds ? 'choisir le carré au centre' : 'poser le repère au centre') + ', Entrée pour valider, Échap pour réduire le plan.'
+      ? 'Plan de Paris. Flèches pour déplacer la carte, Espace pour ' + (roundIsMission() ? 'choisir le carré au centre' : 'poser le repère au centre') + ', Entrée pour valider, Échap pour réduire le plan.'
       : 'Plan de Paris avec les emplacements révélés.');
     requestAnimationFrame(() => map.resize());
   }
@@ -361,6 +333,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
   let allPhotos = [];
   let missions = [];
   let lobbyPhoto;
+  let demoPair;
   let dailyPhotos;
   let photosById = new Map();
   let arrCounts = new Map();
@@ -369,11 +342,13 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     guess: null, guessMarker: null, hintCost: 0, hintOpen: false, opponent: null, verified: null,
   };
   let verifiedInvite = null;
+  let startingAttempt = false;
   let timerId = null;
   let blinkId = null;
 
   const setState = (s) => { document.body.dataset.state = s; };
   const current = () => game.photos[game.index];
+  const roundIsMission = () => !!(current()?.mission || current()?.bounds);
   const total = () => game.rounds.reduce((s, r) => s + r.pts, 0);
   const isDaily = () => game.kind === 'daily';
   const playKey = () => game.kind === 'challenge' ? location.search : 'free';
@@ -418,20 +393,17 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     mountMap('slot-dock');
     setState('lobby');
     $('mode-label').textContent = '';
-    $('verified-btn').hidden = !verifiedChallenges;
-    $('verified-title').textContent = verifiedInvite ? 'Relever le défi' : 'Jouer une partie';
-    $('verified-summary').textContent = verifiedInvite ? fmtInt.format(verifiedInvite.score) + ' pts à battre'
-      : '5 photos · score calculé par le serveur';
-    if (verifiedChallenges) return;
+    $('verified-btn').hidden = !verifiedInvite;
+    $('verified-summary').textContent = verifiedInvite ? fmtInt.format(verifiedInvite.score) + ' pts à battre' : '';
     renderSettings();
     showLobbyPair();
-    const recent = (load() ?? store).active;
-    $('resume-btn').hidden = recent?.key !== 'free';
+    const recent = verifiedChallenges ? savedAttempt('free') : (load() ?? store).active;
+    $('resume-btn').hidden = !recent || (recent.rounds?.length ?? 0) >= ROUNDS;
 
     const today = parisDate();
     const n = dayNumber(today);
     $('daily-kicker').textContent = 'Partie du jour n°' + n;
-    const saved = store.days[today];
+    const saved = verifiedChallenges ? savedAttempt('day:' + today) : store.days[today];
     const done = saved && saved.rounds && saved.rounds.length >= ROUNDS;
     const started = saved && !done;
     if (done) {
@@ -451,7 +423,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     for (let i = 1; i <= 14; i++) {
       const date = parisDate(-i);
       if (dayNumber(date) < 1) break;
-      const rec = store.days[date];
+      const rec = verifiedChallenges ? savedAttempt('day:' + date) : store.days[date];
       const sum = rec && rec.rounds && rec.rounds.length >= ROUNDS ? rec.rounds.reduce((s, r) => s + r.pts, 0) : null;
       const li = document.createElement('li');
       li.innerHTML = '<button type="button">n°' + dayNumber(date) + '<small>' + esc(frenchDate(date)) + ' · ' + (sum == null ? 'à jouer' : fmtInt.format(sum) + ' pts') + '</small></button>';
@@ -465,7 +437,8 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
 
   /** Le slider de l'accueil : une vraie paire avant/après, qui se balance une fois pour inviter à glisser. */
   function showLobbyPair() {
-    const pair = lobbyPhoto = shuffle(allPhotos)[0];
+    const pair = lobbyPhoto = demoPair ?? shuffle(allPhotos)[0];
+    if (!pair) return;
     $('lob-full').disabled = false;
     const cmp = $('lobby-compare');
     showComparison(cmp, pair, 'lob-before', 'lob-after', 'lob-range');
@@ -494,6 +467,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
 
   // ---------- Démarrage ----------
   function startDaily(date) {
+    if (verifiedChallenges) return beginVerified('day:' + date, { date }, '?jour=' + date);
     if (!dailyPhotos) return;
     store.days = load()?.days ?? store.days;
     const saved = store.days[date];
@@ -527,6 +501,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     reportStorageRepair();
   }
   function resumeFree() {
+    if (verifiedChallenges) return beginVerified('free', null, '?partie=1');
     const saved = (load() ?? store).active;
     if (saved?.key !== 'free') return;
     const photos = saved.ids.map((id) => photosById.get(id) ?? { id, unavailable: true });
@@ -541,33 +516,51 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     if (state.nextPhoto) game.photos.push(state.nextPhoto);
   }
 
-  function startVerifiedGame(token, state) {
-    game.kind = 'verified';
-    game.settings = DEFAULT_SETTINGS;
-    game.verified = { token, pending: false, shareId: null };
+  function startVerifiedGame(key, token, state, saved) {
+    game.kind = state.kind;
+    game.date = state.date;
+    game.settings = state.settings;
+    game.verified = { key, token, pending: false, shareId: null };
     applyVerifiedState(state);
     game.index = game.rounds.length;
-    if (game.index === ROUNDS) finish(true);
-    else startRound();
+    if (game.index === ROUNDS) {
+      persistProgress(false);
+      finish(true);
+    } else startRound(saved?.progress?.index === game.index ? saved.progress : null);
   }
 
-  async function beginVerified(button, invite = null) {
+  async function beginVerified(key, body, search, resume = true) {
+    if (startingAttempt) return;
+    startingAttempt = true;
     const state = document.body.dataset.state;
-    button.disabled = true;
     try {
-      const attempt = await createAttempt(invite);
+      const saved = resume ? savedAttempt(key) : null;
+      let attempt;
+      if (saved) {
+        try { attempt = await resumeAttempt(saved.token); }
+        catch (error) {
+          if (error.status !== 404) throw error;
+          rememberAttempt(key, null);
+        }
+      }
+      if (!attempt && body) attempt = await createAttempt(body);
       if (document.body.dataset.state !== state) return;
-      rememberAttempt(invite, attempt.token);
-      history.replaceState(null, '', verifiedChallengeUrl(invite ?? ''));
-      startVerifiedGame(attempt.token, attempt);
+      if (!attempt) {
+        returnToLobby();
+        setNotice('Cette partie n’est plus disponible.');
+        return;
+      }
+      if (attempt.token) rememberAttempt(key, { token: attempt.token, rounds: [] });
+      history.replaceState(null, '', location.pathname + search);
+      startVerifiedGame(key, attempt.token ?? saved.token, attempt, attempt.token ? null : saved);
     } catch (error) {
       if (document.body.dataset.state !== state) return;
-      const message = error.status === 404 || error.status === 409
-        ? 'Ce défi n’est plus disponible.' : 'Impossible de lancer le défi. Réessayez.';
-      if (state === 'lobby') setNotice(message);
+      const message = error.status === 404 || error.status === 409 ? 'Cette partie n’est plus disponible.' : 'Impossible de lancer la partie. Réessayez.';
+      if (state === 'loading') setStateOnLoadError(message);
+      else if (state === 'lobby') setNotice(message);
       else toast(message);
     } finally {
-      button.disabled = false;
+      startingAttempt = false;
     }
   }
 
@@ -577,18 +570,9 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
       setNotice('Les défis vérifiés sont disponibles dans la version locale de Parisdle.');
       return;
     }
-    const token = savedAttempt(invite);
-    if (token) {
-      try {
-        const state = await resumeAttempt(token);
-        if (document.body.dataset.state === 'loading') startVerifiedGame(token, state);
-        return;
-      } catch (error) {
-        if (document.body.dataset.state !== 'loading') return;
-        if (error.status !== 404) throw error;
-        rememberAttempt(invite, null);
-      }
-    }
+    if (!invite) return beginVerified('free', null, '?partie=1');
+    const key = 'invite:' + invite;
+    if (savedAttempt(key)) return beginVerified(key, { invite }, new URL(verifiedChallengeUrl(invite)).search);
     if (invite) {
       try {
         const info = await inspectInvite(invite);
@@ -608,7 +592,6 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
   // ---------- Manche ----------
   function modeLabel() {
     if (isDaily()) return dayNumber(game.date) === dayNumber(parisDate()) ? 'Partie du jour n°' + dayNumber(game.date) : 'Archives · n°' + dayNumber(game.date);
-    if (game.verified) return game.opponent == null ? 'Partie protégée' : 'Défi vérifié';
     const chips = describeSettings(game.settings).filter((c) => c !== 'Sans chrono' && c !== 'Tout Paris');
     return (game.kind === 'challenge' ? 'Défi' : 'Partie libre') + (chips.length ? ' · ' + chips.join(', ') : '');
   }
@@ -617,9 +600,10 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     clearProtectedPhoto();
     const photo = current();
     const { blink, mono, nozoom, nolabels } = game.settings.modes;
-    game.guess = photo.bounds && !pickedSquare(progress?.guess) ? null : progress?.guess ?? null;
+    const mission = roundIsMission();
+    game.guess = mission && !pickedSquare(progress?.guess) ? null : progress?.guess ?? null;
     game.guessMarker = null;
-    game.hintCost = photo.bounds ? 0 : progress?.hintCost ?? 0;
+    game.hintCost = mission ? 0 : photo.hintCost ?? progress?.hintCost ?? 0;
     game.hintOpen = progress?.hintOpen ?? false;
     game.hintReady = false;
     game.deadline = progress?.deadline ?? null;
@@ -632,10 +616,10 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     setLabelsHidden(nolabels);
     mountMap('slot-dock');
     setState('guess');
-    setContestGrid(!!photo.bounds);
+    setContestGrid(mission);
     const missionOutsideArea = photo.bounds && game.settings.area === 'quartier' && photo.arr !== game.settings.arr;
-    $('dock-title').textContent = missionOutsideArea ? 'Mission terrain · Tout Paris' : photo.bounds ? 'Mission terrain · carré de 250 m' : 'Plan de Paris';
-    game.validateLabel = photo.bounds ? 'Valider ce carré' : 'Valider ce point';
+    $('dock-title').textContent = missionOutsideArea ? 'Mission terrain · Tout Paris' : mission ? 'Mission terrain · carré de 250 m' : 'Plan de Paris';
+    game.validateLabel = mission ? 'Valider ce carré' : 'Valider ce point';
     setDockOpen(dockPinned, { instant: true });
     document.querySelector('.result').scrollTop = 0;
     window.scrollTo(0, 0);
@@ -644,7 +628,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     $('hud-timer-wrap').hidden = true;
     renderHud();
     $('mount-n').textContent = 'N° ' + (game.index + 1);
-    game.stripX = progress?.stripX ?? (0.14 + Math.random() * 0.48);
+    game.stripX = photo.stripX ?? progress?.stripX ?? (0.14 + Math.random() * 0.48);
     $('now-strip').hidden = true;
     $('hint-text').hidden = true;
     $('hint-full-btn').hidden = true;
@@ -683,11 +667,11 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
       stage.classList.remove('photo-failed');
       stage.classList.add('loaded');
       $('photo-error').hidden = true;
-      $('hint-btn').hidden = !photo.after || blink;
+      $('hint-btn').hidden = !(photo.hasHint ?? photo.after) || blink;
       stage.classList.toggle('zoomable', !nozoom);
       showZoomTip();
       renderHint();
-      if (photo.after && !blink && game.hintOpen) unlockHint(game.hintCost);
+      if (!$('hint-btn').hidden && game.hintOpen && game.hintCost) unlockHint(game.hintCost);
       if (blink) {
         const ends = Date.now() + 3000;
         blinkId = setTimeout(() => stage.classList.add('blinked'), Math.max(0, (progress?.blinkEnds ?? ends) - Date.now()));
@@ -738,14 +722,14 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     else if (!stage.classList.contains('loaded')) {
       setAction(stage.classList.contains('photo-failed') ? 'Photo indisponible' : 'Chargement de la photo…', false);
     } else {
-      setAction(current()?.bounds ? 'Choisissez un carré sur le plan' : 'Posez votre repère sur le plan', !!game.guess);
+      setAction(roundIsMission() ? 'Choisissez un carré sur le plan' : 'Posez votre repère sur le plan', !!game.guess);
     }
   }
   function placeGuess(lngLat) {
     if (document.body.dataset.state !== 'guess' || game.verified?.pending || !mapReady || !$('stage').classList.contains('loaded')) return;
     const guess = { lat: lngLat.lat, lon: lngLat.lng };
-    const square = current().bounds && pickedSquare(guess);
-    if (current().bounds && !square) {
+    const square = roundIsMission() && pickedSquare(guess);
+    if (roundIsMission() && !square) {
       toast('Sélectionnez un carré du concours sur le plan.');
       return;
     }
@@ -755,7 +739,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     persistProgress();
   }
   function showGuess() {
-    const bounds = current().bounds && pickedSquare(game.guess);
+    const bounds = roundIsMission() && pickedSquare(game.guess);
     if (bounds) {
       setActiveSquares([squareFeature(bounds, 'guess')]);
       return;
@@ -793,7 +777,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
   function unlockHint(cost) {
     const photo = current();
     const button = $('hint-btn');
-    if (document.body.dataset.state !== 'guess' || button.disabled || button.hidden || !photo.after) return;
+    if (document.body.dataset.state !== 'guess' || button.disabled || button.hidden || !(photo.hasHint ?? photo.after)) return;
     const upgrade = $('hint-full-btn');
     const strip = $('now-strip');
     const status = $('hint-text');
@@ -812,7 +796,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
       if (returnFocus) button.focus({ preventScroll: true });
       persistProgress();
     };
-    if (game.hintReady) {
+    if (game.hintReady && (!game.verified || cost <= game.hintCost)) {
       apply();
       return;
     }
@@ -821,6 +805,8 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     upgrade.disabled = true;
     const img = $('now-img');
     const settle = (ready) => {
+      protectedHintRequest?.abort();
+      protectedHintRequest = null;
       clearTimeout(game.hintLoadId);
       img.onload = null;
       img.onerror = null;
@@ -829,18 +815,33 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
         apply();
         return;
       }
+      if (game.verified) game.hintReady = false;
       game.hintOpen = false;
       button.disabled = false;
       upgrade.disabled = false;
       status.hidden = false;
-      status.textContent = 'Photo d’aujourd’hui indisponible. Aucun point supplémentaire déduit.';
+      status.textContent = game.verified ? 'Impossible d’afficher l’indice. Réessayez.'
+        : 'Photo d’aujourd’hui indisponible. Aucun point supplémentaire déduit.';
       renderHint();
       persistProgress();
     };
     game.hintLoadId = setTimeout(() => settle(false), 8000);
     img.onload = () => settle(true);
     img.onerror = () => settle(false);
-    img.src = imageUrl(photo.after, photoWidth());
+    if (game.verified) {
+      const request = protectedHintRequest = new AbortController();
+      const token = game.verified.token;
+      const number = game.index + 1;
+      fetchRoundHint(token, number, cost, request.signal).then(async (result) => {
+        // Une autre fenêtre peut avoir débloqué l’indice entier entre-temps.
+        if (result.cost > cost) result = await fetchRoundHint(token, number, result.cost, request.signal);
+        if (request.signal.aborted || current() !== photo || document.body.dataset.state !== 'guess') return;
+        cost = result.cost;
+        if (protectedHintUrl) URL.revokeObjectURL(protectedHintUrl);
+        protectedHintUrl = URL.createObjectURL(result.image);
+        img.src = protectedHintUrl;
+      }).catch(() => { if (!request.signal.aborted) settle(false); });
+    } else img.src = imageUrl(photo.after, photoWidth());
   }
   function useHint() {
     if (!game.hintReady) return unlockHint(game.hintCost || HINT_PEEK_COST);
@@ -872,7 +873,9 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     const x = full ? 0 : Math.round(w * Math.min(game.stripX, 0.62));
     const sw = full ? w : Math.round(w * 0.38);
     Object.assign(strip.style, { left: left + x + 'px', top: top + 'px', width: sw + 'px', height: h + 'px' });
-    Object.assign($('now-img').style, { left: -x + 'px', width: w + 'px', height: h + 'px' });
+    Object.assign($('now-img').style, {
+      left: (game.verified ? 0 : -x) + 'px', width: (game.verified ? sw : w) + 'px', height: h + 'px',
+    });
   }
 
   function renderHud() {
@@ -939,10 +942,12 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     $('photo-skip').disabled = true;
     updateAction();
     try {
-      const state = await sendGuess(attempt.token, index + 1, reason === 'photo' ? null : game.guess);
+      const state = await sendGuess(attempt.token, index + 1, reason === 'photo' ? null : game.guess, reason);
       if (game.verified !== attempt) return;
-      if (state.rounds.length !== index + 1) return startVerifiedGame(attempt.token, state);
+      if (state.rounds.length !== index + 1) return startVerifiedGame(attempt.key, attempt.token, state);
+      stopTimers();
       applyVerifiedState(state);
+      persistProgress(false);
       reveal(current(), game.rounds[index]);
     } catch {
       if (game.verified === attempt) toast('Validation indisponible. Réessayez.');
@@ -1117,7 +1122,15 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     return { guess, hintCost, hintOpen, stripX, deadline, blinkEnds };
   }
   function persistProgress(inProgress = true) {
-    if (game.verified) return;
+    if (game.verified) {
+      const { key, token } = game.verified;
+      const saved = savedAttempt(key);
+      if (saved && (saved.token !== token || (saved.rounds?.length ?? 0) > game.rounds.length)) return;
+      const rounds = game.rounds.map(({ pts, d }) => ({ pts, d }));
+      const progress = inProgress ? { ...roundProgress(), index: game.index } : null;
+      rememberAttempt(key, { token, rounds, progress });
+      return;
+    }
     const latest = load() ?? store;
     const record = {
       ids: game.photos.map(({ id }) => id),
@@ -1167,8 +1180,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     $('end-note').textContent = isDaily() && game.date === parisDate() ? 'Prochaine partie du jour dans ' + untilParisMidnight() + '.' : '';
     renderEndInvite(game.photos.find((photo) => photo.bounds));
     const withdrawn = game.photos.some((photo) => photo.unavailable);
-    $('defi-btn').hidden = withdrawn && (!verifiedChallenges || !!game.verified);
-    $('defi-btn').textContent = verifiedChallenges && !game.verified ? 'Lancer un défi vérifié' : 'Défier un ami';
+    $('defi-btn').hidden = withdrawn;
     $('share-btn').hidden = withdrawn && !isDaily();
     $('share-fallback').hidden = true;
     $('end-title').focus({ preventScroll: true });
@@ -1294,7 +1306,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     $('cta-text').textContent = mission ? 'Sur place, retrouvez le point de vue dans le ' + photoTitle(mission).toLowerCase()
       + '. Paris GO superpose la photo de 1970 à votre viseur.' : 'Sur place, Paris GO superpose la photo d’archive à votre viseur pour retrouver le même cadrage.';
     $('cta-link').textContent = mission ? 'Ouvrir cette photo dans Paris GO' : 'Voir le viseur en action';
-    $('cta-link').href = mission ? appStationLink(mission) : (verifiedChallenges ? SITE_URL : '../') + '#app';
+    $('cta-link').href = mission ? appStationLink(mission) : '../#app';
     $('cta-discover').hidden = !mission;
   }
 
@@ -1313,14 +1325,14 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     const ids = (params.get('defi') || '').split('.').filter(Boolean);
     if (ids.length !== ROUNDS || new Set(ids).size !== ROUNDS) return null;
     const photos = ids.map((id) => photosById.get(id));
-    if (photos.some((photo, index) => !photo || (photo.bounds && index !== ROUNDS - 1))) return null;
+    if (!verifiedChallenges && photos.some((photo, index) => !photo || (photo.bounds && index !== ROUNDS - 1))) return null;
     const codes = params.get('m') || '';
     const settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
     for (const [k, c] of Object.entries(MODE_CODES)) settings.modes[k] = codes.includes(c);
     const t = +params.get('t');
     settings.timer = [30, 60].includes(t) ? t : 0;
     const s = params.get('s');
-    return { photos, settings, opponent: s != null && /^\d+$/.test(s) && +s <= ROUNDS * MAX_POINTS ? +s : null };
+    return { ids, photos, settings, opponent: s != null && /^\d+$/.test(s) && +s <= ROUNDS * MAX_POINTS ? +s : null };
   }
   async function shareOrCopy(text, url, okMessage) {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
@@ -1349,8 +1361,8 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     const best = scored.length ? Math.min(...scored.map((r) => r.d)) : null;
     const text = head + '\n' + game.rounds.map((r) => EMOJI[tier(r)]).join('') + '  ' + fmtInt.format(total()) + ' / 25 000'
       + (best != null ? '\n📍 au plus près : ' + formatDistance(best).replace(/ /g, ' ') : '');
-    const url = game.verified ? verifiedChallengeUrl(game.verified.shareId)
-      : isDaily() ? SITE_URL + 'play/?jour=' + game.date : challengeUrl(game.photos, game.settings, total());
+    const url = isDaily() ? new URL('?jour=' + game.date, game.verified ? location.href : SITE_URL + 'play/').href
+      : game.verified ? verifiedChallengeUrl(game.verified.shareId) : challengeUrl(game.photos, game.settings, total());
     shareOrCopy(text, url, 'Score copié, à coller où vous voulez.');
   }
   function toast(message) {
@@ -1709,9 +1721,14 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
     renderSettings();
   });
   $('play-btn').addEventListener('click', () => {
-    startFree(freePick(store.settings), store.settings, false, null);
+    if (verifiedChallenges) return beginVerified('free', { settings: store.settings, seen: store.seen }, '?partie=1', false);
+    startFree(freePhotos(allPhotos, missions, store.settings, store.seen), store.settings, false, null);
   });
-  $('verified-btn').addEventListener('click', (event) => beginVerified(event.currentTarget, verifiedInvite?.id));
+  $('verified-btn').addEventListener('click', () => {
+    if (!verifiedInvite) return;
+    const invite = verifiedInvite.id;
+    beginVerified('invite:' + invite, { invite }, new URL(verifiedChallengeUrl(invite)).search);
+  });
   $('lob-range').addEventListener('input', (e) => {
     const cmp = $('lobby-compare');
     cmp.dataset.touched = '1';
@@ -1723,8 +1740,7 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
   });
   $('share-btn').addEventListener('click', shareScore);
   $('recap-view').addEventListener('click', () => openViewer(game.photos[selectedRecap], 50));
-  $('defi-btn').addEventListener('click', (event) => {
-    if (verifiedChallenges && !game.verified) return beginVerified(event.currentTarget);
+  $('defi-btn').addEventListener('click', () => {
     const url = game.verified ? verifiedChallengeUrl(game.verified.shareId) : challengeUrl(game.photos, game.settings, total());
     shareOrCopy(GAME_NAME + ' : ' + fmtInt.format(total()) + ' pts. À vous de battre ce score sur les mêmes photos de 1970.', url, 'Lien du défi copié.');
   });
@@ -1771,38 +1787,37 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
   }
   async function loadClassicCatalog() {
     dailyPhotos = (await import('./daily.mjs')).dailyPhotos;
-    return fetch('photos.json', { signal: AbortSignal.timeout(12000) });
+    const response = await fetch('photos.json', { signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error('Catalogue indisponible');
+    const data = await response.json();
+    if (!Array.isArray(data?.photos) || data.photos.length < ROUNDS) throw new Error('Catalogue incomplet');
+    return data;
   }
   const params = new URLSearchParams(location.search);
-  if (verifiedChallenges) {
-    $('home-btn').disabled = false;
-    if (params.has(INVITE_PARAM)) {
-      openVerified(params.get(INVITE_PARAM)).catch(() => setStateOnLoadError('Impossible de charger la partie.'));
-    } else openLobby();
-    return;
-  }
-  loadClassicCatalog()
-    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-    .then((data) => {
-      if (!Array.isArray(data?.photos) || data.photos.length < ROUNDS) throw new Error('Catalogue incomplet');
-      return data;
-    })
+  (verifiedChallenges ? loadLobby() : loadClassicCatalog())
     .catch(() => {
       setStateOnLoadError('Impossible de charger le catalogue des photos.');
       return null;
     })
     .then((data) => {
       if (!data) return;
-      imagePrefix = data.imagePrefix || imagePrefix;
-      allPhotos = data.photos.map((p) => Object.assign(p, { arr: arrondissementNumber(p.place) }));
-      missions = data.missions ?? [];
+      let authors;
+      if (verifiedChallenges) {
+        demoPair = data.pair;
+        arrCounts = new Map(Object.entries(data.arrCounts).map(([number, count]) => [+number, count]));
+        authors = data.authors;
+      } else {
+        imagePrefix = data.imagePrefix || imagePrefix;
+        allPhotos = data.photos.map((p) => Object.assign(p, { arr: arrondissementNumber(p.place) }));
+        missions = data.missions ?? [];
+        photosById = new Map([...allPhotos, ...missions].map((p) => [p.id, p]));
+        for (const p of allPhotos) if (p.arr) arrCounts.set(p.arr, (arrCounts.get(p.arr) || 0) + 1);
+        authors = new Set(allPhotos.map((p) => p.author).filter((name) => name && !/anonyme|non identifi/i.test(name))).size;
+      }
       contestSquares = data.grid ?? [];
       gridFeatures = contestSquares.map((bounds) => squareFeature(bounds, 'grid'));
-      photosById = new Map([...allPhotos, ...missions].map((p) => [p.id, p]));
       $('home-btn').disabled = false;
-      for (const p of allPhotos) if (p.arr) arrCounts.set(p.arr, (arrCounts.get(p.arr) || 0) + 1);
-      const authors = new Set(allPhotos.map((p) => p.author).filter((name) => name && !/anonyme|non identifi/i.test(name)));
-      if (authors.size) $('collective-authors').textContent = fmtInt.format(authors.size);
+      if (authors) $('collective-authors').textContent = fmtInt.format(authors);
       const sel = $('arr-select');
       for (let n = 1; n <= 20; n++) {
         if ((arrCounts.get(n) || 0) < ROUNDS * 2) continue;
@@ -1819,9 +1834,13 @@ import { createAttempt, fetchRoundPhoto, inspectInvite, INVITE_PARAM, rememberAt
       }
 
       if (params.has(INVITE_PARAM)) return openVerified(params.get(INVITE_PARAM));
+      if (verifiedChallenges && params.has('partie')) return resumeFree();
       if (params.has('defi')) {
         const challenge = parseChallenge(params);
         if (challenge) {
+          if (verifiedChallenges) return beginVerified('legacy:' + location.search, {
+            settings: challenge.settings, legacy: { ids: challenge.ids, score: challenge.opponent },
+          }, location.search);
           const saved = (load() ?? store).challenge;
           startFree(challenge.photos, challenge.settings, true, challenge.opponent, saved?.key === location.search ? saved : null);
         } else {

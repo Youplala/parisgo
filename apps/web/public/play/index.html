@@ -39,7 +39,7 @@
     <div class="top-right">
       <p class="hud hud-timer" id="hud-timer-wrap" role="timer" hidden><b id="hud-timer">60</b> <span>s</span></p>
       <p class="hud hud-score"><b id="hud-score">0</b> <span>pts</span></p>
-      <nav class="top-nav classic-only" aria-label="Navigation principale">
+      <nav class="top-nav" aria-label="Navigation principale">
         <a href="../#mission">La mission</a>
         <a href="../#app">L’application</a>
         <a href="../#jeu" aria-current="page">Le jeu</a>
@@ -55,7 +55,7 @@
 
   <!-- ============ Accueil du jeu ============ -->
   <section class="lobby" id="lobby" aria-labelledby="lobby-title">
-    <figure class="lobby-slider classic-only">
+    <figure class="lobby-slider">
       <div class="compare" id="lobby-compare">
         <img id="lob-before" alt="" decoding="async" draggable="false">
         <div class="after"><img id="lob-after" alt="" decoding="async" draggable="false"></div>
@@ -77,22 +77,22 @@
       <p class="partner-line">Un jeu gratuit et amateur, en partenariat avec la <b>Bibliothèque historique de la Ville de Paris</b>.</p>
 
       <p class="notice" id="lobby-notice" role="status" hidden></p>
-      <button class="daily classic-only" id="daily-card" type="button">
+      <button class="daily" id="daily-card" type="button">
         <span class="daily-k" id="daily-kicker">Partie du jour</span>
         <b id="daily-title">5 vues à retrouver</b>
         <span class="daily-s" id="daily-status">Jouer →</span>
       </button>
-      <button class="ghost resume classic-only" id="resume-btn" type="button" hidden>Reprendre la partie libre</button>
-      <button class="free classic-only" id="play-btn" type="button">
+      <button class="ghost resume" id="resume-btn" type="button" hidden>Reprendre la partie libre</button>
+      <button class="free" id="play-btn" type="button">
         <b>Partie libre</b>
         <span id="free-summary"></span>
       </button>
       <button class="free" id="verified-btn" type="button" hidden>
-        <b id="verified-title">Jouer une partie</b>
-        <span id="verified-summary">5 photos · score calculé par le serveur</span>
+        <b>Relever le défi</b>
+        <span id="verified-summary"></span>
       </button>
 
-      <details class="options classic-only">
+      <details class="options">
         <summary>Modes</summary>
         <div class="modes-row">
           <div class="modes">
@@ -126,7 +126,7 @@
         </details>
       </details>
 
-      <details class="options classic-only" id="archive-details">
+      <details class="options" id="archive-details">
         <summary>Parties précédentes</summary>
         <ol class="archive-list" id="archive-list"></ol>
       </details>

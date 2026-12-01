@@ -171,9 +171,6 @@ body[data-state="guess"] .maplibregl-canvas-container { cursor: crosshair; }
 .lobby-slider figcaption b { color: var(--ink); font-weight: 600; }
 
 .lobby-copy { display: flex; flex-direction: column; gap: 12px; max-width: 460px; }
-body.protected-game .classic-only { display: none; }
-.protected-game .lobby { grid-template-columns: minmax(0, 1fr); }
-.protected-game .lobby-copy { width: min(460px, 100%); margin-inline: auto; }
 .lobby-copy h1 { font-weight: 800; font-size: clamp(60px, 7vw, 96px); line-height: 0.9; letter-spacing: -0.01em; }
 .lobby-copy .lead { margin: 0 0 8px; font-size: 18px; line-height: 1.5; color: var(--ink); text-wrap: balance; }
 .partner-line { text-wrap: pretty; }

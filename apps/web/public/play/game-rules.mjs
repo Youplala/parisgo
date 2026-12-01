@@ -1,4 +1,21 @@
 export const ROUNDS = 5;
+
+export function arrondissementNumber(place) {
+  const match = /\b75(\d{3})\b/.exec(place || '');
+  if (!match) return null;
+  const number = Number(match[1]);
+  if (number === 116) return 16;
+  return number >= 1 && number <= 20 ? number : null;
+}
+
+export function shuffle(list) {
+  const shuffled = list.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
 const EPOCH = '2026-11-24';
 const DAY = 86_400_000;
 const parisFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });

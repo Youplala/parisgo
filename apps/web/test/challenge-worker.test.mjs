@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { distanceMetres, ROUNDS } from '../public/play/daily.mjs';
+import { dailyIds, distanceMetres, parisDate, ROUNDS } from '../public/play/daily.mjs';
 import { pointsFor } from '../public/play/scoring.mjs';
 
 const configPath = fileURLToPath(new URL('../wrangler.jsonc', import.meta.url));
@@ -9,15 +9,24 @@ const api = '/api/challenges';
 
 test('D1 records one score per round and lets a friend play the same photos', async (t) => {
   const { createTestHarness } = await import('wrangler');
-  const server = createTestHarness({ workers: [{ configPath }] });
+  const origin = 'https://youplala.github.io';
+  const server = createTestHarness({ workers: [{ configPath, vars: { CLIENT_ORIGIN: origin } }] });
   t.after(() => server.close());
   await server.listen();
   const worker = server.getWorker();
   await worker.applyD1Migrations('DB');
 
-  for (const asset of ['/play/photos.json', '/play/daily.mjs', '/play/daily-pool.mjs', '/assets/data/vitrine.json']) {
+  for (const asset of ['/play/photos.json', '/play/daily.mjs', '/play/daily-pool.mjs']) {
     assert.equal((await server.fetch(asset)).status, 404, asset);
   }
+  assert.equal((await server.fetch('/assets/data/vitrine.json')).status, 200);
+  assert.equal((await server.fetch(api + '/lobby', { headers: { Origin: 'https://other.example' } })).status, 403);
+  const preflight = await server.fetch(api + '/current/guess', {
+    method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'POST' },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), origin);
+  assert.match(preflight.headers.get('Access-Control-Allow-Headers'), /Authorization/);
 
   async function request(path, { body, token, status = 200 } = {}) {
     const headers = {};
@@ -32,7 +41,8 @@ test('D1 records one score per round and lets a friend play the same photos', as
 
   const guess = { lat: 48.8566, lon: 2.3522 };
   const host = await request('', { body: { invite: null }, status: 201 });
-  assert.deepEqual(host.nextPhoto, { unavailable: false });
+  const nextFields = ['hasHint', 'hintCost', 'mission', 'stripX', 'unavailable'];
+  assert.deepEqual(Object.keys(host.nextPhoto).sort(), nextFields);
   assert.equal(host.shareId, null);
   assert.deepEqual(host.rounds, []);
   await request('/current', { status: 404 });
@@ -61,6 +71,17 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.deepEqual(new Uint8Array(await image.arrayBuffer()), new Uint8Array([255, 216, 255, 217]));
   assert.equal(upstreamPhoto.origin, 'https://i0.wp.com');
   assert.equal(upstreamPhoto.searchParams.get('strip'), 'all');
+  const source = upstreamPhoto.pathname;
+
+  const hint = await server.fetch(api + '/current/hint', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + host.token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ number: 1, cost: 500 }),
+  });
+  assert.equal(hint.status, 200);
+  assert.equal(hint.headers.get('X-Parisdle-Hint-Cost'), '500');
+  assert.equal(upstreamPhoto.searchParams.get('crop'), `${Math.round(host.nextPhoto.stripX * 100)},0,38,100`);
+  await hint.arrayBuffer();
+  assert.equal((await request('/current', { token: host.token })).nextPhoto.hintCost, 500);
 
   const results = await Promise.all([
     request('/current/guess', { token: host.token, body: { number: 1, guess, pts: 999999 } }),
@@ -71,11 +92,12 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.deepEqual(state, results[0]);
   assert.equal(state.rounds.length, 1);
   const first = state.rounds[0];
-  assert.equal(upstreamPhoto.pathname, '/' + first.photo.before);
+  assert.equal(source, '/' + first.photo.before);
   assert.ok(first.photo.place);
-  assert.deepEqual(state.nextPhoto, { unavailable: false });
+  assert.deepEqual(Object.keys(state.nextPhoto).sort(), nextFields);
+  assert.equal(state.nextPhoto.hintCost, 0);
   await request('/current/photo?round=1', { token: host.token, status: 409 });
-  assert.equal(first.pts, pointsFor(distanceMetres(first.guess, first.photo)));
+  assert.equal(first.pts, Math.max(0, pointsFor(distanceMetres(first.guess, first.photo)) - 500));
 
   for (let number = 2; number <= ROUNDS; number++) {
     state = await request('/current/guess', { token: host.token, body: { number, guess } });
@@ -89,7 +111,7 @@ test('D1 records one score per round and lets a friend play the same photos', as
   const friend = await request('', { body: { invite: state.shareId }, status: 201 });
   assert.notEqual(friend.token, host.token);
   assert.equal(friend.opponent, total);
-  assert.deepEqual(friend.nextPhoto, host.nextPhoto);
+  assert.deepEqual(Object.keys(friend.nextPhoto).sort(), nextFields);
   let replay;
   for (let number = 1; number <= ROUNDS; number++) {
     replay = await request('/current/guess', { token: friend.token, body: { number, guess: null } });
@@ -97,4 +119,24 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.deepEqual(replay.rounds.map(({ photo }) => photo.id), state.rounds.map(({ photo }) => photo.id));
   assert.deepEqual(await request('/' + replay.shareId), { score: 0 });
   assert.deepEqual(await request('/' + state.shareId), { score: total });
+
+  const today = parisDate();
+  const [daily, again] = await Promise.all([
+    request('', { body: { date: today }, status: 201 }),
+    request('', { body: { date: today }, status: 201 }),
+  ]);
+  assert.equal(daily.kind, 'daily');
+  assert.equal(daily.date, today);
+  const env = await worker.getEnv();
+  const drawn = JSON.parse(await env.DB.prepare('SELECT photo_ids FROM daily_draws WHERE day = ?').bind(today).first('photo_ids'));
+  const publicPairs = (await (await server.fetch('/assets/data/vitrine.json')).json()).pairs;
+  for (const token of [daily.token, again.token]) {
+    const stored = await env.DB.prepare('SELECT photo_ids FROM challenge_attempts WHERE token = ?').bind(token).first('photo_ids');
+    assert.deepEqual(JSON.parse(stored), drawn);
+  }
+  assert.equal(drawn.some((id) => publicPairs.some((photo) => photo.id === id)), false);
+  const date = '2026-11-30';
+  const archive = await request('', { body: { date }, status: 201 });
+  const archiveIds = await env.DB.prepare('SELECT photo_ids FROM challenge_attempts WHERE token = ?').bind(archive.token).first('photo_ids');
+  assert.deepEqual(JSON.parse(archiveIds), dailyIds(date));
 });
