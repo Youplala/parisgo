@@ -85,11 +85,18 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 
+export const FloatingTabBar = { height: 64, gap: Spacing.two } as const;
+
+/** Distance du bas de l’écran jusqu’au bord supérieur de la pilule Android. */
+export function floatingTabBarTop(bottomInset: number) {
+  return Math.max(bottomInset, Spacing.two) + FloatingTabBar.gap + FloatingTabBar.height;
+}
+
 /**
  * Espace à réserver au bas des vues défilantes. La barre d'onglets flotte au-dessus du contenu :
  * sans cette marge, le dernier bloc de chaque écran passe dessous et devient inatteignable.
  */
-export const TabBarClearance = Platform.select({ ios: 132, android: 124 }) ?? 128;
+export const TabBarClearance = Platform.select({ ios: 132, android: 132 }) ?? 128;
 export const MaxContentWidth = 800;
 
 export const Radius = {
