@@ -517,6 +517,7 @@ body:is([data-state="guess"], [data-state="reveal"]) .hud { display: flex; }
 .compare.compare-only-after .after { clip-path: none; }
 .compare .handle { position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 2px; margin-left: -1px; background: var(--fog); pointer-events: none; }
 .compare .handle span { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; background: var(--fog); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.compare:has(> .range:focus-visible) .handle span { outline: 2px solid var(--ink); outline-offset: 3px; }
 .compare .handle span::before { content: "‹ ›"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); letter-spacing: 2px; }
 .compare-only-before .after, .compare-failed .handle, .compare-only-before .tag-after, .compare-only-after .tag-before { display: none; }
 .tag { position: absolute; top: 12px; padding: 4px 11px; border-radius: 999px; font-family: var(--display); font-weight: 700; font-size: 14px; background: rgba(8, 17, 22, 0.72); color: var(--fog); pointer-events: none; }
@@ -771,7 +772,6 @@ body[data-state="loading"] .load-state { display: block; }
   text-align: center; font-family: var(--display); font-size: 14px;
 }
 :is(.compare-loading, .compare-failed) .compare-status { display: block; }
-.compare:focus-within { outline: 3px solid var(--brass); outline-offset: 3px; }
 .share-fallback { display: block; margin-top: 12px; font-family: var(--display); }
 .share-fallback textarea { display: block; width: 100%; margin-top: 6px; padding: 8px; font: inherit; }
 .resume { display: block; margin: 0 0 8px; }

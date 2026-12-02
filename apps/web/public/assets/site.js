@@ -1,6 +1,7 @@
 /* Paris GO — page d'accueil : paires avant/après, grille vivante, récit de l'app, mini-quiz.
    Données : assets/data/vitrine.json, généré par scripts/build-game-data.mjs depuis le snapshot. */
 import { renderMetrics } from './metrics.mjs';
+import { bindCompare, wiggleCompare } from './compare.mjs';
 
 (() => {
   'use strict';
@@ -37,41 +38,6 @@ import { renderMetrics } from './metrics.mjs';
     }
     return a;
   };
-
-  // ---------- Comparateur ----------
-  function bindCompare(root, range) {
-    const set = (v) => { root.style.setProperty('--split', v + '%'); range.value = v; };
-    range.addEventListener('input', () => { root.dataset.touched = '1'; set(+range.value); });
-    // Sur ordinateur, la ligne suit la souris : on balaie les années comme une lampe torche.
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      root.addEventListener('pointermove', (e) => {
-        if (range.disabled) return;
-        const r = root.getBoundingClientRect();
-        root.dataset.touched = '1';
-        set(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
-      });
-    }
-    return set;
-  }
-  function wiggle(root, set) {
-    if (reducedMotion) return set(50);
-    delete root.dataset.touched;
-    const keys = [[0, 50], [700, 80], [1600, 20], [2400, 50]];
-    const start = performance.now() + 500;
-    root.dataset.animation = String(start);
-    const step = (t) => {
-      const e = t - start;
-      if (root.dataset.touched || root.dataset.animation !== String(start)) return;
-      if (e < 0) return requestAnimationFrame(step);
-      let k = keys.length - 1;
-      for (let i = 1; i < keys.length; i++) if (e < keys[i][0]) { k = i; break; }
-      const [t0, v0] = keys[k - 1], [t1, v1] = keys[k];
-      const p = Math.min(1, (e - t0) / (t1 - t0));
-      set(v0 + (v1 - v0) * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2));
-      if (e < keys[keys.length - 1][0]) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
 
   // ---------- Hero ----------
   const heroSet = bindCompare($('hero-compare'), $('hero-range'));
@@ -122,7 +88,7 @@ import { renderMetrics } from './metrics.mjs';
     caption.innerHTML = '<b>' + esc(capitalise(p.place || 'Paris')) + '</b><br>' + credit(p);
     range.disabled = false;
     $('hero-full').disabled = false;
-    wiggle($('hero-compare'), heroSet);
+    wiggleCompare($('hero-compare'), heroSet, reducedMotion);
   }
   $('hero-next').addEventListener('click', showHero);
   const viewerSplit = bindCompare($('landing-viewer-compare'), $('landing-viewer-range'));
@@ -292,7 +258,7 @@ import { renderMetrics } from './metrics.mjs';
           $('quiz-credit').innerHTML = credit(answer);
           cmp.classList.remove('locked');
           $('quiz-range').disabled = false;
-          wiggle(cmp, quizSet);
+          wiggleCompare(cmp, quizSet, reducedMotion);
         }
         $('quiz-after-row').hidden = false;
       });
