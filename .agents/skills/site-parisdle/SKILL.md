@@ -33,6 +33,8 @@ TimeGuessr's flow; never copy its UI.
   labels (no spaced capitals), headings without a final period, the same photo caption, the
   « Une aventure collective » block and the same footer. `apps/web/test/site-pages.test.mjs`
   fails if their shared copy drifts. Keep the landing's Parisdle quiz.
+- The before/after comparators share `public/assets/compare.mjs` and `public/assets/compare.css`.
+  Put shared interaction and styling there. Keep each page's framing and loading states in its own files.
 - Guess screen: the photo fills the stage and the « Plan de Paris » opens on hover or tap.
   Pin it to keep it open. It preserves its extent while resizing. Valider stays in place and
   Entrée validates and continues.
