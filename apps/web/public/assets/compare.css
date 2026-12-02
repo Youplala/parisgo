@@ -1,0 +1,31 @@
+/* Comparateur avant/après de la page d’accueil et de Parisdle. */
+.compare {
+  --compare-handle-size: 44px;
+  position: relative; overflow: hidden; background: var(--black); touch-action: pan-y;
+}
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.compare .after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split, 50%)); }
+.compare .handle {
+  position: absolute; top: 0; bottom: 0; left: var(--split, 50%);
+  width: 2px; margin-left: -1px; background: var(--fog); pointer-events: none;
+}
+.compare .handle span {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: var(--compare-handle-size); height: var(--compare-handle-size); border-radius: 50%;
+  background: var(--fog); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.compare .handle span::before {
+  content: "‹ ›"; position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); letter-spacing: 2px;
+}
+.tag {
+  position: absolute; top: 12px; padding: 4px 11px; border-radius: 999px;
+  font-family: var(--display); font-weight: 700; font-size: 14px;
+  background: rgba(8, 17, 22, 0.72); color: var(--fog); pointer-events: none;
+}
+.tag-before { left: 12px; }
+.tag-after { right: 12px; background: var(--go); }
+.compare .range {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0;
+  cursor: ew-resize; -webkit-appearance: none; appearance: none;
+}
