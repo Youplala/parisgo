@@ -69,10 +69,15 @@ dans les outils du navigateur. Les archives publiques et les tentatives sur plus
 
 ### Brancher GitHub Pages
 
-1. Après accord pour les ressources Cloudflare, préparer le Worker et la base D1 de production.
-   Appliquer les migrations. Régénérer le catalogue à partir du relevé avec `npm run build:web`
-   avant de construire le Worker. Configurer `CLIENT_ORIGIN` à `https://youplala.github.io` et
-   fixer `PROTECTED_FROM` au premier jour protégé (date de Paris au format `AAAA-MM-JJ`).
+1. Utiliser `apps/web/wrangler.production.jsonc` pour déployer le Worker lié à la base D1 de
+   production. La date `PROTECTED_FROM` fixe le premier tirage protégé. Depuis la racine du dépôt,
+   régénérer le catalogue, appliquer les migrations puis déployer :
+
+   ```bash
+   npm run build:web
+   npm exec -w @parisgo/web -- wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc
+   npm exec -w @parisgo/web -- wrangler deploy --config wrangler.production.jsonc
+   ```
 2. Vérifier la réponse de `/api/challenges/lobby` et une prévalidation `OPTIONS` depuis l’origine
    GitHub Pages. Faire valider les mentions de confidentialité et la conservation des données du jeu
    avant d’ouvrir la base au public.
