@@ -33,10 +33,11 @@ TimeGuessr's flow; never copy its UI.
   labels (no spaced capitals), headings without a final period, the same photo caption, the
   « Une aventure collective » block and the same footer. `apps/web/test/site-pages.test.mjs`
   fails if their shared copy drifts. Keep the landing's Parisdle quiz.
-- Guess screen: the photo fills the stage; the « Plan de Paris » is a corner mini-map that
-  grows on hover (pin to keep it open) or on tap, keeping its extent while it resizes. Valider
-  never moves; Entrée validates and continues. The reveal shows « Voir le lieu » on Google Maps
-  (the place, not directions) next to the « Y aller » menu.
+- Guess screen: the photo fills the stage and the « Plan de Paris » opens on hover or tap.
+  Pin it to keep it open. It preserves its extent while resizing. Valider stays in place and
+  Entrée validates and continues.
+- Results: choosing a recap thumbnail refits the map around the photo and guess. A single
+  « Y aller » menu offers the location on Google Maps and walking directions.
 
 ## Security
 

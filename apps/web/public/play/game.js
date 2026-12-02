@@ -32,9 +32,9 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
   }
   function tier(r) {
     if (r.d != null && r.d <= 50) return 5;
-    if (r.pts >= 4000) return 4;
-    if (r.pts >= 2500) return 3;
-    if (r.pts >= 1000) return 2;
+    if (r.pts >= 3000) return 4;
+    if (r.pts >= 1750) return 3;
+    if (r.pts >= 750) return 2;
     return 1;
   }
   const EMOJI = { 5: '🎯', 4: '🟩', 3: '🟨', 2: '🟧', 1: '🟥' };
@@ -998,7 +998,7 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
     $('slot-result').hidden = !!photo.unavailable;
     $('res-links').hidden = !!photo.unavailable || mission;
     $('res-links').open = false;
-    $('res-actions').hidden = !!photo.unavailable || mission;
+    $('res-go').hidden = !!photo.unavailable || mission;
     $('res-full').hidden = !!photo.unavailable || mission;
     if (!photo.unavailable) {
       const guessed = round.guess;
@@ -1040,7 +1040,6 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
       $('mission-source').href = photo.source;
     } else if (!photo.unavailable) {
       fillGoMenu($('res-go'), photo);
-      $('res-gmaps').href = placeUrl(photo);
       showComparison(compare, photo, 'cmp-before', 'cmp-after', 'range');
       sweepCompare();
       renderCredits(photo);
@@ -1094,25 +1093,18 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
   }
 
   // ---------- Y aller ----------
-  /** Le lieu lui-même sur Google Maps, pas un itinéraire. */
-  function placeUrl(photo) {
-    const point = photo.bounds ? squareCenter(photo.bounds) : photo;
-    return 'https://www.google.com/maps/search/?api=1&query=' + point.lat + ',' + point.lon;
-  }
-  /** Itinéraire à pied jusqu'au point de vue : chacun choisit son appli, rien n'est ouvert sans clic. */
-  function goLinks(photo) {
+  function fillGoMenu(details, photo) {
     const point = photo.bounds ? squareCenter(photo.bounds) : photo;
     const ll = point.lat + ',' + point.lon;
     const name = encodeURIComponent(photoTitle(photo));
-    return [
-      ['Plans', 'https://maps.apple.com/?daddr=' + ll + '&dirflg=w&q=' + name],
-      ['Google Maps', 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + ll],
-      ['Citymapper', 'https://citymapper.com/directions?endcoord=' + ll + '&endname=' + name],
+    const links = [
+      ['Voir sur Google Maps', 'https://www.google.com/maps/search/?api=1&query=' + ll],
+      ['À pied avec Plans', 'https://maps.apple.com/?daddr=' + ll + '&dirflg=w&q=' + name],
+      ['À pied avec Google Maps', 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + ll],
+      ['À pied avec Citymapper', 'https://citymapper.com/directions?endcoord=' + ll + '&endname=' + name],
     ];
-  }
-  function fillGoMenu(details, photo) {
     details.open = false;
-    details.querySelector('.go-list').innerHTML = goLinks(photo)
+    details.querySelector('.go-list').innerHTML = links
       .map(([label, href]) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + label + ' ↗</a>').join('');
   }
 
@@ -1200,12 +1192,26 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
   }
 
   let selectedRecap = 0;
+  let recapFocused = false;
   let atlasPoints = [];
   let atlasPaths = [];
   let recapButtons = [];
   let atlasButtons = [];
   function fitAtlas(duration) {
-    fitTo(atlasPoints, 15, { duration, reserveZoom: true });
+    if (!atlasPoints.length) return;
+    const photo = recapFocused && game.photos[selectedRecap];
+    if (!photo || photo.unavailable) {
+      fitTo(atlasPoints, 15, { duration, reserveZoom: true });
+      return;
+    }
+    let points = [photo];
+    if (photo.bounds) {
+      const [west, south, east, north] = photo.bounds;
+      points = [{ lon: west, lat: south }, { lon: east, lat: north }];
+    }
+    const { guess } = game.rounds[selectedRecap];
+    if (guess) points.push(guess);
+    fitTo(points, 17.5, { duration, reserveZoom: true });
   }
 
   function renderAtlas() {
@@ -1233,7 +1239,7 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
 
       const point = photo.bounds ? squareCenter(photo.bounds) : photo;
       atlasPoints.push(point);
-      if (round.guess && (!photo.bounds || !squareContains(photo.bounds, round.guess))) {
+      if (round.guess) {
         atlasPoints.push(round.guess);
         atlasPaths[index] = [round.guess, photo.bounds ? nearestPointInSquare(round.guess, photo.bounds) : point];
       }
@@ -1258,12 +1264,13 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
     selectRecap(first < 0 ? 0 : first);
     $('slot-end').hidden = !atlasPoints.length;
     if (atlasPoints.length) setTimeout(() => {
-      if (document.body.dataset.state === 'end') fitAtlas();
+      if (document.body.dataset.state === 'end' && !recapFocused) fitAtlas();
     }, 60);
   }
 
-  function selectRecap(index, revealDetails = false) {
+  function selectRecap(index, focusMap = false) {
     selectedRecap = index;
+    recapFocused = focusMap;
     const photo = game.photos[index];
     const round = game.rounds[index];
     recapButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
@@ -1277,12 +1284,11 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
     }
     $('recap-result').textContent = fmtInt.format(round.pts) + ' pts' + distance;
     $('recap-view').hidden = !!photo.unavailable;
-    $('recap-route').hidden = !!photo.unavailable;
+    $('recap-go').hidden = !!photo.unavailable;
     $('recap-source').hidden = !!photo.unavailable;
     if (!photo.unavailable) {
       $('recap-view').textContent = photo.bounds ? 'Voir la photo de 1970' : 'Comparer les photos';
-      $('recap-route').textContent = photo.bounds ? 'Voir le carré sur Google Maps ↗' : 'Voir le lieu sur Google Maps ↗';
-      $('recap-route').href = placeUrl(photo);
+      fillGoMenu($('recap-go'), photo);
       $('recap-source').textContent = photo.bounds ? 'Archive BHVP ↗' : 'Fiche de l’Observatoire ↗';
       $('recap-source').href = photo.source || FICHE_URL + encodeURIComponent(photo.id);
     }
@@ -1290,8 +1296,11 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
     const mission = game.photos.find((entry) => entry.bounds);
     if (mission) areas.push(squareFeature(mission.bounds, 'answer'));
     setActiveSquares(areas);
-    if (revealDetails && matchMedia('(max-width: 820px) and (orientation: portrait)').matches) {
-      $('recap-detail').scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+    if (focusMap) {
+      fitAtlas(850);
+      if (atlasPoints.length && matchMedia('(max-width: 820px) and (orientation: portrait)').matches) {
+        $('slot-end').scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
     }
   }
 
