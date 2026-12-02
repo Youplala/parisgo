@@ -5,7 +5,7 @@ description: Run and interpret Paris GO's automated checks (TypeScript, ESLint, 
 
 # Verify a change
 
-1. Full gate, same as CI:
+1. Web-only changes use `npm run check:web`. Mobile or shared changes use the full CI gate:
    ```bash
    npm run check        # typecheck, lint, Node tests then Jest
    npm run export:ios   # iOS JavaScript bundle into dist/ios-export
