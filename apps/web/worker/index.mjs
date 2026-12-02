@@ -13,6 +13,7 @@ const observatoirePhoto = /^(observatoire-photo\.paris|opppp\.cartes\.xyz)\/uplo
 const archivePhoto = /^bibliotheques-specialisees\.paris\.fr\/in\/dz\/thumb\/(256|512)\/[a-z\d_/-]+\.jpg$/i;
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const hints = [HINT_PEEK_COST, HINT_FULL_COST];
+const ATTEMPT_LIFETIME = 30 * 86400000;
 
 function readAttempt(row) {
   if (!row) return null;
@@ -26,12 +27,13 @@ function hintOffset(attempt, index) {
 }
 
 async function findAttempt(db, token) {
-  return readAttempt(await db.prepare('SELECT * FROM challenge_attempts WHERE token = ?').bind(token).first());
+  return readAttempt(await db.prepare('SELECT * FROM challenge_attempts WHERE token = ? AND expires_at > ?')
+    .bind(token, Date.now()).first());
 }
 
 async function findInvitation(db, id) {
   return readAttempt(await db.prepare(`SELECT photo_ids, rounds, game_options FROM challenge_attempts
-    WHERE share_id = ? AND json_array_length(rounds) = ?`).bind(id, ROUNDS).first());
+    WHERE share_id = ? AND expires_at > ? AND json_array_length(rounds) = ?`).bind(id, Date.now(), ROUNDS).first());
 }
 
 function attemptState(attempt) {
@@ -93,7 +95,8 @@ async function unlockHint(request, db, attempt) {
   const image = await relayPhoto(photo.after, crop);
   if (!image.ok) return image;
   const updated = await db.prepare(`UPDATE challenge_attempts SET hint_cost = max(hint_cost, ?)
-    WHERE token = ? AND json_array_length(rounds) = ? RETURNING hint_cost`).bind(body.cost, attempt.token, index).first();
+    WHERE token = ? AND expires_at > ? AND json_array_length(rounds) = ? RETURNING hint_cost`)
+    .bind(body.cost, attempt.token, Date.now(), index).first();
   if (!updated) {
     await image.body?.cancel();
     return error('round_out_of_order', 409);
@@ -133,8 +136,9 @@ async function startAttempt(request, env) {
     opponent_score: invitation ? score(invitation.rounds)
       : Number.isInteger(body.legacy?.score) && body.legacy.score >= 0 && body.legacy.score <= MAX_POINTS * ROUNDS ? body.legacy.score : null,
   };
-  await env.DB.prepare('INSERT INTO challenge_attempts (token, share_id, photo_ids, opponent_score, game_options) VALUES (?, ?, ?, ?, ?)')
-    .bind(attempt.token, attempt.share_id, JSON.stringify(ids), attempt.opponent_score, JSON.stringify(options)).run();
+  await env.DB.prepare(`INSERT INTO challenge_attempts (token, share_id, photo_ids, opponent_score, game_options, expires_at)
+    VALUES (?, ?, ?, ?, ?, ?)`).bind(attempt.token, attempt.share_id, JSON.stringify(ids), attempt.opponent_score,
+    JSON.stringify(options), Date.now() + ATTEMPT_LIFETIME).run();
   return json({ token: attempt.token, ...attemptState(attempt) }, 201);
 }
 
@@ -165,10 +169,11 @@ async function submitGuess(request, db, attempt) {
     const rounds = [...attempt.rounds, round];
     // Une validation concurrente ou un joker à l’instant du clic ne peut pas écraser le résultat.
     const result = await db.prepare(`UPDATE challenge_attempts SET rounds = ?, hint_cost = 0
-      WHERE token = ? AND json_array_length(rounds) = ? AND hint_cost = ?`)
-      .bind(JSON.stringify(rounds), attempt.token, index, hintCost).run();
+      WHERE token = ? AND expires_at > ? AND json_array_length(rounds) = ? AND hint_cost = ?`)
+      .bind(JSON.stringify(rounds), attempt.token, Date.now(), index, hintCost).run();
     if (result.meta.changes) return json(attemptState({ ...attempt, rounds, hint_cost: 0 }));
     attempt = await findAttempt(db, attempt.token);
+    if (!attempt) return error('not_found', 404);
   }
   return error('round_out_of_order', 409);
 }
@@ -203,10 +208,13 @@ async function handle(request, env) {
     return invitation ? json({ score: score(invitation.rounds) }) : error('not_found', 404);
   }
   if (pathname.startsWith('/api/')) return error('not_found', 404);
-  return env.ASSETS.fetch(request);
+  return env.ASSETS ? env.ASSETS.fetch(request) : error('not_found', 404);
 }
 
 export default {
+  async scheduled({ scheduledTime }, env) {
+    await env.DB.prepare('DELETE FROM challenge_attempts WHERE expires_at <= ?').bind(scheduledTime).run();
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin');

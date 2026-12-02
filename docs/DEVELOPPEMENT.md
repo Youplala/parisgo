@@ -58,6 +58,8 @@ ignoré par Git. Le navigateur conserve un jeton de reprise et le brouillon de l
 Le lien de défi contient un identifiant de partage distinct. La partie reprend côté serveur pour
 les parties commencées avec le Worker. Les historiques du mode statique restent dans leur stockage
 local. Les modes d’affichage et le chrono sont gérés par le navigateur.
+Une partie et son lien expirent 30 jours après leur création. La tâche quotidienne du Worker efface
+les parties expirées de la base active. Les tirages quotidiens sont conservés sans données de joueurs.
 
 Le Worker relaie la photo en cours sans ses métadonnées ni son nom d’origine. Le lieu et les
 crédits détaillés arrivent après validation. Le joker partiel est recadré côté CDN. Les photos de
