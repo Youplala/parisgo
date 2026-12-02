@@ -17,8 +17,8 @@ Everything published lives in `apps/web/public/`; paths below are relative to it
   snapshot with a field allowlist; `pages.yml` reruns it on every deploy and after each daily
   snapshot. Names are always « Prénom I. » (`apps/web/test/site-game.test.mjs` enforces it).
 - Map: MapLibre GL JS vendored in `play/vendor/` (the only lint exclusion) with OpenFreeMap
-  tiles: no API key, no tracking. System fonts only (Avenir Next Condensed, New York); palette
-  from `apps/mobile/src/constants/theme.ts`. No Google Fonts or remote fonts.
+  tiles: no API key, no tracking. Use the system fonts Avenir Next Condensed and New York.
+  Parisdle's campaign palette lives in `public/play/game.css`.
 - Canonical URLs point to `https://youplala.github.io/parisgo/`; only `404.html` uses absolute
   `/parisgo/` paths (`apps/web/test/site-pages.test.mjs`). The public URL is declared in App Store Connect
   and Play Console: changing it means updating the store listings too.
@@ -29,10 +29,9 @@ Keep Parisdle's own look: 1970 slide mount, « Plan de Paris » card, result sta
 d'aujourd'hui » hint, « Y aller » menu (Plans, Google Maps, Citymapper). It was inspired by
 TimeGuessr's flow; never copy its UI.
 
-- The landing and Parisdle share one design language: same nav, pill buttons, plain-text
-  labels (no spaced capitals), headings without a final period, the same photo caption, the
-  « Une aventure collective » block and the same footer. `apps/web/test/site-pages.test.mjs`
-  fails if their shared copy drifts. Keep the landing's Parisdle quiz.
+- The landing and Parisdle share nav, pill buttons, plain-text labels, headings without a final
+  period and the same photo caption. Keep the landing's Parisdle quiz and « Une aventure collective »
+  block. On Parisdle, put institution logos and image credits in the footer.
 - The before/after comparators share `public/assets/compare.mjs` and `public/assets/compare.css`.
   Put shared interaction and styling there. Keep each page's framing and loading states in its own files.
 - Guess screen: the photo fills the stage and the « Plan de Paris » opens on hover or tap.
@@ -43,23 +42,21 @@ TimeGuessr's flow; never copy its UI.
 
 ## Security
 
-No `console.*` output and no debug globals in shipped site code; keep the browser console empty
-during a game. The public GitHub Pages build serves the classic game and its answer catalog.
-For the protected Worker preview, see [local development](../../../docs/DEVELOPPEMENT.md#parisdle-protégé-en-local).
-Keep the catalog and daily draw out of the Worker’s static assets. Deliver only the current image
-before validation and return the location after D1 records the guess.
+No `console.*` output and no debug globals in shipped site code. The protected site uses the Worker
+when `PARISDLE_API_ORIGIN` is configured. Keep the answer catalog and daily draw out of its static
+assets, deliver the current photo and paid joker crop, and return the location after D1 records the
+guess. See [local development](../../../docs/DEVELOPPEMENT.md#parisdle-protégé-en-local).
 
 ## Copy facts
 
-- Paris GO is made **in partnership with the Bibliothèque historique de la Ville de Paris** (written
-  agreement, confirmed by the owner on 2026-12-01). The Observatoire photo participatif, the CAUE
-  de Paris and the Ville de Paris are not partners: describe them factually and keep « ni éditée
-  ni approuvée par la Ville de Paris ou le CAUE de Paris ». Never add an institution's logo without
-  its explicit consent.
+- Paris GO is independently published by Élie Brosset. Use the approved website copy about
+  accompanying the Observatoire photo participatif campaign in partnership with the CAUE de Paris.
+  Credit the Bibliothèque historique de la Ville de Paris, a project partner, for the 1970 archive
+  photos. Use approved institution logos and seek explicit consent for any new logo.
 - The Observatoire campaign was extended by six months beyond 30 November 2026: never announce an
   end date.
 - iOS and Android are both « bientôt » on the stores.
 - A friendly independent web version of the Observatoire exists
   (`https://paris-1970-2026.legras.me/`, by Cyrille Legras, still a mockup): link it with a
   button, never print the raw URL.
-- Backlog: publish the protected game; « carnet de tampons » (one stamp per arrondissement).
+- Backlog: « carnet de tampons » (one stamp per arrondissement).

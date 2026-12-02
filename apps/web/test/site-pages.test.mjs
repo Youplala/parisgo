@@ -128,22 +128,32 @@ test('le workflow publie uniquement les fichiers préparés pour le site', () =>
   assert.match(workflow, /actions\/deploy-pages@v\d+/);
 });
 
-test('l’accueil du site et Parisdle racontent la même chose, avec les mêmes mots', () => {
+test('l’accueil du site et Parisdle partagent la présentation du projet et les conventions de titres', () => {
   const landing = read('public/index.html');
   const game = read('public/play/index.html');
   const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;| | /g, ' ').replace(/\s+/g, ' ').trim();
   const footerNotice = (html) => text(/<footer class="footer">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(html)[1]);
-  assert.equal(footerNotice(game), footerNotice(landing), 'la mention légale du pied de page doit être identique');
-  assert.match(footerNotice(landing), /en partenariat avec la Bibliothèque historique de la Ville de Paris/);
+  assert.equal(footerNotice(game), footerNotice(landing), 'la présentation du projet en pied de page doit être identique');
+  assert.match(footerNotice(landing), /En partenariat avec le CAUE de Paris, il accompagne la campagne de l’Observatoire photo participatif des paysages parisiens/);
 
-  const landingCards = [...landing.matchAll(/<li>\s*<span class="together-k">[\s\S]*?<p>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
-  const gameCards = [...game.matchAll(/<li>\s*<span class="collective-k">[\s\S]*?<small>([\s\S]*?)<\/small>/g)].map((m) => text(m[1]));
-  assert.equal(landingCards.length, 3);
-  assert.deepEqual(gameCards, landingCards, 'les trois cartes « Une aventure collective » doivent être identiques');
-  for (const html of [landing, game]) assert.match(html, /Une aventure collective, gratuite et amateur/);
+  assert.match(landing, /Une aventure collective, gratuite et amateur/);
 
   // Les petits titres restent en texte simple dans les deux feuilles de style.
   for (const css of ['public/assets/site.css', 'public/play/game.css']) {
     assert.doesNotMatch(read(css).match(/^\.kicker \{[^}]*\}/m)[0], /uppercase/, css + ' : .kicker sans capitales');
   }
+});
+
+test('Parisdle regroupe les trois logos et les crédits photographiques dans le pied de page', () => {
+  const game = read('public/play/index.html');
+  const footer = /<footer class="footer">[\s\S]*?<\/footer>/.exec(game)[0];
+  const intro = game.slice(0, game.indexOf(footer));
+  assert.match(intro, /<b>CAUE de Paris<\/b> et son <b>Observatoire photo participatif des paysages parisiens<\/b>/);
+  assert.doesNotMatch(intro, /assets\/credits\/|collective-list/);
+  for (const logo of ['caue-paris', 'observatoire-photo', 'bibliotheques-paris']) {
+    assert.ok(footer.includes(`../assets/credits/${logo}.png`));
+    assert.ok(fs.existsSync(path.join(site, `assets/credits/${logo}.png`)));
+  }
+  assert.match(footer, /C’était Paris en 1970[\s\S]*?Bibliothèque historique de la Ville de Paris/);
+  assert.match(footer, /Les photos d’aujourd’hui viennent de l’Observatoire/);
 });

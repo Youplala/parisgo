@@ -58,7 +58,11 @@ export async function fetchRoundPhoto(token, number, signal) {
   return (await request('/current/photo?round=' + number, { token, signal })).blob();
 }
 
-export async function fetchRoundHint(token, number, cost, signal) {
-  const response = await request('/current/hint', { token, body: { number, cost }, signal });
-  return { image: await response.blob(), cost: Number(response.headers.get('X-Parisdle-Hint-Cost')) };
+export async function fetchRoundHint(token, number, cost, region, signal) {
+  const response = await request('/current/hint', { token, body: { number, cost, region }, signal });
+  return {
+    image: await response.blob(),
+    cost: Number(response.headers.get('X-Parisdle-Hint-Cost')),
+    region: JSON.parse(response.headers.get('X-Parisdle-Hint-Region')),
+  };
 }
