@@ -6,14 +6,14 @@ import { parseHTML } from 'linkedom';
 
 const html = await readFile(new URL('../public/play/index.html', import.meta.url), 'utf8');
 const source = await readFile(new URL('../public/play/game.js', import.meta.url), 'utf8');
-const dockSource = source.slice(source.indexOf('  const DOCK_KEY'), source.indexOf('  new ResizeObserver(() => { layoutMount();'));
+const dockSource = source.slice(source.indexOf('  const DOCK_KEY'), source.indexOf('  new ResizeObserver(layoutPhotoOverlays)'));
 
 function mapDock() {
   const { document, window } = parseHTML(html);
   const $ = (id) => document.getElementById(id);
   let mapFocused = false;
   runInNewContext(dockSource, {
-    $, document, clearTimeout, setTimeout, mapReady: false,
+    $, document, clearTimeout, setTimeout, mapReady: false, hintSelection: null,
     map: { getCanvas: () => ({ focus: () => { mapFocused = true; } }) },
     matchMedia: () => ({ matches: true, addEventListener() {} }),
   });

@@ -2,6 +2,7 @@ import { distanceMetres, isDailyDate, ROUNDS } from '../public/play/game-rules.m
 import { distanceToSquare } from '../public/play/mission.mjs';
 import { MAX_POINTS, pointsFor } from '../public/play/scoring.mjs';
 import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage } from '../public/play/storage.mjs';
+import { hintBounds, isHintRegion } from '../public/play/hint-region.mjs';
 import { freeIds, isContestSquare, lobby, photos, serverDailyIds } from './catalog.mjs';
 
 const BASE = '/api/challenges';
@@ -22,7 +23,7 @@ function readAttempt(row) {
 }
 
 function hintOffset(attempt, index) {
-  // Un même joker partiel rend toujours le même morceau pour cette manche.
+  // Les jokers déjà utilisés avant le choix de zone conservent leur bande.
   return 14 + (parseInt(attempt.token.slice(index, index + 2), 16) % 49);
 }
 
@@ -51,6 +52,7 @@ function attemptState(attempt) {
     nextPhoto: complete ? null : {
       unavailable: !photo, mission: !!photo?.bounds, hasHint: !!photo?.after && !attempt.settings.modes.blink,
       hintCost: attempt.hint_cost, stripX: hintOffset(attempt, index) / 100,
+      ...(attempt.hint_region ? { hintRegion: JSON.parse(attempt.hint_region) } : {}),
     },
     shareId: complete ? attempt.share_id : null,
     opponent: attempt.opponent_score,
@@ -88,21 +90,32 @@ async function relayPhoto(source, crop) {
 async function unlockHint(request, db, attempt) {
   const body = await requestBody(request);
   const index = attempt.rounds.length;
-  if (!hints.includes(body?.cost) || body?.number !== index + 1 || index >= ROUNDS) return error('invalid_request', 400);
+  if (!hints.includes(body?.cost) || body?.number !== index + 1 || index >= ROUNDS
+    || (body.region != null && !isHintRegion(body.region))) return error('invalid_request', 400);
   const photo = photos.get(attempt.ids[index]);
   if (!photo?.after || attempt.settings.modes.blink) return error('hint_unavailable', 404);
-  const crop = body.cost === HINT_PEEK_COST ? `${hintOffset(attempt, index)},0,38,100` : null;
-  const image = await relayPhoto(photo.after, crop);
-  if (!image.ok) return image;
-  const updated = await db.prepare(`UPDATE challenge_attempts SET hint_cost = max(hint_cost, ?)
-    WHERE token = ? AND expires_at > ? AND json_array_length(rounds) = ? RETURNING hint_cost`)
-    .bind(body.cost, attempt.token, Date.now(), index).first();
-  if (!updated) {
+  for (let tries = 0; tries < 3; tries++) {
+    const cost = Math.max(body.cost, attempt.hint_cost);
+    const region = attempt.hint_cost ? attempt.hint_region
+      : cost === HINT_PEEK_COST && body.region ? JSON.stringify({ x: body.region.x, y: body.region.y }) : null;
+    const bounds = hintBounds(region && JSON.parse(region), hintOffset(attempt, index));
+    const crop = cost === HINT_PEEK_COST ? `${bounds.x},${bounds.y},${bounds.w},${bounds.h}` : null;
+    const image = await relayPhoto(photo.after, crop);
+    if (!image.ok) return image;
+    // Deux onglets doivent recevoir la même zone lorsque le premier joker est confirmé.
+    const result = await db.prepare(`UPDATE challenge_attempts SET hint_cost = ?, hint_region = ?
+      WHERE token = ? AND expires_at > ? AND json_array_length(rounds) = ? AND hint_cost = ?`)
+      .bind(cost, region, attempt.token, Date.now(), index, attempt.hint_cost).run();
+    if (result.meta.changes) {
+      image.headers.set('X-Parisdle-Hint-Cost', String(cost));
+      if (region) image.headers.set('X-Parisdle-Hint-Region', region);
+      return image;
+    }
     await image.body?.cancel();
-    return error('round_out_of_order', 409);
+    attempt = await findAttempt(db, attempt.token);
+    if (!attempt || attempt.rounds.length !== index) break;
   }
-  image.headers.set('X-Parisdle-Hint-Cost', String(updated.hint_cost));
-  return image;
+  return error('round_out_of_order', 409);
 }
 
 async function requestBody(request) {
@@ -168,10 +181,10 @@ async function submitGuess(request, db, attempt) {
     const round = { guess, d: distance == null ? null : Math.round(distance), pts, reason, hintCost };
     const rounds = [...attempt.rounds, round];
     // Une validation concurrente ou un joker à l’instant du clic ne peut pas écraser le résultat.
-    const result = await db.prepare(`UPDATE challenge_attempts SET rounds = ?, hint_cost = 0
+    const result = await db.prepare(`UPDATE challenge_attempts SET rounds = ?, hint_cost = 0, hint_region = NULL
       WHERE token = ? AND expires_at > ? AND json_array_length(rounds) = ? AND hint_cost = ?`)
       .bind(JSON.stringify(rounds), attempt.token, Date.now(), index, hintCost).run();
-    if (result.meta.changes) return json(attemptState({ ...attempt, rounds, hint_cost: 0 }));
+    if (result.meta.changes) return json(attemptState({ ...attempt, rounds, hint_cost: 0, hint_region: null }));
     attempt = await findAttempt(db, attempt.token);
     if (!attempt) return error('not_found', 404);
   }
@@ -230,7 +243,7 @@ export default {
     headers.set('Access-Control-Allow-Origin', origin);
     headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-    headers.set('Access-Control-Expose-Headers', 'X-Parisdle-Hint-Cost');
+    headers.set('Access-Control-Expose-Headers', 'X-Parisdle-Hint-Cost, X-Parisdle-Hint-Region');
     headers.append('Vary', 'Origin');
     return new Response(response.body, { status: response.status, headers });
   },

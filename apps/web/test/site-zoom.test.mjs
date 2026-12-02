@@ -23,7 +23,7 @@ function photoGesture({ nozoom = false, dockOpen = false } = {}) {
   viewport.getBoundingClientRect = () => ({ left: 0, top: 0 });
   viewport.setPointerCapture = () => {};
   runInNewContext(zoomSource, {
-    $, document, window, reducedMotion: true, dockOpen, dockPinned: false,
+    $, document, window, reducedMotion: true, dockOpen, dockPinned: false, hintSelection: null,
     game: { settings: { modes: { nozoom } } },
     fmtKm: new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }),
     performance: { now: () => 0 },

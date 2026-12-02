@@ -6,8 +6,8 @@
   <meta property="og:image" content="https://youplala.github.io/parisgo/assets/app-icon.png">
   <meta name="theme-color" content="#F4F1EC">
   <meta name="description" content="Une photo de Paris prise en 1970, une carte d’aujourd’hui : retrouvez où se tenait le photographe. Partie du jour, partie libre, défis entre amis. Gratuit, sans compte, sans publicité.">
-  <meta property="og:title" content="Parisdle — Paris, 1970">
-  <meta property="og:description" content="Une photo de 1970, une carte de Paris : posez votre repère là où se tenait le photographe.">
+  <meta property="og:title" content="Parisdle, Paris en 1970">
+  <meta property="og:description" content="Chaque jour, 5 photos de 1970 à retrouver sur le plan de Paris.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:url" content="https://youplala.github.io/parisgo/play/">
@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://i0.wp.com">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="game.css?v=comparateur">
-  <title>Parisdle — le jeu de Paris GO</title>
+  <link rel="stylesheet" href="game.css?v=manches">
+  <title>Parisdle, le jeu de Paris GO</title>
 </head>
 <body data-state="loading">
   <header class="top">
@@ -32,10 +32,16 @@
         <p class="top-mode" id="mode-label" tabindex="-1"></p>
       </div>
     </div>
-    <div class="hud hud-progress" id="hud">
+    <nav class="hud hud-progress" id="hud" aria-label="Manches de la partie">
       <p class="hud-round"><span class="sr">Manche </span><b id="hud-round">1/5</b></p>
-      <ol class="progress-marks" id="progress-marks" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
-    </div>
+      <ol class="progress-marks" id="progress-marks">
+        <li><button type="button" disabled></button></li>
+        <li><button type="button" disabled></button></li>
+        <li><button type="button" disabled></button></li>
+        <li><button type="button" disabled></button></li>
+        <li><button type="button" disabled></button></li>
+      </ol>
+    </nav>
     <div class="top-right">
       <p class="hud hud-timer" id="hud-timer-wrap" role="timer" hidden><b id="hud-timer">60</b> <span>s</span></p>
       <p class="hud hud-score"><b id="hud-score">0</b> <span>pts</span></p>
@@ -72,14 +78,17 @@
     </figure>
 
     <div class="lobby-copy">
-      <h1 id="lobby-title">Parisdle</h1>
-      <p class="lead">Une photo de 1970. Retrouvez-la sur le plan de Paris.</p>
-      <p class="partner-line">Un jeu gratuit et amateur, en partenariat avec la <b>Bibliothèque historique de la Ville de Paris</b>.</p>
+      <div class="lobby-heading">
+        <h1 id="lobby-title">Parisdle</h1>
+        <p class="lobby-number"><span class="sr">Partie du jour numéro </span><span aria-hidden="true">#</span><span id="lobby-number"></span></p>
+      </div>
+      <p class="lead">Chaque jour, 5 photos de 1970 à retrouver sur le plan de Paris.</p>
+      <p class="partner-line">Un jeu gratuit et amateur, en partenariat avec le <b>CAUE de Paris</b> et son <b>Observatoire photo participatif des paysages parisiens</b>.</p>
 
       <p class="notice" id="lobby-notice" role="status" hidden></p>
       <button class="daily" id="daily-card" type="button">
-        <span class="daily-k" id="daily-kicker">Partie du jour</span>
-        <b id="daily-title">5 vues à retrouver</b>
+        <span class="daily-k">Partie du jour</span>
+        <b id="daily-title">5 photos à retrouver</b>
         <span class="daily-s" id="daily-status">Jouer →</span>
       </button>
       <button class="ghost resume" id="resume-btn" type="button" hidden>Reprendre la partie libre</button>
@@ -134,33 +143,21 @@
       <p class="record" id="record"></p>
     </div>
 
-    <section class="collective" aria-labelledby="collective-title">
-      <h2 id="collective-title">Une aventure collective, gratuite et amateur</h2>
-      <ol class="collective-list">
-        <li>
-          <span class="collective-k">1970</span>
-          <div><b>Bibliothèque historique de la Ville de Paris</b><small>Elle conserve les photos du concours «&nbsp;C’était Paris en 1970&nbsp;» et accompagne Paris&nbsp;GO en partenaire.</small></div>
-        </li>
-        <li>
-          <span class="collective-k">Aujourd’hui</span>
-          <div><b><span id="collective-authors">Des centaines de</span> photographes amateurs</b><small>Ils refont ces vues pour l’Observatoire photo participatif des paysages parisiens, animé par le CAUE de Paris.</small></div>
-        </li>
-        <li>
-          <span class="collective-k">Paris GO</span>
-          <div><b>Un projet amateur, ouvert à tous</b><small>Gratuit, sans compte ni publicité, et son code est libre. Pour retrouver les lieux, refaire la photo et jouer.</small></div>
-        </li>
-      </ol>
-    </section>
-
     <footer class="footer">
       <div class="footer-grid">
         <div>
           <a class="brand" href="../"><img src="../assets/app-icon.png" alt="" width="30" height="30"><span>Paris&nbsp;GO</span></a>
-          <p>Projet amateur, gratuit et open source, mené en partenariat avec la Bibliothèque historique de la Ville de Paris. Paris&nbsp;GO n’est ni éditée ni approuvée par la Ville de Paris ou le CAUE de Paris&nbsp;; elle accompagne la campagne de l’Observatoire sans s’y substituer.</p>
+          <p>Paris&nbsp;GO est un projet amateur, gratuit et open source. En partenariat avec le CAUE de Paris, il accompagne la campagne de l’Observatoire photo participatif des paysages parisiens.</p>
         </div>
         <div>
-          <h3>Sur les épaules de</h3>
-          <p>Photographies de 1970&nbsp;: fonds «&nbsp;C’était Paris en 1970&nbsp;», Bibliothèque historique de la Ville de Paris. Photographies d’aujourd’hui et progression&nbsp;: Observatoire photo participatif des paysages parisiens (CAUE de Paris). Métadonnées&nbsp;: projet paris-1970. Projet ami&nbsp;: <a href="https://paris-1970-2026.legras.me/">le site de Cyrille Legras</a>. Cartes&nbsp;: © contributeurs OpenStreetMap, OpenMapTiles, OpenFreeMap.</p>
+          <h3>Images et crédits</h3>
+          <div class="footer-logos">
+            <a href="https://www.caue75.fr/"><img src="../assets/credits/caue-paris.png" alt="Ville de Paris et CAUE de Paris" width="800" height="324"></a>
+            <a href="https://observatoire-photo.paris/"><img src="../assets/credits/observatoire-photo.png" alt="Observatoire photo participatif des paysages parisiens" width="869" height="600"></a>
+            <a href="https://www.paris.fr/lieux/bibliotheque-historique-de-la-ville-de-paris-bhvp-16"><img src="../assets/credits/bibliotheques-paris.png" alt="Bibliothèque historique de la Ville de Paris" width="402" height="62"></a>
+          </div>
+          <p>Les photos de 1970 viennent du fonds «&nbsp;C’était Paris en 1970&nbsp;», conservé à la <b>Bibliothèque historique de la Ville de Paris</b> (BHVP).</p>
+          <p>Les photos d’aujourd’hui viennent de l’Observatoire photo participatif.</p>
         </div>
         <div>
           <h3>Liens</h3>
@@ -170,10 +167,11 @@
             <li><a href="../conditions/">Conditions d’utilisation</a></li>
             <li><a href="../support/">Assistance</a></li>
             <li><a href="https://github.com/Youplala/parisgo">GitHub</a></li>
+            <li><a href="https://paris-1970-2026.legras.me/">Le site de Cyrille Legras</a></li>
           </ul>
         </div>
       </div>
-      <p class="footer-meta">© 2026 Élie Brosset · Code sous licence MIT · Les photographies conservent les droits de leurs auteurs</p>
+      <p class="footer-meta">© 2026 Élie Brosset · Code sous licence MIT · Les photographies conservent les droits de leurs auteurs<br>Cartes © contributeurs OpenStreetMap, OpenMapTiles, OpenFreeMap · Métadonnées du projet paris-1970</p>
     </footer>
   </section>
 
@@ -183,6 +181,7 @@
       <div class="photo-viewport" id="photo-viewport" tabindex="0" role="region" aria-label="Photo de 1970. Après avoir zoomé, les flèches déplacent la photo.">
         <div class="photo-wrap" id="photo-wrap">
           <img id="photo" alt="Photographie de Paris prise en 1970 : retrouvez où elle a été prise" decoding="async" draggable="false">
+          <div class="hint-frame" id="hint-frame" aria-hidden="true" hidden></div>
           <div class="now-strip" id="now-strip" hidden>
             <img id="now-img" alt="La rue photographiée aujourd’hui" decoding="async" draggable="false">
             <span id="hint-year">Aujourd’hui · aperçu</span>
@@ -203,7 +202,7 @@
           <button type="button" id="zoom-reset" class="zoom-level" aria-label="Recadrer la photo" title="Recadrer"><span id="zoom-level">1×</span></button>
           <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
         </div>
-        <button class="joker" id="hint-btn" type="button" aria-controls="now-strip" aria-expanded="false">
+        <button class="joker" id="hint-btn" type="button" aria-controls="now-strip hint-frame" aria-expanded="false">
           <span class="joker-icon" aria-hidden="true"></span>
           <span class="joker-text"><small>Joker</small><span id="hint-label">Un bout d’aujourd’hui</span></span>
           <span class="joker-price" id="hint-price">−500</span>
@@ -384,6 +383,6 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="vendor/maplibre-gl.js"></script>
-  <script type="module" src="game.js?v=comparateur"></script>
+  <script type="module" src="game.js?v=manches"></script>
 </body>
 </html>

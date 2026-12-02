@@ -73,15 +73,29 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.equal(upstreamPhoto.searchParams.get('strip'), 'all');
   const source = upstreamPhoto.pathname;
 
-  const hint = await server.fetch(api + '/current/hint', {
-    method: 'POST', headers: { Authorization: 'Bearer ' + host.token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ number: 1, cost: 500 }),
+  const requestHint = (token, region) => server.fetch(api + '/current/hint', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ number: 1, cost: 500, region }),
   });
+  const invalidHint = await requestHint(host.token, { x: 40, y: 59 });
+  assert.equal(invalidHint.status, 400);
+  await invalidHint.arrayBuffer();
+  assert.equal((await request('/current', { token: host.token })).nextPhoto.hintCost, 0);
+
+  const selectedRegion = { x: 42, y: 28 };
+  const hint = await requestHint(host.token, selectedRegion);
   assert.equal(hint.status, 200);
   assert.equal(hint.headers.get('X-Parisdle-Hint-Cost'), '500');
-  assert.equal(upstreamPhoto.searchParams.get('crop'), `${Math.round(host.nextPhoto.stripX * 100)},0,38,100`);
+  assert.deepEqual(JSON.parse(hint.headers.get('X-Parisdle-Hint-Region')), selectedRegion);
+  assert.equal(upstreamPhoto.searchParams.get('crop'), '42,28,38,42');
   await hint.arrayBuffer();
-  assert.equal((await request('/current', { token: host.token })).nextPhoto.hintCost, 500);
+  const resumedHint = (await request('/current', { token: host.token })).nextPhoto;
+  assert.equal(resumedHint.hintCost, 500);
+  assert.deepEqual(resumedHint.hintRegion, selectedRegion);
+  const retriedHint = await requestHint(host.token, { x: 0, y: 0 });
+  assert.equal(retriedHint.status, 200);
+  assert.equal(upstreamPhoto.searchParams.get('crop'), '42,28,38,42');
+  await retriedHint.arrayBuffer();
 
   const results = await Promise.all([
     request('/current/guess', { token: host.token, body: { number: 1, guess, pts: 999999 } }),
@@ -112,6 +126,11 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.notEqual(friend.token, host.token);
   assert.equal(friend.opponent, total);
   assert.deepEqual(Object.keys(friend.nextPhoto).sort(), nextFields);
+  const legacyHint = await requestHint(friend.token);
+  assert.equal(legacyHint.status, 200);
+  assert.equal(legacyHint.headers.get('X-Parisdle-Hint-Region'), null);
+  assert.equal(upstreamPhoto.searchParams.get('crop'), `${Math.round(friend.nextPhoto.stripX * 100)},0,38,100`);
+  await legacyHint.arrayBuffer();
   let replay;
   for (let number = 1; number <= ROUNDS; number++) {
     replay = await request('/current/guess', { token: friend.token, body: { number, guess: null } });
