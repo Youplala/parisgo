@@ -1,0 +1,20 @@
+{
+  "name": "parisdle-api",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false },
+  "triggers": { "crons": ["15 3 * * *"] },
+  "vars": {
+    "CLIENT_ORIGIN": "https://youplala.github.io",
+    "PROTECTED_FROM": "2026-12-03"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "parisdle-production",
+    "database_id": "65eb41b6-da48-4b6e-821e-ae4d7da93796",
+    "migrations_dir": "worker/migrations"
+  }]
+}

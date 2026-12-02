@@ -78,6 +78,14 @@ test('la confidentialité décrit le traitement local et le dépôt tiers manuel
   assert.match(privacy, /mailto:eliebrosset@gmail\.com/);
 });
 
+test('la confidentialité décrit le stockage des parties Parisdle', () => {
+  const privacy = read('public/confidentialite/index.html');
+  assert.match(privacy, /enregistre chez Cloudflare un identifiant aléatoire de partie/);
+  assert.match(privacy, /un jeton de reprise/);
+  assert.match(privacy, /expirent 30 jours après leur création/);
+  assert.match(privacy, /base active, hébergée dans l’Union européenne/);
+});
+
 test('propose un canal d’assistance privé', () => {
   const support = read('public/support/index.html');
   assert.match(support, /mailto:eliebrosset@gmail\.com/);
