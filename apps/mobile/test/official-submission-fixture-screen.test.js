@@ -47,7 +47,7 @@ it('une fixture locale ne crée aucun faux statut officiel pour une vraie photo 
     const message = value => renderer.root.findByType('mock-webview').props.onMessage({ nativeEvent: { data: JSON.stringify(value) } });
     await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
     expect(mockPersist).not.toHaveBeenCalled();
-    await act(async () => { message({ type: 'success' }); });
+    await act(async () => { message({ type: 'success', attemptId: 1 }); });
     const text = renderer.root.findAllByType(Text).map(node => [].concat(node.props.children).join('')).join('\n');
     expect(text).toContain('Parcours validé');
     expect(mockPersist).not.toHaveBeenCalled();

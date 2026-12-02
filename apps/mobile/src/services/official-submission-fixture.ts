@@ -176,7 +176,7 @@ export const OFFICIAL_SUBMISSION_FIXTURE_HTML = `
           error.textContent = 'Ajoutez les deux photos avant de continuer.';
           return;
         }
-        document.body.innerHTML = '<div class="flash-message success"><h1>Merci pour votre contribution</h1><p>Contribution enregistrée en attente de modération.</p></div>';
+        document.body.innerHTML = '<div class="flash-message success">Merci de votre aide ! La photo a bien été ajoutée<br>Contribution fictive en attente de modération.</div>';
       });
     </script>
   </body>

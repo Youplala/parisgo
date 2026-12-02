@@ -27,19 +27,28 @@ export function buildOfficialFormSessionScript() {
 }
 
 /** Le reçu ne reçoit jamais les scripts de préremplissage ni les octets des photos. */
-export function buildOfficialReceiptScript() {
+export function buildOfficialReceiptScript(documentUrl: string, attemptId: number) {
   return `
     (() => {
+      const location = window.location;
+      const page = location.href === 'about:blank' ? location.href : location.origin + location.pathname.replace(/\\/+$/, '');
+      if (page !== ${JSON.stringify(documentUrl)} || window.__parisGoReceiptObserver) return;
       const inspect = () => {
-        const receipt = document.querySelector('.flash-message.success, .alert-success');
-        if (!receipt?.textContent?.trim()) return;
-        window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'success' }));
+        const receipts = document.querySelectorAll('.flash-message.success, .alert-success');
+        // GoGoCarto sépare le message d'ajout et le détail de modération par un <br>.
+        const confirmed = Array.from(receipts).some((receipt) => {
+          const firstLine = receipt.firstChild?.textContent?.trim();
+          return !receipt.closest('[hidden]') && /^Merci de votre aide\\s*!\\s*La photo a bien été ajoutée?[.!]?$/i.test(firstLine || '');
+        });
+        if (!confirmed || !window.ReactNativeWebView) return;
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'success', attemptId: ${attemptId} }));
+        window.__parisGoReceiptObserver.disconnect();
       };
+      window.__parisGoReceiptObserver = new MutationObserver(inspect);
+      window.__parisGoReceiptObserver.observe(document.documentElement, {
+        childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'],
+      });
       inspect();
-      if (!window.__parisGoReceiptObserver) {
-        window.__parisGoReceiptObserver = new MutationObserver(inspect);
-        window.__parisGoReceiptObserver.observe(document.documentElement, { childList: true, subtree: true });
-      }
     })(); true;
   `;
 }

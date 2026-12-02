@@ -35,16 +35,29 @@ test('le retour backtomap est un reçu à inspecter, jamais une preuve de succè
   }
 });
 
-test('le reçu exige le message de succès du serveur, pas le texte des aides cachées', () => {
-  const { window, document } = parseHTML('<html><body><div hidden>Merci pour votre contribution</div></body></html>');
+test('le reçu exige le message de dépôt du serveur et l’observe même après le chargement', () => {
+  const { window, document } = parseHTML(`<html><body>
+    <div hidden class="flash-message success">Merci de votre aide ! La photo a bien été ajouté</div>
+    <div class="flash-message success">Votre compte a bien été créé !</div>
+  </body></html>`);
   const messages = [];
+  window.location = new URL('https://observatoire-photo.paris/map#/fiche/Photo-de-recette/recu');
   window.ReactNativeWebView = { postMessage: value => messages.push(JSON.parse(value)) };
-  const run = () => Function('window', 'document', 'MutationObserver', buildOfficialReceiptScript())(window, document, class { observe() {} });
-  run();
-  assert.equal(messages.length, 0);
-  document.body.innerHTML = '<div class="flash-message success">Photo enregistrée</div>';
-  run();
-  assert.deepEqual(messages, [{ type: 'success' }]);
+  let onMutation;
+  class Observer {
+    constructor(callback) { onMutation = callback; }
+    observe() {}
+    disconnect() { onMutation = undefined; }
+  }
+  const run = (url) => Function('window', 'document', 'MutationObserver', buildOfficialReceiptScript(url, 4))(window, document, Observer);
+  run('https://observatoire-photo.paris/elements/add');
+  assert.equal(onMutation, undefined);
+  run('https://observatoire-photo.paris/map');
+  assert.deepEqual(messages, []);
+  document.body.insertAdjacentHTML('beforeend', '<div class="flash-message success">Merci de votre aide ! La photo a bien été ajouté<br>Votre contribution est en attente de validation.</div>');
+  onMutation();
+  run('https://observatoire-photo.paris/map');
+  assert.deepEqual(messages, [{ type: 'success', attemptId: 4 }]);
 });
 
 test('le chemin jQuery → méthode native submit ne peut envoyer qu’une fois, même après réinjection', () => {

@@ -43,7 +43,9 @@ const { buildOfficialSubmissionLifecycleScript: lifecycle } = require('@/service
 let renderer;
 const web = () => renderer.root.findByType('mock-webview');
 const text = () => renderer.root.findAllByType(Text).map(node => [].concat(node.props.children).join('')).join('\n');
-const message = (value) => web().props.onMessage({ nativeEvent: { data: JSON.stringify(value) } });
+const message = (value, url = 'https://observatoire-photo.paris') => web().props.onMessage({
+  nativeEvent: { url, data: JSON.stringify(value.type === 'success' ? { attemptId: 1, ...value } : value) },
+});
 beforeEach(() => { jest.useFakeTimers(); mockStored.current = undefined; mockPersist.mockReset().mockResolvedValue(undefined); mockInject.mockClear(); lifecycle.mockClear(); });
 afterEach(async () => { if (renderer) await act(async () => renderer.unmount()); jest.useRealTimers(); });
 async function mount() {
@@ -73,12 +75,45 @@ it('une redirection seule ne confirme rien ; seul son reçu confirme et ne reço
   await act(async () => { web().props.onNavigationStateChange({ url, loading: false }); });
   expect(text()).not.toContain('Contribution reçue');
   mockInject.mockClear();
-  await act(async () => { web().props.onLoadEnd({ nativeEvent: { url } }); });
+  await act(async () => { web().props.onLoad({ nativeEvent: { url } }); });
   expect(mockInject.mock.calls.flat().join('')).toContain('.flash-message.success');
   expect(mockInject.mock.calls.flat().join('')).not.toContain('base64');
   await act(async () => { message({ type: 'success' }); });
   expect(text()).toContain('Contribution reçue');
   expect(mockPersist).toHaveBeenLastCalledWith('capture-test', 'confirmed', '1test');
+});
+
+it.each([
+  'https://observatoire-photo.paris/map',
+  'https://observatoire-photo.paris/map#/fiche/Photo-de-recette/recu-android/@48.85,2.35,15z',
+])('confirme le reçu Android après la redirection, lorsque la navigation rapporte %s', async (loadedUrl) => {
+  await mount();
+  const redirect = 'https://observatoire-photo.paris/map#/fiche/element/recu-android';
+  await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
+  expect(web().props.onShouldStartLoadWithRequest({ url: redirect })).toBe(true);
+  expect(web().props.onShouldStartLoadWithRequest({ url: loadedUrl, isTopFrame: false })).toBe(false);
+  await act(async () => { web().props.onLoadStart({ nativeEvent: { url: loadedUrl } }); });
+  mockInject.mockClear();
+  await act(async () => {
+    web().props.onLoad?.({ nativeEvent: { url: loadedUrl } });
+    web().props.onLoadEnd({ nativeEvent: { url: loadedUrl } });
+    web().props.onNavigationStateChange({ url: loadedUrl, loading: false });
+  });
+  expect(text()).toContain('Envoi en cours');
+  expect(mockInject.mock.calls.flat().join('')).toContain('.flash-message.success');
+  expect(mockInject.mock.calls.flat().join('')).not.toContain('base64');
+  await act(async () => {
+    message({ type: 'success', attemptId: 0 });
+    message({ type: 'success' }, 'https://example.invalid');
+  });
+  expect(text()).toContain('Envoi en cours');
+  await act(async () => { message({ type: 'success' }); });
+  expect(text()).not.toContain('Envoi en cours');
+  expect(text()).toContain('Contribution reçue');
+  expect(mockPersist.mock.calls).toEqual([
+    ['capture-test', 'uncertain'],
+    ['capture-test', 'confirmed', 'recu-android'],
+  ]);
 });
 
 it('reprend le résultat incertain du Carnet avant de monter un nouveau formulaire', async () => {
