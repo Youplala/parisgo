@@ -92,6 +92,12 @@ test('propose un canal d’assistance privé', () => {
   assert.match(support, /Assistance privée/);
 });
 
+test('les crédits du jeu pointent directement vers la fiche de la photo', () => {
+  const game = read('public/play/game.js');
+  assert.match(game, /const FICHE_URL = 'https:\/\/observatoire-photo\.paris\/map#\/fiche\/element\/'/);
+  assert.match(game, /FICHE_URL \+ encodeURIComponent\(photo\.id\)/);
+});
+
 test('plan du site, robots et partage utilisent les URL publiques', () => {
   const sitemap = read('public/sitemap.xml');
   for (const [route] of pages) {

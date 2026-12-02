@@ -14,7 +14,7 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
 
   const GAME_NAME = 'Parisdle';
   const SITE_URL = 'https://youplala.github.io/parisgo/';
-  const FICHE_URL = 'https://observatoire-photo.paris/map#/fiche/';
+  const FICHE_URL = 'https://observatoire-photo.paris/map#/fiche/element/';
   const STORE_KEY = 'parisgo-jeu-v1';
   const PARIS = [[2.2242, 48.8156], [2.4699, 48.9022]];
   const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
@@ -1647,7 +1647,11 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
     setDockOpen(pinned || dockOpen);
   }
   dock.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'mouse' || document.body.dataset.state !== 'guess') return;
+    if (event.pointerType === 'mouse') clearTimeout(dockCloseId);
+  });
+  dock.addEventListener('pointermove', (event) => {
+    // Au changement de manche, la carte peut apparaître sous un curseur immobile.
+    if (dockOpen || event.pointerType !== 'mouse' || event.buttons || document.body.dataset.state !== 'guess') return;
     setDockOpen(true);
   });
   dock.addEventListener('pointerleave', (event) => {
