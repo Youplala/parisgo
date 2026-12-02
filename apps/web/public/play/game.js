@@ -8,6 +8,7 @@ import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squar
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
 import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs';
+import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
 
 (() => {
   'use strict';
@@ -446,23 +447,7 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
     $('lob-caption').innerHTML = '<b>' + esc(capitalise(pair.place || 'Paris')) + '</b><br>1970 · ' + esc(pair.author1970) + ', BHVP'
       + (pair.callNumber ? ' · ' + esc(pair.callNumber) : '')
       + '<br>Aujourd’hui · ' + esc(pair.author || 'Contributeur anonyme') + ', Observatoire photo participatif';
-    const set = (v) => { cmp.style.setProperty('--split', v + '%'); $('lob-range').value = v; };
-    if (reducedMotion) return set(50);
-    const keys = [[0, 50], [700, 82], [1600, 18], [2400, 50]];
-    const start = performance.now() + 400;
-    const step = (t) => {
-      const e = t - start;
-      if (e < 0) return requestAnimationFrame(step);
-      let k = keys.length - 1;
-      for (let i = 1; i < keys.length; i++) if (e < keys[i][0]) { k = i; break; }
-      const [t0, v0] = keys[k - 1], [t1, v1] = keys[k];
-      const p = Math.min(1, (e - t0) / (t1 - t0));
-      const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      set(v0 + (v1 - v0) * ease);
-      if (e < keys[keys.length - 1][0] && !cmp.dataset.touched) requestAnimationFrame(step);
-    };
-    delete cmp.dataset.touched;
-    requestAnimationFrame(step);
+    wiggleCompare(cmp, lobbySplit, reducedMotion);
   }
 
   // ---------- Démarrage ----------
@@ -1571,24 +1556,22 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
       $('viewer-credit').textContent = archiveCredit(photo);
     } else {
       $('viewer-credit').textContent = '1970 · ' + photo.author1970 + ', BHVP · Aujourd’hui · ' + (photo.author || 'Contributeur anonyme') + ', Observatoire photo participatif';
-      range.value = split;
-      compare.style.setProperty('--split', split + '%');
+      viewerSplit(split);
       showComparison(compare, photo, 'viewer-before', 'viewer-after', 'viewer-range');
     }
     if (!viewer.open) viewer.showModal();
   }
   let sweepId = 0;
-  function setSplit(v) {
-    $('compare').style.setProperty('--split', v + '%');
-    $('range').value = v;
-  }
   function sweepCompare() {
     cancelAnimationFrame(sweepId);
-    if (reducedMotion) return setSplit(50);
+    if (reducedMotion) return resultSplit(50);
+    const compare = $('compare');
+    delete compare.dataset.touched;
     const start = performance.now();
     const step = (t) => {
+      if (compare.dataset.touched) return;
       const k = Math.min(1, (t - start) / 900);
-      setSplit(100 - 50 * (1 - Math.pow(1 - k, 3)));
+      resultSplit(100 - 50 * (1 - Math.pow(1 - k, 3)));
       if (k < 1) sweepId = requestAnimationFrame(step);
     };
     sweepId = requestAnimationFrame(step);
@@ -1689,7 +1672,9 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
   $('zoom-in').addEventListener('click', () => smoothly(() => zoomCenter(1.6)));
   $('zoom-out').addEventListener('click', () => smoothly(() => zoomCenter(1 / 1.6)));
   $('zoom-reset').addEventListener('click', () => smoothly(resetZoom));
-  $('range').addEventListener('input', (e) => { cancelAnimationFrame(sweepId); setSplit(+e.target.value); });
+  const lobbySplit = bindCompare($('lobby-compare'), $('lob-range'));
+  const resultSplit = bindCompare($('compare'), $('range'));
+  const viewerSplit = bindCompare($('viewer-compare'), $('viewer-range'));
   function returnToLobby() {
     history.replaceState(null, '', location.pathname);
     verifiedInvite = null;
@@ -1704,7 +1689,6 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
   $('res-links').addEventListener('toggle', () => setTimeout(() => game.revealFit?.(300), 30));
   $('lob-full').addEventListener('click', () => openViewer(lobbyPhoto, $('lob-range').value));
   $('res-full').addEventListener('click', () => openViewer(current(), $('range').value));
-  $('viewer-range').addEventListener('input', (e) => $('viewer-compare').style.setProperty('--split', e.target.value + '%'));
 
   document.querySelectorAll('[role="radiogroup"]').forEach((group) => group.addEventListener('keydown', (event) => {
     const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
@@ -1741,11 +1725,6 @@ import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_P
     if (!verifiedInvite) return;
     const invite = verifiedInvite.id;
     beginVerified('invite:' + invite, { invite }, new URL(verifiedChallengeUrl(invite)).search);
-  });
-  $('lob-range').addEventListener('input', (e) => {
-    const cmp = $('lobby-compare');
-    cmp.dataset.touched = '1';
-    cmp.style.setProperty('--split', e.target.value + '%');
   });
   $('daily-card').addEventListener('click', () => startDaily(parisDate()));
   document.addEventListener('visibilitychange', () => {
