@@ -32,13 +32,14 @@ L'app a besoin d'un *development build* : `react-native-maps`, `expo-camera`,
 ## Vérifier son travail
 
 ```bash
+npm run check:web    # site et Parisdle
 npm run check        # TypeScript + lint + tests (Node puis Jest)
-npm run export:ios   # bundle JavaScript iOS, comme la CI
+npm run export:ios   # bundle JavaScript iOS
 ```
 
-La CI rejoue ces commandes sur chaque pull request. Elles ne remplacent pas un essai sur
-simulateur ou sur téléphone : caméra, permissions, carte et formulaire officiel se vérifient
-sur un build natif. Indiquez dans la PR ce que vous avez réellement testé.
+Une pull request limitée au web lance `check:web`. Les changements mobiles ou partagés
+passent par `check` et `export:ios`. Caméra, permissions, carte et formulaire officiel se
+vérifient sur un build natif. Indiquez dans la PR ce que vous avez réellement testé.
 
 Ajoutez un test à chaque correction de bug et à chaque comportement nouveau :
 

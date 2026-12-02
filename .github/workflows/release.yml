@@ -7,6 +7,10 @@ name: Release
 on:
   push:
     branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - "release-please-config.json"
+      - ".release-please-manifest.json"
   workflow_dispatch:
     inputs:
       platform:

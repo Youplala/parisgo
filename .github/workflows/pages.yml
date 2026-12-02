@@ -5,7 +5,11 @@ on:
     branches: [main]
     paths:
       - "apps/web/**"
+      - "packages/data/package.json"
+      - "packages/data/snapshot/**"
       - "packages/data/src/**"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/pages.yml"
       - ".nvmrc"
   # L'instantané quotidien est poussé avec le jeton du workflow, qui ne déclenche pas d'autre
@@ -40,8 +44,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Installer les dépendances
-        run: npm ci
+      - name: Installer les dépendances web verrouillées
+        run: npm ci -w @parisgo/web -w @parisgo/data --include-workspace-root
       - name: Régénérer les données du jeu et de la page d'accueil
         # Liste blanche de champs publics, depuis l'instantané déjà contrôlé par snapshot.yml.
         run: npm run build --workspace @parisgo/web

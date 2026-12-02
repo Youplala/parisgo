@@ -10,6 +10,9 @@ Deux rythmes cohabitent dans le monorepo :
 
 ## Cycle d'une version de l'app
 
+Les fusions qui touchent l’application mobile ou la configuration release-please lancent le
+workflow Release. Les PR de site et de Parisdle sont publiées par le workflow GitHub Pages.
+
 1. Chaque `feat` ou `fix` qui touche `apps/mobile/` alimente une **PR de release** tenue à jour
    par release-please (`chore: release X.Y.Z`). Elle monte la version dans
    `apps/mobile/package.json` et `app.json`, et complète `apps/mobile/CHANGELOG.md`.

@@ -23,8 +23,9 @@ Un *development build* est nécessaire : l'app utilise `react-native-maps`, `exp
 
 | Commande | Rôle |
 | --- | --- |
+| `npm run check:web` | Lint web, tests du site et de Parisdle, cohérence des mentions de confidentialité |
 | `npm run check` | TypeScript, lint, tests Node puis Jest |
-| `npm run export:ios` | bundle JavaScript iOS, comme la CI |
+| `npm run export:ios` | bundle JavaScript iOS pour les changements mobiles et partagés |
 | `npm run data:test` | contrat de source et garde-fou vie privée |
 | `npm run build:web` | données du site et de Parisdle, depuis le relevé |
 | `npm test -w @parisgo/mobile` | tests d’un seul espace (`@parisgo/web`, `@parisgo/data`) |
@@ -34,9 +35,13 @@ Les tests Jest couvrent en priorité la persistance du carnet, le bridge du form
 la validation du snapshot et les utilitaires purs. Plusieurs tests Node vérifient des contrats
 de source (textes de confidentialité, URL publiques, garde-fous) en lisant les fichiers.
 
-Le lint racine (`expo lint .`) couvre les sources mobiles, les tests, les scripts et la
-configuration ; les sorties générées et la carte MapLibre embarquée sont exclues. L'export vérifie le
-bundle JavaScript iOS : il ne remplace ni une validation sur iPhone ni un build EAS.
+Pour travailler sur le site et Parisdle, installer les espaces web et données depuis la racine
+avec `npm ci -w @parisgo/web -w @parisgo/data --include-workspace-root`, puis lancer `npm run check:web`.
+GitHub Actions utilise le même parcours pour les PR web. Le déploiement GitHub Pages intervient
+après la fusion. Le Worker Parisdle suit les commandes de déploiement ci-dessous.
+
+La vérification complète couvre aussi les sources mobiles et l’outillage. Un essai iOS sur
+simulateur ou sur iPhone utilise un build natif.
 
 ## Parisdle protégé en local
 

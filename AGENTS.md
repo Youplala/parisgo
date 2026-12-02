@@ -145,7 +145,8 @@ snapshot. Don't commit the output of `npm run build:web`: the Pages workflow reg
 - **History**: rebuilt on 2026-12-01 as a linear Conventional Commits history (one commit per
   former PR, daily snapshots grouped). The previous repository is being retired.
 - **Workflows** (`.github/workflows/`):
-  - `quality.yml` « Qualité »: typecheck, lint, tests, iOS export on PR commits and pushes to `main`;
+  - `quality.yml` « Qualité »: focused web checks for web-only changes, full checks and iOS
+    JavaScript export for mobile or shared changes;
   - `conventions.yml` « Conventions »: PR title, branch and commits, also on title edits;
   - `snapshot.yml`: daily 04:00 UTC data refresh committed to `main` as `chore(data)`;
   - `release.yml`: release-please keeps the app's release PR; merging it tags `vX.Y.Z`, publishes
@@ -181,7 +182,8 @@ snapshot. Don't commit the output of `npm run build:web`: the Pages workflow reg
 ## Definition of done
 
 - Requested behavior and issue acceptance criteria met, with a focused diff and regression tests.
-- `npm run check` and `npm run export:ios` pass; report exactly what ran, failed or was skipped.
+- `npm run check:web` passes for web-only changes. Run `npm run check` and `npm run export:ios`
+  for mobile or shared changes. Report the checks run and their results.
 - Native work is validated on a Mac (simulator) and, for camera, permissions, location, Photos and
   the official form, on a physical device — or explicitly marked pending. Report simulator and
   device separately with build and OS. A JS export never proves native readiness.

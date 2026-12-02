@@ -15,6 +15,7 @@ module.exports = defineConfig([
     ignores: ['**/.expo/**', '**/.wrangler/**', '**/dist/**', '**/web-build/**', 'apps/mobile/ios/**', 'apps/mobile/android/**', 'apps/web/public/play/vendor/maplibre-gl.js'],
   },
   {
+    files: ['apps/mobile/**/*'],
     settings: {
       'import/resolver': { typescript: { project: 'apps/mobile/tsconfig.json' } },
     },

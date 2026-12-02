@@ -13,6 +13,7 @@
     "ios": "npm run ios --workspace @parisgo/mobile",
     "android": "npm run android --workspace @parisgo/mobile",
     "check": "npm run typecheck && npm run lint && npm test",
+    "check:web": "eslint apps/web && npm test -w @parisgo/web && node --no-warnings --experimental-strip-types --test apps/mobile/test/contribution-privacy-copy.test.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "test": "node --test scripts/*.test.mjs && npm test --workspaces --if-present",

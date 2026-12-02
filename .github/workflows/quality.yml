@@ -15,13 +15,23 @@ concurrency:
 
 jobs:
   verifier:
-    name: TypeScript, lint, tests et export iOS
+    name: Vérifications du projet
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Identifier le périmètre des vérifications
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          target=$(bash scripts/quality-scope.sh "$BASE_SHA")
+          printf 'target=%s\n' "$target" >> "$GITHUB_OUTPUT"
 
       - name: Installer Node.js
         uses: actions/setup-node@v7
@@ -29,17 +39,30 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      - name: Installer les dépendances web verrouillées
+        if: steps.scope.outputs.target == 'web'
+        run: npm ci -w @parisgo/web -w @parisgo/data --include-workspace-root
+
+      - name: Vérifier le site et Parisdle
+        if: steps.scope.outputs.target == 'web'
+        run: npm run check:web
+
       - name: Installer les dépendances verrouillées
+        if: steps.scope.outputs.target == 'full'
         run: npm ci
 
       - name: Vérifier TypeScript
+        if: steps.scope.outputs.target == 'full'
         run: npm run typecheck
 
       - name: Vérifier le lint
+        if: steps.scope.outputs.target == 'full'
         run: npm run lint
 
       - name: Exécuter les tests
+        if: steps.scope.outputs.target == 'full'
         run: npm test
 
       - name: Exporter le bundle iOS JavaScript
+        if: steps.scope.outputs.target == 'full'
         run: npm run export:ios
