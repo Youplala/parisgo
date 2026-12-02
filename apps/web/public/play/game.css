@@ -17,7 +17,10 @@
   --go-bright: #e8552b;
   --go-soft: #fbe4da;
   --brass: #f0b642;
-  --lichen: #4f8a6b;
+  --round-green: #75a38a;
+  --round-gold: #dab565;
+  --round-clay: #d3a184;
+  --round-slate: #8096a2;
   --black: #081116;
 
   --display: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", system-ui, sans-serif;
@@ -373,10 +376,10 @@ body:is([data-state="guess"], [data-state="reveal"]) .hud { display: flex; }
 }
 .progress-marks .now { border: 2px solid var(--go); background: var(--go-soft); transform: translateY(-1px); }
 .progress-marks [class^="t"] { border: 0; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.12); }
-.progress-marks :is(.t5, .t4) { background: var(--lichen); }
-.progress-marks .t3 { background: #d4a020; }
-.progress-marks .t2 { background: #c9773e; }
-.progress-marks .t1 { background: var(--paris); }
+.progress-marks :is(.t5, .t4) { background: var(--round-green); }
+.progress-marks .t3 { background: var(--round-gold); }
+.progress-marks .t2 { background: var(--round-clay); }
+.progress-marks .t1 { background: var(--round-slate); }
 .hud-score { padding: 5px 13px; border-radius: 999px; background: var(--ink); color: var(--fog); }
 .hud-score b { font-size: 19px; }
 .hud-score span, .hud-timer span { font-size: 13px; font-weight: 500; opacity: 0.8; }
@@ -447,14 +450,6 @@ body:is([data-state="guess"], [data-state="reveal"]) .hud { display: flex; }
 .res-headline { margin: 8px 0 0; font-family: var(--display); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.15; }
 .res-headline b { color: var(--go); font-weight: 800; }
 .slot-result { flex: 1; min-height: 200px; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
-/* Aller voir le lieu : Google Maps en évidence, les itinéraires à côté. */
-.res-actions { display: flex; align-items: stretch; gap: 8px; }
-.maps-btn {
-  flex: 1; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px 8px 10px;
-  border-radius: 16px; background: var(--ink); color: var(--fog); text-decoration: none;
-  box-shadow: 0 14px 28px -16px rgba(13, 42, 60, 0.9); transition: transform 0.15s, background 0.2s;
-}
-.maps-btn:hover { background: var(--paris); transform: translateY(-1px); }
 .maps-pin {
   position: relative; flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--fog);
 }
@@ -462,17 +457,6 @@ body:is([data-state="guess"], [data-state="reveal"]) .hud { display: flex; }
   content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -10px 0 0 -7.5px;
   border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--go); box-shadow: inset 0 0 0 4px var(--go), inset 0 0 0 7px #fff;
 }
-.maps-text { display: flex; flex-direction: column; line-height: 1.1; }
-.maps-text b { font: 700 18px var(--display); }
-.maps-text small { font: 500 13.5px var(--display); opacity: 0.75; }
-.maps-arrow { margin-left: auto; font: 700 18px var(--display); opacity: 0.7; }
-.res-actions .go-menu { display: flex; }
-.res-actions .go-menu summary {
-  height: 100%; min-height: 56px; padding: 0 16px; border-radius: 16px;
-  background: var(--paper); color: var(--ink); border: 1px solid var(--line);
-}
-.res-actions .go-menu summary:hover { border-color: var(--ink); }
-.res-actions .go-list { left: auto; right: 0; }
 
 /* Crédits : un résumé d'une ligne, un détail clair une fois ouvert. */
 .credits { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
@@ -505,24 +489,23 @@ body:is([data-state="guess"], [data-state="reveal"]) .hud { display: flex; }
 #res-full { position: absolute; z-index: 2; right: 8px; bottom: 8px; gap: 5px; box-shadow: var(--shadow); }
 #res-full span { font-size: 18px; }
 .go-menu { position: relative; }
-.go-menu summary {
-  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 16px; border-radius: 999px; background: var(--ink); color: var(--fog);
-  font-family: var(--display); font-weight: 700; font-size: 16px;
+.go-menu > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 8px 14px; border-radius: 16px; background: var(--ink); color: var(--fog);
+  font: 700 16px var(--display); transition: background 0.2s;
 }
-.go-menu summary::-webkit-details-marker { display: none; }
-.go-menu summary::before { content: ""; width: 10px; height: 10px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--go); }
-.go-menu summary::after { content: "▾"; font-size: 12px; opacity: 0.7; }
+.go-menu > summary::-webkit-details-marker { display: none; }
+.go-menu > summary:hover, .go-menu[open] > summary { background: var(--paris); }
+.go-menu > summary::after { content: "▾" / ""; margin-left: auto; font-size: 13px; opacity: 0.75; }
+#res-go > summary { gap: 12px; min-height: 56px; padding-left: 10px; font-size: 18px; }
 .go-list {
-  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 30; min-width: 180px;
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 30; min-width: 205px;
   display: flex; flex-direction: column; padding: 6px; border-radius: 14px;
   background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow);
 }
 .go-list a { padding: 9px 12px; border-radius: 9px; text-decoration: none; color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 16px; }
 .go-list a:hover { background: var(--mist); color: var(--go-dark); }
-.go-menu.small { margin-top: 6px; }
-.go-menu.small summary { padding: 4px 10px; font-size: 13px; }
-.go-menu.small .go-list { min-width: 150px; }
+.go-list a:first-child { margin-bottom: 4px; border-bottom: 1px solid var(--line); }
 
 
 .compare {
@@ -627,10 +610,10 @@ kbd { font-family: var(--mono); border: 1px solid var(--archive); border-radius:
   box-shadow: inset 0 -4px 0 var(--tier); transition: transform 0.15s, box-shadow 0.15s;
 }
 .recap button:hover { transform: translateY(-2px); }
-.recap button.t5, .recap button.t4 { --tier: var(--lichen); }
-.recap button.t3 { --tier: #d4a020; }
-.recap button.t2 { --tier: #c9773e; }
-.recap button.t1 { --tier: var(--paris); }
+.recap button:is(.t5, .t4) { --tier: var(--round-green); }
+.recap button.t3 { --tier: var(--round-gold); }
+.recap button.t2 { --tier: var(--round-clay); }
+.recap button.t1 { --tier: var(--round-slate); }
 .recap-thumb { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--mist); }
 .recap-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 3px 9px; }
 .recap-meta b { border-radius: 50%; min-width: 21px; line-height: 21px; text-align: center; background: var(--mist); }
@@ -641,12 +624,11 @@ kbd { font-family: var(--mono); border: 1px solid var(--archive); border-radius:
   padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper);
 }
 .recap-detail h3 { margin: 0 0 3px; font-size: 19px; }
-.recap-actions .maps-btn.compact { flex: none; min-height: 44px; padding: 0 14px; font: 700 15px var(--display); text-decoration: none; color: var(--fog); }
-.recap-actions a:not(.maps-btn), .cta-actions a:not(.go), .mission-actions a:not(.go) {
+.recap-actions > a, .cta-actions a:not(.go), .mission-actions a:not(.go) {
   display: inline-flex; min-height: 44px; align-items: center; padding: 0 5px;
   color: inherit; font: 600 15px var(--display); text-underline-offset: .22em;
 }
-.recap-actions a:not(.maps-btn):hover, .mission-actions a:not(.go):hover { color: var(--go); }
+.recap-actions > a:hover, .mission-actions a:not(.go):hover { color: var(--go); }
 .cta-actions a:not(.go):hover { color: var(--brass); }
 .cta {
   isolation: isolate; overflow: hidden; position: relative; display: grid;
@@ -752,7 +734,9 @@ kbd { font-family: var(--mono); border: 1px solid var(--archive); border-radius:
   .end-left { display: contents; }
   .end-summary { order: -2; }
   .end-right { grid-area: auto; order: -1; }
-  .slot-end { height: clamp(275px, 45svh, 390px); }
+  .slot-end { height: clamp(275px, 45svh, 390px); scroll-margin-top: 12px; }
+  .recap-actions { position: relative; }
+  .recap-actions .go-menu { position: static; }
   .atlas-pin { width: 54px; height: 44px; }
   .recap { gap: 5px; }
   .recap-meta { padding-bottom: 8px; white-space: nowrap; font-size: 12.5px; }

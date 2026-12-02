@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://i0.wp.com">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="game.css?v=minicarte">
+  <link rel="stylesheet" href="game.css?v=parcours">
   <title>Parisdle — le jeu de Paris GO</title>
 </head>
 <body data-state="loading">
@@ -288,17 +288,13 @@
           <div class="score"><span>Total</span><b id="sc-total"></b><small id="sc-total-max"></small></div>
         </div>
         <div class="slot slot-result" id="slot-result"></div>
-        <div class="res-actions" id="res-actions">
-          <a class="maps-btn" id="res-gmaps" target="_blank" rel="noopener">
+        <details class="go-menu" id="res-go">
+          <summary>
             <span class="maps-pin" aria-hidden="true"></span>
-            <span class="maps-text"><b>Voir le lieu</b><small>sur Google Maps</small></span>
-            <span class="maps-arrow" aria-hidden="true">↗</span>
-          </a>
-          <details class="go-menu" id="res-go">
-            <summary>Y aller</summary>
-            <div class="go-list"></div>
-          </details>
-        </div>
+            Y aller
+          </summary>
+          <div class="go-list"></div>
+        </details>
         <details class="credits" id="res-links">
           <summary><span class="credits-title">Crédits</span><span class="credits-preview" id="res-credits-sum"></span></summary>
           <div class="credits-body" id="res-credits"></div>
@@ -359,7 +355,10 @@
         </div>
         <div class="recap-actions">
           <button class="ghost compact" type="button" id="recap-view">Comparer les photos</button>
-          <a class="maps-btn compact" id="recap-route" target="_blank" rel="noopener">Voir le lieu sur Google Maps ↗</a>
+          <details class="go-menu" id="recap-go">
+            <summary>Y aller</summary>
+            <div class="go-list"></div>
+          </details>
           <a id="recap-source" target="_blank" rel="noopener">Fiche de l’Observatoire ↗</a>
         </div>
       </article>
@@ -386,6 +385,6 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="vendor/maplibre-gl.js"></script>
-  <script type="module" src="game.js"></script>
+  <script type="module" src="game.js?v=parcours"></script>
 </body>
 </html>
