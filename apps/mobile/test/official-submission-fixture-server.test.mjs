@@ -2,7 +2,33 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseHTML } from 'linkedom';
 import { createOfficialSubmissionFixtureServer } from '../scripts/official-submission-fixture-server.mjs';
-import { buildOfficialSubmissionLifecycleScript } from '../src/services/official-submission-lifecycle.ts';
+import { buildOfficialReceiptScript, buildOfficialSubmissionLifecycleScript } from '../src/services/official-submission-lifecycle.ts';
+
+test('le retour HTTP de la fixture fournit un reçu exploitable après réécriture du fragment', async () => {
+  const server = createOfficialSubmissionFixtureServer({ responseDelayMs: 0 });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const body = new FormData();
+    for (const kind of ['reference', 'current']) body.append(kind, new Blob(['fixture']), `${kind}.png`);
+    const redirect = await fetch(`${origin}/elements/add?scenario=success`, { method: 'POST', body, redirect: 'manual' });
+    assert.equal(redirect.status, 303);
+    const path = redirect.headers.get('Location');
+    assert.equal(path, '/map#/fiche/element/local-1');
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200);
+    const { window, document } = parseHTML(await response.text());
+    const messages = [];
+    window.location = new URL(origin + path);
+    const history = { replaceState(_state, _unused, hash) { window.location.hash = hash; } };
+    Function('location', 'history', document.querySelector('script').textContent)(window.location, history);
+    assert.equal(window.location.hash, '#/fiche/Photo-de-recette/local-1/@48.85,2.35,15z');
+    window.ReactNativeWebView = { postMessage: value => messages.push(JSON.parse(value)) };
+    class Observer { observe() {} disconnect() {} }
+    Function('window', 'document', 'MutationObserver', buildOfficialReceiptScript(`${origin}/map`, 1))(window, document, Observer);
+    assert.deepEqual(messages, [{ type: 'success', attemptId: 1 }]);
+  } finally { await new Promise(resolve => server.close(resolve)); }
+});
 
 test('HTTP 500 avec formulaire : aucun deuxième POST avant reprise explicite, login jamais envoyé', async () => {
   const server = createOfficialSubmissionFixtureServer({ responseDelayMs: 0 });

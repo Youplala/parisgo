@@ -157,7 +157,12 @@ export function createOfficialSubmissionFixtureServer({ responseDelayMs } = {}) 
     }
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
     if (url.pathname === '/map') {
-      response.end('<!doctype html><html lang="fr"><body><div class="flash-message success">Contribution enregistrée — reçu local de test.</div></body></html>'); return;
+      response.end(`<!doctype html><html lang="fr"><body>
+        <div class="flash-message success">Merci de votre aide ! La photo a bien été ajouté<br>Reçu local de test.</div>
+        <script>
+          const id = location.hash.match(/^#\\/fiche\\/element\\/(local-\\d+)$/)?.[1];
+          if (id) history.replaceState(null, '', '#/fiche/Photo-de-recette/' + id + '/@48.85,2.35,15z');
+        </script></body></html>`); return;
     }
     if (url.pathname === '/elements/add') { response.end(formHtml()); return; }
     response.statusCode = 404; response.end('Not found');

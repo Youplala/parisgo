@@ -31,7 +31,7 @@ export type OfficialBridgeMessage =
       documentId: string;
     }
   | { type: 'files-error'; message: string; preparationId: string; documentId: string }
-  | { type: 'success'; message?: string }
+  | { type: 'success'; attemptId: number }
   | { type: 'submission-started'; documentId: string }
   | { type: 'form-error'; message?: string }
   | { type: 'contract-error'; fields: string[]; message: string }
@@ -43,7 +43,7 @@ export function parseOfficialBridgeMessage(value: string): OfficialBridgeMessage
     if (
       parsed.type === 'ready' ||
       parsed.type === 'prefill' ||
-      parsed.type === 'success' ||
+      (parsed.type === 'success' && typeof parsed.attemptId === 'number') ||
       (parsed.type === 'submission-started' && typeof parsed.documentId === 'string') ||
       parsed.type === 'form-error' ||
       parsed.type === 'contract-error' ||
@@ -335,11 +335,6 @@ export function buildObservatoirePrefillScript(payload: OfficialPrefill) {
         }
       };
       const inspectStatus = () => {
-        const confirmation = document.querySelector('.flash-message.success, .alert-success');
-        if (confirmation?.textContent?.trim()) {
-          send({ type: 'success', message: 'Contribution transmise à l’Observatoire.' });
-          return;
-        }
         const alert = document.querySelector('.alert-danger, .form-error, [role=alert].error');
         if (alert?.textContent) send({ type: 'form-error', message: alert.textContent.trim().slice(0, 240) });
       };
