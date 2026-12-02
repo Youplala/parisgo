@@ -139,4 +139,16 @@ test('D1 records one score per round and lets a friend play the same photos', as
   const archive = await request('', { body: { date }, status: 201 });
   const archiveIds = await env.DB.prepare('SELECT photo_ids FROM challenge_attempts WHERE token = ?').bind(archive.token).first('photo_ids');
   assert.deepEqual(JSON.parse(archiveIds), dailyIds(date));
+
+  const now = Date.now();
+  const expiry = await env.DB.prepare('SELECT expires_at FROM challenge_attempts WHERE token = ?').bind(host.token).first('expires_at');
+  assert.ok(expiry <= now + 30 * 86400000 && expiry > now + 29 * 86400000);
+  await env.DB.prepare('UPDATE challenge_attempts SET expires_at = ? WHERE token = ?').bind(now - 1, host.token).run();
+  await request('/current', { token: host.token, status: 404 });
+  await request('/' + state.shareId, { status: 404 });
+  const cleanup = await worker.scheduled({ scheduledTime: new Date(now), cron: '15 3 * * *' });
+  assert.equal(cleanup.outcome, 'ok');
+  const removed = await env.DB.prepare('SELECT token FROM challenge_attempts WHERE token = ?').bind(host.token).first();
+  assert.equal(removed, null);
+  await request('/current', { token: friend.token });
 });
