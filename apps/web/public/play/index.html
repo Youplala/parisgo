@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://i0.wp.com">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="game.css?v=manches">
+  <link rel="stylesheet" href="game.css?v=quotidien">
   <title>Parisdle, le jeu de Paris GO</title>
 </head>
 <body data-state="loading">
@@ -86,11 +86,11 @@
       <p class="partner-line">Un jeu gratuit et amateur, en partenariat avec le <b>CAUE de Paris</b> et son <b>Observatoire photo participatif des paysages parisiens</b>.</p>
 
       <p class="notice" id="lobby-notice" role="status" hidden></p>
-      <button class="daily" id="daily-card" type="button">
+      <a class="daily" id="daily-card" href="today/">
         <span class="daily-k">Partie du jour</span>
         <b id="daily-title">5 photos à retrouver</b>
         <span class="daily-s" id="daily-status">Jouer →</span>
-      </button>
+      </a>
       <button class="ghost resume" id="resume-btn" type="button" hidden>Reprendre la partie libre</button>
       <button class="free" id="play-btn" type="button">
         <b>Partie libre</b>
@@ -135,10 +135,7 @@
         </details>
       </details>
 
-      <details class="options" id="archive-details">
-        <summary>Parties précédentes</summary>
-        <ol class="archive-list" id="archive-list"></ol>
-      </details>
+      <a class="history-link" href="history/">Historique des parties <span aria-hidden="true">→</span></a>
 
       <p class="record" id="record"></p>
     </div>
@@ -265,8 +262,7 @@
               <p class="mission-credit" id="mission-credit"></p>
             </div>
             <div class="mission-actions">
-              <a class="go" id="mission-app">Ouvrir cette photo dans Paris GO</a>
-              <a href="../#app">Découvrir le viseur</a>
+              <a class="go" href="../#app">Découvrir l’application Paris GO</a>
               <a id="mission-source" target="_blank" rel="noopener">Archive BHVP ↗</a>
             </div>
           </figcaption>
@@ -335,7 +331,6 @@
           <p id="cta-text">Sur place, Paris GO superpose la photo d’archive à votre viseur pour retrouver le même cadrage.</p>
           <div class="cta-actions">
             <a class="go" href="../#app" id="cta-link">Voir le viseur en action</a>
-            <a href="../#app" id="cta-discover" hidden>Découvrir Paris GO</a>
           </div>
         </div>
       </aside>
@@ -383,6 +378,6 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="vendor/maplibre-gl.js"></script>
-  <script type="module" src="game.js?v=manches"></script>
+  <script type="module" src="game.js?v=quotidien"></script>
 </body>
 </html>

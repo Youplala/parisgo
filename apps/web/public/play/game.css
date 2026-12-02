@@ -187,7 +187,7 @@ body[data-state="guess"]:not([data-round-review]) .maplibregl-canvas-container {
 .daily {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
   border: 0; border-radius: 20px; padding: 18px 22px;
-  background: var(--go); color: #fff;
+  background: var(--go); color: #fff; text-decoration: none;
   box-shadow: 0 18px 34px -16px color-mix(in srgb, var(--go) 90%, transparent);
   transition: transform 0.15s, background 0.2s;
 }
@@ -230,14 +230,13 @@ body[data-state="guess"]:not([data-round-review]) .maplibregl-canvas-container {
 .mode span { font-size: 17px; color: var(--go-dark); }
 .mode small { font-size: 11px; color: var(--ink-soft); }
 .mode[aria-pressed="true"] { border-color: var(--go); background: var(--go-soft); color: var(--go-dark); }
-.archive-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.archive-list button {
-  border: 1px solid var(--line); background: var(--paper); border-radius: 12px; min-height: 44px; padding: 7px 11px; text-align: left;
-  font-family: var(--display); font-size: 14px; line-height: 1.2;
+.history-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 44px;
+  padding: 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
+  font: 600 16px var(--display); color: var(--ink-soft); text-decoration: none;
 }
-.archive-list button:hover { border-color: var(--go); }
-.archive-list small { display: block; color: var(--ink-soft); font-size: 12.5px; }
-.archive-list .empty { font-size: 14px; color: var(--ink-soft); margin: 0; }
+.history-link:hover { border-color: var(--go); color: var(--go-dark); }
+.history-link span { color: var(--go); }
 .record { margin: 0; font-family: var(--display); font-size: 15px; color: var(--ink-soft); }
 .partner-line { margin: -4px 0 8px; font: 500 15px/1.4 var(--display); color: var(--ink-soft); text-wrap: pretty; }
 .partner-line b { color: var(--ink); font-weight: 700; }
@@ -627,7 +626,7 @@ kbd { font-family: var(--mono); border: 1px solid var(--archive); border-radius:
   padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper);
 }
 .recap-detail h3 { margin: 0 0 3px; font-size: 19px; }
-.recap-actions > a, .cta-actions a:not(.go), .mission-actions a:not(.go) {
+.recap-actions > a, .mission-actions a:not(.go) {
   display: inline-flex; min-height: 44px; align-items: center; padding: 0 5px;
   color: inherit; font: 600 15px var(--display); text-underline-offset: .22em;
 }

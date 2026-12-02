@@ -10,9 +10,10 @@ Everything published lives in `apps/web/public/`; paths below are relative to it
 - `index.html` + `assets/site.{css,js}`: landing in four parts (before/after hero
   slider, mission with the live 250 m grid, the app told through iPhone screenshots, the game).
   Data: `assets/data/vitrine.json` (generated).
-- `play/`: **Parisdle**. A 1970 photo, a map of Paris, guess the exact spot; the reveal is
-  the before/after slider. `/daily/` redirects to the daily game. Daily numbering starts at
-  `EPOCH` in `play/daily.mjs` (currently 2026-11-24): set it to the public launch date.
+- `play/`: **Parisdle**. `/play/today/` opens the current Paris edition and `/daily/` redirects
+  there. `scripts/build-today.mjs` generates the route from the shared game page. `/play/history/`
+  lists every edition from `EPOCH` in `play/game-rules.mjs`. Links for a specific edition keep
+  its date in `?jour=YYYY-MM-DD` so an older link reopens the same draw.
 - `apps/web/scripts/build-game-data.mjs` (`npm run build:web`) generates `play/photos.json` and `vitrine.json` from the
   snapshot with a field allowlist; `pages.yml` reruns it on every deploy and after each daily
   snapshot. Names are always « Prénom I. » (`apps/web/test/site-game.test.mjs` enforces it).

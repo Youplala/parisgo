@@ -2,9 +2,9 @@
   "name": "@parisgo/web",
   "private": true,
   "scripts": {
-    "build": "node --no-warnings --experimental-strip-types scripts/build-game-data.mjs",
+    "build": "node --no-warnings --experimental-strip-types scripts/build-game-data.mjs && node scripts/build-today.mjs",
     "db:local": "wrangler d1 migrations apply DB --local",
-    "dev": "npm run db:local && wrangler dev --local",
+    "dev": "node scripts/build-today.mjs && npm run db:local && wrangler dev --local",
     "test": "node --no-warnings --experimental-strip-types --test test/*.test.mjs"
   },
   "dependencies": {
