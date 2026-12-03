@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
+const require = createRequire(import.meta.url);
 
 test('le viseur propose d’importer une photo, y compris sans caméra', async () => {
   const source = await read('src/screens/alignment/index.tsx');
@@ -33,9 +36,27 @@ test('une photo importée n’est pas recopiée dans Photos', async () => {
 });
 
 test('aucun accès complet à la photothèque n’est demandé', async () => {
+  const photoImport = await read('src/services/photo-import.ts');
+  assert.match(photoImport, /ImagePicker\.launchImageLibraryAsync\(/);
+  assert.doesNotMatch(photoImport, /requestMediaLibraryPermissionsAsync/);
   const app = JSON.parse(await read('app.json'));
   const picker = app.expo.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-image-picker');
-  assert.equal(picker[1].photosPermission, false);
   assert.equal(picker[1].microphonePermission, false);
   assert.ok(app.expo.android.blockedPermissions.includes('android.permission.READ_MEDIA_IMAGES'));
+});
+
+test('le plist iOS généré déclare pourquoi le sélecteur importe une photo choisie', () => {
+  const config = execFileSync(
+    process.execPath,
+    [require.resolve('expo/bin/cli'), 'config', '--type', 'introspect', '--json'],
+    {
+      cwd: new URL('../', import.meta.url),
+      encoding: 'utf8',
+      env: { ...process.env, EXPO_NO_DOTENV: '1' },
+    },
+  );
+  const { infoPlist } = JSON.parse(config)._internal.modResults.ios;
+  assert.match(infoPlist.NSPhotoLibraryUsageDescription, /importer la photo que vous choisissez/);
+  assert.match(infoPlist.NSPhotoLibraryAddUsageDescription, /enregistrer vos reprises/);
+  assert.equal(infoPlist.NSMicrophoneUsageDescription, undefined);
 });

@@ -82,7 +82,6 @@
         "expo-media-library",
         {
           "savePhotosPermission": "Autoriser Paris GO à enregistrer vos reprises dans vos photos, pour les retrouver au moment de les déposer sur l’Observatoire.",
-          "photosPermission": false,
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": []
         }
@@ -90,7 +89,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": false,
+          "photosPermission": "Autoriser Paris GO à importer la photo que vous choisissez dans votre photothèque pour la comparer à une vue historique.",
           "cameraPermission": "Autoriser Paris GO à utiliser l’appareil photo pour reconduire une vue historique.",
           "microphonePermission": false
         }
