@@ -1,11 +1,12 @@
 import { challengeApi } from './challenge-config.mjs';
+import { playUrl } from './daily-urls.mjs';
 
 export const INVITE_PARAM = 'defi-verifie';
 const memory = new Map();
 const keyFor = (key) => 'parisdle-partie:' + key;
 
 export function verifiedChallengeUrl(invite = '') {
-  const url = new URL(location.pathname, location.origin);
+  const url = new URL(playUrl);
   url.searchParams.set(INVITE_PARAM, invite);
   return url.href;
 }

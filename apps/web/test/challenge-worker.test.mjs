@@ -155,9 +155,14 @@ test('D1 records one score per round and lets a friend play the same photos', as
   }
   assert.equal(drawn.some((id) => publicPairs.some((photo) => photo.id === id)), false);
   const date = '2026-11-30';
-  const archive = await request('', { body: { date }, status: 201 });
-  const archiveIds = await env.DB.prepare('SELECT photo_ids FROM challenge_attempts WHERE token = ?').bind(archive.token).first('photo_ids');
-  assert.deepEqual(JSON.parse(archiveIds), dailyIds(date));
+  const archives = await Promise.all([
+    request('', { body: { date }, status: 201 }),
+    request('', { body: { date }, status: 201 }),
+  ]);
+  for (const archive of archives) {
+    const archiveIds = await env.DB.prepare('SELECT photo_ids FROM challenge_attempts WHERE token = ?').bind(archive.token).first('photo_ids');
+    assert.deepEqual(JSON.parse(archiveIds), dailyIds(date));
+  }
 
   const now = Date.now();
   const expiry = await env.DB.prepare('SELECT expires_at FROM challenge_attempts WHERE token = ?').bind(host.token).first('expires_at');

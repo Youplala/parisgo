@@ -3,12 +3,13 @@
    Données : photos.json, généré par scripts/build-game-data.mjs depuis le snapshot public.
    Tout reste dans le navigateur : scores, réglages et parties sont dans localStorage. */
 import { arrondissementNumber, dayNumber, distanceMetres, isDailyDate, parisDate, parisMidnight, ROUNDS, shuffle } from './game-rules.mjs';
-import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage, readGameStorage } from './storage.mjs?v=joker';
+import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage, readGameStorage, STORE_KEY } from './storage.mjs?v=quotidien';
+import { editionUrl, playUrl, todayUrl } from './daily-urls.mjs';
 import { hintBounds, hintRegionAt } from './hint-region.mjs';
 import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squareContains, squareFeature } from './mission.mjs';
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
-import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs?v=joker';
+import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs?v=quotidien';
 import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
 
 (() => {
@@ -17,7 +18,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   const GAME_NAME = 'Parisdle';
   const SITE_URL = 'https://youplala.github.io/parisgo/';
   const FICHE_URL = 'https://observatoire-photo.paris/map#/fiche/element/';
-  const STORE_KEY = 'parisgo-jeu-v1';
+  const onTodayPage = location.pathname === todayUrl.pathname;
   const PARIS = [[2.2242, 48.8156], [2.4699, 48.9022]];
   const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -59,9 +60,6 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   const arrLabel = (n) => (n === 1 ? '1er' : n + 'e');
 
   // ---------- Dates de Paris ----------
-  function frenchDate(date) {
-    return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z'));
-  }
   function untilParisMidnight() {
     const left = Math.max(0, Math.floor((parisMidnight() - Date.now()) / 1000));
     return Math.floor(left / 3600) + ' h ' + String(Math.floor((left % 3600) / 60)).padStart(2, '0');
@@ -438,19 +436,6 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
       $('daily-status').textContent = 'Jouer →';
     }
 
-    const list = $('archive-list');
-    list.innerHTML = '';
-    for (let i = 1; i <= 14; i++) {
-      const date = parisDate(-i);
-      if (dayNumber(date) < 1) break;
-      const rec = verifiedChallenges ? savedAttempt('day:' + date) : store.days[date];
-      const sum = rec && rec.rounds && rec.rounds.length >= ROUNDS ? rec.rounds.reduce((s, r) => s + r.pts, 0) : null;
-      const li = document.createElement('li');
-      li.innerHTML = '<button type="button">n°' + dayNumber(date) + '<small>' + esc(frenchDate(date)) + ' · ' + (sum == null ? 'à jouer' : fmtInt.format(sum) + ' pts') + '</small></button>';
-      li.querySelector('button').addEventListener('click', () => startDaily(date));
-      list.appendChild(li);
-    }
-    $('archive-details').hidden = !list.children.length;
     $('record').textContent = store.best ? 'Votre record : ' + fmtInt.format(store.best) + ' pts' : '';
     reportStorageRepair();
   }
@@ -471,7 +456,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
 
   // ---------- Démarrage ----------
   function startDaily(date) {
-    if (verifiedChallenges) return beginVerified('day:' + date, { date }, '?jour=' + date);
+    if (verifiedChallenges) return beginVerified('day:' + date, { date }, onTodayPage ? '' : editionUrl(date).search);
     if (!dailyPhotos) return;
     store.days = load()?.days ?? store.days;
     const saved = store.days[date];
@@ -1127,7 +1112,6 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     if (mission) {
       $('mission-photo').src = imageUrl(photo.before, photoWidth());
       $('mission-credit').textContent = archiveCredit(photo);
-      $('mission-app').href = appStationLink(photo);
       $('mission-source').href = photo.source;
     } else if (!photo.unavailable) {
       fillGoMenu($('res-go'), photo);
@@ -1203,10 +1187,6 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     return '1970 · ' + photo.author1970 + ' · Bibliothèque historique de la Ville de Paris'
       + (photo.callNumber ? ' · ' + photo.callNumber : '');
   }
-  function appStationLink(photo) {
-    return 'reprise://station/' + encodeURIComponent(photo.squareId) + '?frame=' + photo.frame;
-  }
-
   /** Les crédits : un résumé lisible fermé, le détail complet ouvert. */
   function renderCredits(photo) {
     const today = photo.author || 'Contributeur anonyme';
@@ -1440,9 +1420,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     $('cta-title').textContent = mission ? 'À vous de refaire cette photo' : 'Refaites une photo de 1970';
     $('cta-text').textContent = mission ? 'Sur place, retrouvez le point de vue dans le ' + photoTitle(mission).toLowerCase()
       + '. Paris GO superpose la photo de 1970 à votre viseur.' : 'Sur place, Paris GO superpose la photo d’archive à votre viseur pour retrouver le même cadrage.';
-    $('cta-link').textContent = mission ? 'Ouvrir cette photo dans Paris GO' : 'Voir le viseur en action';
-    $('cta-link').href = mission ? appStationLink(mission) : '../#app';
-    $('cta-discover').hidden = !mission;
+    $('cta-link').textContent = mission ? 'Découvrir l’application Paris GO' : 'Voir le viseur en action';
   }
 
   // ---------- Partage et défis ----------
@@ -1496,7 +1474,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     const best = scored.length ? Math.min(...scored.map((r) => r.d)) : null;
     const text = head + '\n' + game.rounds.map((r) => EMOJI[tier(r)]).join('') + '  ' + fmtInt.format(total()) + ' / 25 000'
       + (best != null ? '\n📍 au plus près : ' + formatDistance(best).replace(/ /g, ' ') : '');
-    const url = isDaily() ? new URL('?jour=' + game.date, game.verified ? location.href : SITE_URL + 'play/').href
+    const url = isDaily() ? editionUrl(game.date, game.verified ? playUrl : new URL('play/', SITE_URL)).href
       : game.verified ? verifiedChallengeUrl(game.verified.shareId) : challengeUrl(game.photos, game.settings, total());
     shareOrCopy(text, url, 'Score copié, à coller où vous voulez.');
   }
@@ -1855,6 +1833,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   const resultSplit = bindCompare($('compare'), $('range'));
   const viewerSplit = bindCompare($('viewer-compare'), $('viewer-range'));
   function returnToLobby() {
+    if (onTodayPage) return location.assign(playUrl);
     history.replaceState(null, '', location.pathname);
     verifiedInvite = null;
     openLobby();
@@ -1905,7 +1884,6 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     const invite = verifiedInvite.id;
     beginVerified('invite:' + invite, { invite }, new URL(verifiedChallengeUrl(invite)).search);
   });
-  $('daily-card').addEventListener('click', () => startDaily(parisDate()));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && document.body.dataset.state === 'lobby') openLobby();
   });
@@ -2012,6 +1990,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
         store.settings.arr = +sel.options[0].value;
       }
 
+      if (onTodayPage) return startDaily(parisDate());
       if (params.has(INVITE_PARAM)) return openVerified(params.get(INVITE_PARAM));
       if (verifiedChallenges && params.has('partie')) return resumeFree();
       if (params.has('defi')) {
@@ -2029,7 +2008,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
         return;
       }
       const day = params.get('jour');
-      if (params.get('mode') === 'daily') return startDaily(parisDate());
+      if (params.get('mode') === 'daily') return location.replace(todayUrl);
       if (isDailyDate(day ?? '')) return startDaily(day);
       openLobby();
       if (day) setNotice('Cette partie du jour n’est pas disponible.');

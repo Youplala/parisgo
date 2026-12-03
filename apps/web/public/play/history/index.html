@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Retrouvez et jouez à toutes les éditions du défi quotidien de Parisdle.">
+  <meta property="og:title" content="Historique des parties de Parisdle">
+  <meta property="og:description" content="Retrouvez et jouez à toutes les éditions du défi quotidien de Parisdle.">
+  <meta property="og:url" content="https://youplala.github.io/parisgo/play/history/">
+  <meta property="og:image" content="https://youplala.github.io/parisgo/assets/app-icon.png">
+  <link rel="canonical" href="https://youplala.github.io/parisgo/play/history/">
+  <link rel="icon" href="../../assets/app-icon.png">
+  <link rel="stylesheet" href="../game.css?v=quotidien">
+  <link rel="stylesheet" href="history.css">
+  <title>Historique des parties de Parisdle</title>
+</head>
+<body class="history-page">
+  <header class="history-top">
+    <nav class="history-shell" aria-label="Parisdle">
+      <a class="brand" href="../"><img src="../../assets/app-icon.png" alt="" width="34" height="34">Parisdle</a>
+      <a class="ghost compact" href="../today/">Partie du jour</a>
+    </nav>
+  </header>
+
+  <main class="history-shell">
+    <h1>Historique des parties</h1>
+    <p class="history-intro">Pour chaque édition, les cinq photos sont les mêmes pour tout le monde.</p>
+    <div id="editions"></div>
+    <noscript><p>Activez JavaScript pour consulter les éditions.</p></noscript>
+  </main>
+  <script type="module" src="history.mjs"></script>
+</body>
+</html>

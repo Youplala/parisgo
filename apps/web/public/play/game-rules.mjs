@@ -30,6 +30,10 @@ export function dayNumber(date) {
   return (Date.parse(date) - Date.parse(EPOCH)) / DAY + 1;
 }
 
+export function dailyDate(edition) {
+  return new Date(Date.parse(EPOCH) + (edition - 1) * DAY).toISOString().slice(0, 10);
+}
+
 export function isDailyDate(date, today = parisDate()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < EPOCH || date > today || !Number.isFinite(Date.parse(date))) return false;
   return new Date(date).toISOString().startsWith(date);

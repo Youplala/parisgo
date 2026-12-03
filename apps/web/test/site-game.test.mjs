@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { buildGameData, compactImage, publicName } from '../scripts/build-game-data.mjs';
-import { dailyIds, dailyPhotos, dayNumber, isDailyDate, parisDate, parisMidnight } from '../public/play/daily.mjs';
+import { dailyDate, dailyIds, dailyPhotos, dayNumber, isDailyDate, parisDate, parisMidnight } from '../public/play/daily.mjs';
+import { editionUrl, todayUrl } from '../public/play/daily-urls.mjs';
 
 const station = (overrides = {}) => ({
   id: '143',
@@ -84,6 +85,8 @@ test('the Paris day boundary stays correct in winter and on a daylight-saving ch
   assert.equal(new Date(parisMidnight(Date.parse('2026-03-28T23:05:00Z'))).toISOString(), '2026-03-29T22:00:00.000Z');
   assert.equal(new Date(parisMidnight(Date.parse('2026-10-24T22:05:00Z'))).toISOString(), '2026-10-25T23:00:00.000Z');
   assert.equal(dayNumber('2026-11-24'), 1);
+  assert.equal(dailyDate(1), '2026-11-24');
+  assert.equal(dailyDate(dayNumber('2028-02-29')), '2028-02-29');
   assert.equal(isDailyDate('2026-11-31', '2026-12-01'), false);
   assert.equal(isDailyDate('2026-11-23', '2026-12-01'), false);
   assert.equal(isDailyDate('2026-12-02', '2026-12-01'), false);
@@ -103,6 +106,13 @@ test('daily order survives a refreshed catalog, even if a selected photo is with
   assert.deepEqual(refreshed.map(({ id }) => id), originalIds);
   assert.deepEqual(refreshed[1], { id: '229', unavailable: true });
   assert.equal(refreshed[0].before, '242.jpg');
+});
+
+test('the current edition has a clean URL and shared editions remain pinned to their date', () => {
+  assert.ok(todayUrl.pathname.endsWith('/play/today/'));
+  assert.equal(todayUrl.search, '');
+  assert.equal(editionUrl('2026-11-24', 'https://example.net/parisgo/play/').href,
+    'https://example.net/parisgo/play/?jour=2026-11-24');
 });
 
 test('a saved daily round can restore the exact legacy sequence it started with', () => {

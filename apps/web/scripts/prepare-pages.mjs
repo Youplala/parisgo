@@ -1,6 +1,7 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildTodayPage } from './build-today.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const privateFiles = new Set(['play/photos.json', 'play/daily.mjs', 'play/daily-pool.mjs']);
@@ -18,7 +19,11 @@ export async function preparePages(source, target, apiOrigin = '') {
   const api = apiEndpoint(apiOrigin);
   await rm(target, { recursive: true, force: true });
   await mkdir(target, { recursive: true });
-  await cp(source, target, { recursive: true, filter: (file) => !api || !privateFiles.has(relative(source, file).split(sep).join('/')) });
+  await cp(source, target, { recursive: true, filter: (file) => {
+    const path = relative(source, file).split(sep).join('/');
+    return path !== 'play/today/index.html' && (!api || !privateFiles.has(path));
+  } });
+  await buildTodayPage(target);
   if (api) {
     await writeFile(join(target, 'play/challenge-config.mjs'),
       `export const verifiedChallenges = true;\nexport const challengeApi = ${JSON.stringify(api)};\n`);

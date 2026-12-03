@@ -14,6 +14,7 @@ const pages = [
   ['/conditions/', 'conditions/index.html'],
   ['/sources/', 'sources/index.html'],
   ['/play/', 'play/index.html'],
+  ['/play/history/', 'play/history/index.html'],
   ['/daily/', 'daily/index.html'],
 ];
 
@@ -28,8 +29,8 @@ test('publie toutes les pages requises par la fiche App Store', () => {
     assert.match(html, /<meta name="viewport"/);
     assert.match(html, /<title>[^<]+<\/title>/);
     const publicUrl = new URL(route.slice(1), pagesUrl).href;
-    assert.ok(html.includes(`<meta property="og:url" content="${publicUrl}">`), publicUrl);
-    const canonical = route === '/daily/' ? new URL('play/', pagesUrl).href : publicUrl;
+    const canonical = route === '/daily/' ? new URL('play/today/', pagesUrl).href : publicUrl;
+    assert.ok(html.includes(`<meta property="og:url" content="${canonical}">`), publicUrl);
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`), canonical);
   }
 });
@@ -47,7 +48,8 @@ test('résout chaque lien interne vers un fichier du site', () => {
         ? path.join(site, decodeURIComponent(link.slice(pagesUrl.pathname.length)))
         : path.resolve(pageDirectory, decodeURIComponent(link));
       const resolved = link.endsWith('/') ? path.join(candidate, 'index.html') : candidate;
-      assert.ok(fs.existsSync(resolved), `${relativePath}: ${link} ne résout pas vers ${resolved}`);
+      // Le test du build Pages vérifie le document généré à cette adresse.
+      assert.ok(resolved === path.join(site, 'play/today/index.html') || fs.existsSync(resolved), `${relativePath}: ${link} ne résout pas vers ${resolved}`);
     }
   }
 });
@@ -98,9 +100,17 @@ test('les crédits du jeu pointent directement vers la fiche de la photo', () =>
   assert.match(game, /FICHE_URL \+ encodeURIComponent\(photo\.id\)/);
 });
 
+test('les actions de Parisdle vers Paris GO ouvrent la section Application du site', () => {
+  const game = read('public/play/index.html');
+  assert.match(game, /<a class="go" href="\.\.\/#app">Découvrir l’application Paris GO<\/a>/);
+  assert.match(game, /href="\.\.\/#app" id="cta-link"/);
+  assert.doesNotMatch(game + read('public/play/game.js'), /reprise:\/\//);
+  assert.match(read('public/index.html'), /<section class="app" id="app"/);
+});
+
 test('plan du site, robots et partage utilisent les URL publiques', () => {
   const sitemap = read('public/sitemap.xml');
-  for (const [route] of pages) {
+  for (const route of [...pages.map(([route]) => route).filter((route) => route !== '/daily/'), '/play/today/']) {
     assert.ok(sitemap.includes(`<loc>${new URL(route.slice(1), pagesUrl)}</loc>`), route);
   }
   assert.ok(read('public/robots.txt').includes(`Sitemap: ${new URL('sitemap.xml', pagesUrl)}`));
@@ -128,13 +138,13 @@ test('le workflow publie uniquement les fichiers préparés pour le site', () =>
   assert.match(workflow, /actions\/deploy-pages@v\d+/);
 });
 
-test('l’accueil du site et Parisdle partagent la présentation du projet et les conventions de titres', () => {
+test('le site attribue le partenariat à l’application Paris GO et conserve les conventions de titres', () => {
   const landing = read('public/index.html');
   const game = read('public/play/index.html');
   const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;| | /g, ' ').replace(/\s+/g, ' ').trim();
   const footerNotice = (html) => text(/<footer class="footer">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(html)[1]);
-  assert.equal(footerNotice(game), footerNotice(landing), 'la présentation du projet en pied de page doit être identique');
-  assert.match(footerNotice(landing), /En partenariat avec le CAUE de Paris, il accompagne la campagne de l’Observatoire photo participatif des paysages parisiens/);
+  assert.match(footerNotice(landing), /Paris GO est une application.+En partenariat avec le CAUE de Paris, elle accompagne la campagne de l’Observatoire photo participatif des paysages parisiens/);
+  assert.doesNotMatch(game, /\bpartenariat\b/i);
 
   assert.match(landing, /Une aventure collective, gratuite et amateur/);
 
@@ -148,7 +158,6 @@ test('Parisdle regroupe les trois logos et les crédits photographiques dans le 
   const game = read('public/play/index.html');
   const footer = /<footer class="footer">[\s\S]*?<\/footer>/.exec(game)[0];
   const intro = game.slice(0, game.indexOf(footer));
-  assert.match(intro, /<b>CAUE de Paris<\/b> et son <b>Observatoire photo participatif des paysages parisiens<\/b>/);
   assert.doesNotMatch(intro, /assets\/credits\/|collective-list/);
   for (const logo of ['caue-paris', 'observatoire-photo', 'bibliotheques-paris']) {
     assert.ok(footer.includes(`../assets/credits/${logo}.png`));
