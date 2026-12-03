@@ -138,13 +138,13 @@ test('le workflow publie uniquement les fichiers préparés pour le site', () =>
   assert.match(workflow, /actions\/deploy-pages@v\d+/);
 });
 
-test('l’accueil du site et Parisdle partagent la présentation du projet et les conventions de titres', () => {
+test('le site attribue le partenariat à l’application Paris GO et conserve les conventions de titres', () => {
   const landing = read('public/index.html');
   const game = read('public/play/index.html');
   const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;| | /g, ' ').replace(/\s+/g, ' ').trim();
   const footerNotice = (html) => text(/<footer class="footer">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(html)[1]);
-  assert.equal(footerNotice(game), footerNotice(landing), 'la présentation du projet en pied de page doit être identique');
-  assert.match(footerNotice(landing), /En partenariat avec le CAUE de Paris, il accompagne la campagne de l’Observatoire photo participatif des paysages parisiens/);
+  assert.match(footerNotice(landing), /Paris GO est une application.+En partenariat avec le CAUE de Paris, elle accompagne la campagne de l’Observatoire photo participatif des paysages parisiens/);
+  assert.doesNotMatch(game, /\bpartenariat\b/i);
 
   assert.match(landing, /Une aventure collective, gratuite et amateur/);
 
@@ -158,7 +158,6 @@ test('Parisdle regroupe les trois logos et les crédits photographiques dans le 
   const game = read('public/play/index.html');
   const footer = /<footer class="footer">[\s\S]*?<\/footer>/.exec(game)[0];
   const intro = game.slice(0, game.indexOf(footer));
-  assert.match(intro, /<b>CAUE de Paris<\/b> et son <b>Observatoire photo participatif des paysages parisiens<\/b>/);
   assert.doesNotMatch(intro, /assets\/credits\/|collective-list/);
   for (const logo of ['caue-paris', 'observatoire-photo', 'bibliotheques-paris']) {
     assert.ok(footer.includes(`../assets/credits/${logo}.png`));

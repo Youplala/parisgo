@@ -238,8 +238,6 @@ body[data-state="guess"]:not([data-round-review]) .maplibregl-canvas-container {
 .history-link:hover { border-color: var(--go); color: var(--go-dark); }
 .history-link span { color: var(--go); }
 .record { margin: 0; font-family: var(--display); font-size: 15px; color: var(--ink-soft); }
-.partner-line { margin: -4px 0 8px; font: 500 15px/1.4 var(--display); color: var(--ink-soft); text-wrap: pretty; }
-.partner-line b { color: var(--ink); font-weight: 700; }
 
 /* ---------- Partie ---------- */
 .game { position: fixed; inset: var(--top) 0 0 0; }

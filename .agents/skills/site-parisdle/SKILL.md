@@ -50,10 +50,10 @@ guess. See [local development](../../../docs/DEVELOPPEMENT.md#parisdle-protégé
 
 ## Copy facts
 
-- Paris GO is independently published by Élie Brosset. Use the approved website copy about
-  accompanying the Observatoire photo participatif campaign in partnership with the CAUE de Paris.
-  Credit the Bibliothèque historique de la Ville de Paris, a project partner, for the 1970 archive
-  photos. Use approved institution logos and seek explicit consent for any new logo.
+- The Paris GO app is independently published by Élie Brosset. Its partnership with the CAUE de
+  Paris for the Observatoire photo participatif campaign applies to the app. In Parisdle, credit the
+  Bibliothèque historique de la Ville de Paris for the 1970 archive photos and the Observatoire for
+  contemporary photos. Use approved institution logos and seek explicit consent for any new logo.
 - The Observatoire campaign was extended by six months beyond 30 November 2026: never announce an
   end date.
 - iOS and Android are both « bientôt » on the stores.
