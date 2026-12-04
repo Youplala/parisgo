@@ -3,7 +3,7 @@
     "name": "Paris GO",
     "slug": "reprise",
     "description": "Retrouver et reconduire les points de vue historiques de Paris.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "default",
     "icon": "./assets/images/parisgo-app-icon.png",
     "scheme": "reprise",

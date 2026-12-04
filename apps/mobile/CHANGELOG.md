@@ -1,0 +1,13 @@
+# Changelog
+
+## [1.0.1](https://github.com/Youplala/parisgo/compare/v1.0.0...v1.0.1) (2026-12-03)
+
+
+### 🐛 Bug Fixes
+
+* **android:** align the floating tab labels ([#23](https://github.com/Youplala/parisgo/issues/23)) ([475a36d](https://github.com/Youplala/parisgo/commit/475a36dd6ff37e2081afd55f109f22c37536481f8da4e1a3d94c4782c76a47a0))
+* **android:** preserve WorkManager constructors in release builds ([#26](https://github.com/Youplala/parisgo/issues/26)) ([e5802ef](https://github.com/Youplala/parisgo/commit/e5802efcc555c3b42f988e621be661f4612b44579bc9cd8476fd813bd9623a22))
+* **android:** restore the floating tab bar ([#21](https://github.com/Youplala/parisgo/issues/21)) ([2b6dc83](https://github.com/Youplala/parisgo/commit/2b6dc83e8e77e6e99a11143ccd502e505e618f3e46f617280cbce96b31122645))
+* **android:** use the Paris GO package for Google Play ([#25](https://github.com/Youplala/parisgo/issues/25)) ([f802607](https://github.com/Youplala/parisgo/commit/f8026075eaff7f7d665d09181d0d6c6ddde11cb8c6294edc1a996a0cc6f7bef6))
+* **ios:** declare photo library purpose for imports ([#42](https://github.com/Youplala/parisgo/issues/42)) ([d17bf43](https://github.com/Youplala/parisgo/commit/d17bf43f51ac515706913656cd495d12c6f87c83fc16a4a42bb5c7f7043692ab))
+* **submission:** recognize official receipts after WebView redirects ([#39](https://github.com/Youplala/parisgo/issues/39)) ([2845d57](https://github.com/Youplala/parisgo/commit/2845d576b8b54f357dfd9d5b60eef67e8fa414919a2e74885465f1cfcafa47ad))
