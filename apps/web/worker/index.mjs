@@ -232,7 +232,9 @@ export default {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin');
     const crossOrigin = url.pathname.startsWith(BASE) && origin && origin !== url.origin;
-    if (crossOrigin && origin !== env.CLIENT_ORIGIN) return error('origin_not_allowed', 403);
+    if (crossOrigin && origin !== env.CLIENT_ORIGIN && origin !== env.PUBLIC_SITE_ORIGIN) {
+      return error('origin_not_allowed', 403);
+    }
     let response;
     try {
       response = crossOrigin && request.method === 'OPTIONS'

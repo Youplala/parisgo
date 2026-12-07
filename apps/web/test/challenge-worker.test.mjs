@@ -10,7 +10,10 @@ const api = '/api/challenges';
 test('D1 records one score per round and lets a friend play the same photos', async (t) => {
   const { createTestHarness } = await import('wrangler');
   const origin = 'https://youplala.github.io';
-  const server = createTestHarness({ workers: [{ configPath, vars: { CLIENT_ORIGIN: origin } }] });
+  const publicOrigin = 'https://parisdle.eliebrosset.com';
+  const server = createTestHarness({ workers: [{
+    configPath, vars: { CLIENT_ORIGIN: origin, PUBLIC_SITE_ORIGIN: publicOrigin },
+  }] });
   t.after(() => server.close());
   await server.listen();
   const worker = server.getWorker();
@@ -21,12 +24,18 @@ test('D1 records one score per round and lets a friend play the same photos', as
   }
   assert.equal((await server.fetch('/assets/data/vitrine.json')).status, 200);
   assert.equal((await server.fetch(api + '/lobby', { headers: { Origin: 'https://other.example' } })).status, 403);
-  const preflight = await server.fetch(api + '/current/guess', {
-    method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'POST' },
-  });
-  assert.equal(preflight.status, 204);
-  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), origin);
-  assert.match(preflight.headers.get('Access-Control-Allow-Headers'), /Authorization/);
+  for (const allowedOrigin of [origin, publicOrigin]) {
+    const preflight = await server.fetch(api + '/current/guess', {
+      method: 'OPTIONS', headers: { Origin: allowedOrigin, 'Access-Control-Request-Method': 'POST' },
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), allowedOrigin);
+    assert.match(preflight.headers.get('Access-Control-Allow-Headers'), /Authorization/);
+    assert.match(preflight.headers.get('Vary'), /Origin/);
+    const lobby = await server.fetch(api + '/lobby', { headers: { Origin: allowedOrigin } });
+    assert.equal(lobby.status, 200);
+    assert.equal(lobby.headers.get('Access-Control-Allow-Origin'), allowedOrigin);
+  }
 
   async function request(path, { body, token, status = 200 } = {}) {
     const headers = {};

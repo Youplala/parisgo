@@ -62,3 +62,32 @@ jobs:
       - name: Déployer
         id: deployment
         uses: actions/deploy-pages@v5
+
+  deploy-cloudflare:
+    if: vars.CLOUDFLARE_PAGES_ENABLED == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+      - name: Configurer Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Installer les dépendances web verrouillées
+        run: npm ci -w @parisgo/web -w @parisgo/data --include-workspace-root
+      - name: Construire les deux sites publics
+        env:
+          PARISDLE_API_ORIGIN: ${{ vars.PARISDLE_API_ORIGIN }}
+        run: |
+          npm run build:web
+          node apps/web/scripts/prepare-cloudflare-pages.mjs
+      - name: Publier Paris GO et Parisdle
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+        run: |
+          npm exec -w @parisgo/web -- wrangler pages deploy dist/cloudflare/parisgo --project-name=parisgo --branch=main
+          npm exec -w @parisgo/web -- wrangler pages deploy dist/cloudflare/parisdle --project-name=parisdle --branch=main
