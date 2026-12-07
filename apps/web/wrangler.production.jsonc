@@ -9,6 +9,7 @@
   "triggers": { "crons": ["15 3 * * *"] },
   "vars": {
     "CLIENT_ORIGIN": "https://youplala.github.io",
+    "PUBLIC_SITE_ORIGIN": "https://parisdle.eliebrosset.com",
     "PROTECTED_FROM": "2026-12-03"
   },
   "d1_databases": [{
