@@ -24,6 +24,12 @@ Configurer les variables GitHub `CLOUDFLARE_ACCOUNT_ID` et `PARISDLE_API_ORIGIN`
 `CLOUDFLARE_PAGES_API_TOKEN` avec le droit d’écriture Cloudflare Pages sur le compte concerné.
 Activer cet envoi avec la variable `CLOUDFLARE_PAGES_ENABLED=true`.
 
+Le Worker embarque le catalogue des réponses : il le garde en mémoire et ne lit rien de plus à
+chaque partie. Avec `CLOUDFLARE_WORKER_ENABLED=true`, le même workflow le redéploie avant les sites
+lorsque l’empreinte de son catalogue, de son code, de sa configuration ou de ses migrations diffère
+de celle du déploiement en ligne. Le secret `CLOUDFLARE_WORKER_API_TOKEN` porte les droits
+d’écriture Workers Scripts et D1 du compte. Un relevé sans nouvelle photo ne redéploie rien.
+
 Après validation de la notice de confidentialité, activer Web Analytics dans l’onglet Metrics des
 deux projets puis les republier. Vérifier la partie du jour sur le domaine public, les liens entre
 les deux sites et le statut `404` des fichiers `photos.json`, `daily.mjs` et `daily-pool.mjs` à la

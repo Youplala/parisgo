@@ -83,6 +83,9 @@ dans les outils du navigateur. Les archives publiques et les tentatives sur plus
    npm exec -w @parisgo/web -- wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc
    npm exec -w @parisgo/web -- wrangler deploy --config wrangler.production.jsonc
    ```
+   Le workflow Pages exécute ces commandes après chaque relevé ou fusion lorsque l’empreinte du
+   Worker a changé (`apps/web/scripts/api-fingerprint.mjs`). Un déploiement manuel reste possible :
+   le workflow suivant republie alors le Worker avec son empreinte.
 2. Vérifier la réponse de `/api/challenges/lobby` et une prévalidation `OPTIONS` depuis l’origine
    GitHub Pages. Faire valider les mentions de confidentialité et la conservation des données du jeu
    avant d’ouvrir la base au public.

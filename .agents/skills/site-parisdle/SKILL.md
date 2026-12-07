@@ -46,7 +46,9 @@ TimeGuessr's flow; never copy its UI.
 No `console.*` output and no debug globals in shipped site code. The protected site uses the Worker
 when `PARISDLE_API_ORIGIN` is configured. Keep the answer catalog and daily draw out of its static
 assets, deliver the current photo and paid joker crop, and return the location after D1 records the
-guess. See [local development](../../../docs/DEVELOPPEMENT.md#parisdle-protégé-en-local).
+guess. The Worker bundles the catalog and keeps it in memory: `pages.yml` redeploys it only when
+its fingerprint changes (`apps/web/scripts/api-fingerprint.mjs`), never store the catalog where a
+request would have to fetch and parse it (Workers free plan: 10 ms CPU per request). See [local development](../../../docs/DEVELOPPEMENT.md#parisdle-protégé-en-local).
 
 ## Copy facts
 
