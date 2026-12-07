@@ -153,7 +153,10 @@ snapshot. Don't commit the output of `npm run build:web`: the Pages workflow reg
     the GitHub release and queues EAS builds (TestFlight, Play internal track) that wait for the
     owner's approval in the `store` environment;
   - `pages.yml`: installs the workspaces, builds the game data and deploys `apps/web/public/`
-    after web or data-code changes, after each snapshot, or on manual dispatch.
+    after web or data-code changes, after each snapshot, or on manual dispatch. Its Cloudflare job
+    first redeploys the Parisdle Worker when the fingerprint of its bundled catalog, code,
+    configuration or migrations changed (`apps/web/scripts/api-fingerprint.mjs`), then publishes
+    both Cloudflare Pages projects.
 - **GitHub Pages**: deployed by Actions to `https://youplala.github.io/parisgo/` (verified
   2026-12-01: every page and asset answers 200).
 - **Repository settings**: squash merge only (PR title and body), branches deleted on merge,

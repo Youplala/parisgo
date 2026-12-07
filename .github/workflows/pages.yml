@@ -78,12 +78,31 @@ jobs:
           cache: npm
       - name: Installer les dépendances web verrouillées
         run: npm ci -w @parisgo/web -w @parisgo/data --include-workspace-root
-      - name: Construire les deux sites publics
+      - name: Régénérer les données du jeu et de la page d'accueil
+        run: npm run build:web
+      - name: Mettre à jour l'API de Parisdle si son catalogue ou son code a changé
+        # Le Worker embarque le catalogue des réponses : le republier suffit à suivre le relevé, sans
+        # lecture supplémentaire à chaque partie. L'empreinte évite un déploiement quand rien ne bouge.
+        if: vars.CLOUDFLARE_WORKER_ENABLED == 'true'
+        shell: bash
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKER_API_TOKEN }}
+        run: |
+          npx wrangler deploy --config wrangler.production.jsonc --dry-run --outdir dist/worker
+          empreinte=$(node scripts/api-fingerprint.mjs dist/worker/index.js wrangler.production.jsonc worker/migrations/*.sql)
+          en_ligne=$(npx wrangler deployments list --config wrangler.production.jsonc --json | node scripts/api-fingerprint.mjs --deployed)
+          if [ "$empreinte" = "$en_ligne" ]; then
+            echo "API déjà à jour ($empreinte)."
+            exit 0
+          fi
+          npx wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc
+          npx wrangler deploy --config wrangler.production.jsonc --message "empreinte $empreinte"
+      - name: Préparer les deux sites publics
         env:
           PARISDLE_API_ORIGIN: ${{ vars.PARISDLE_API_ORIGIN }}
-        run: |
-          npm run build:web
-          node apps/web/scripts/prepare-cloudflare-pages.mjs
+        run: node apps/web/scripts/prepare-cloudflare-pages.mjs
       - name: Publier Paris GO et Parisdle
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
