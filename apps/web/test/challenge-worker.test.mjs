@@ -148,6 +148,18 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.deepEqual(await request('/' + replay.shareId), { score: 0 });
   assert.deepEqual(await request('/' + state.shareId), { score: total });
 
+  // The protected API must use the same neighbourhood-friendly scale as the browser.
+  for (const [metres, expected] of [[99, 5000], [1000, 3704]]) {
+    const nearby = await request('', { body: { invite: state.shareId }, status: 201 });
+    const nearbyGuess = { lat: first.photo.lat + metres / 6371008.8 * 180 / Math.PI, lon: first.photo.lon };
+    const scored = await request('/current/guess', {
+      token: nearby.token, body: { number: 1, guess: nearbyGuess },
+    });
+    assert.equal(scored.rounds[0].d, metres);
+    assert.equal(scored.rounds[0].pts, expected);
+    assert.equal((await request('/current', { token: nearby.token })).rounds[0].pts, expected);
+  }
+
   const today = parisDate();
   const [daily, again] = await Promise.all([
     request('', { body: { date: today }, status: 201 }),
