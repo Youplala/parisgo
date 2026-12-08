@@ -184,31 +184,26 @@ l’Observatoire et de Google Maps au jour de la soumission.
 Référence technique à confronter à la version native embarquée :
 [déclarations de données du Maps SDK for Android](https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure).
 
-## Éléments restant à fournir
+## Vérifications avant la mise en production
 
-- clé `GOOGLE_MAPS_API_KEY` restreinte à l’identifiant Android et à la signature de production ;
-- captures marketing iPhone et Android aux dimensions stores ;
-- visuel Google Play 1024 × 500 ;
-- confirmation des pays de distribution, de la catégorie et de la tranche d’âge ;
-- saisie des coordonnées de contact de review dans les consoles ;
-- confirmation des droits de contenu : les licences et attributions sont détaillées dans le README.
+- Vérifier la clé Google Maps sur l’application Android signée et installée depuis Google Play.
+- Confirmer les pays de production, les contacts de review et les déclarations du binaire retenu.
+- Documenter les droits d’utilisation des contenus tiers, y compris les usages dans les fiches.
 
 ### Accès à la production Google Play
 
-Le 9 décembre 2026, Play Console indique **0 tâche terminée sur 11** pour la fiche
-`fr.youplala.parisgo` et **0 testeur inscrit en test fermé**. Le bundle 3 est accessible en
-test interne.
+Le 9 décembre 2026, la fiche française de `fr.youplala.parisgo` et le test fermé **Alpha** en
+France sont **en cours d’examen** avec le bundle **1.0.0 (4)**. La fiche comporte deux captures
+Android, une icône 512 × 512 et un visuel 1024 × 500. Le public cible déclaré est adulte et la
+classification du contenu en France est PEGI 3.
 
-1. Renseigner la politique de confidentialité, l’accès à l’application, les annonces, la
-   classification du contenu, le public cible, la sécurité des données et les déclarations
-   sur les applis gouvernementales, les fonctionnalités financières et la santé.
-2. Saisir la catégorie, les coordonnées et la fiche française. Préparer l’icône 512 × 512,
-   le visuel 1024 × 500 et au moins deux captures Android aux dimensions acceptées.
-3. Créer le test fermé avec un bundle incluant le correctif des reçus, choisir les pays du test
-   et partager le lien d’inscription avec les testeurs. Vérifier la carte et les pièces jointes
-   sur un appareil Android avec le build distribué par Play.
-4. Réunir **12 testeurs inscrits sans interruption pendant 14 jours**. Conserver leurs retours et
-   les corrections apportées pour la demande d’accès en production.
+1. Ajouter une liste d’adresses de testeurs Paris GO ou un groupe Google à la piste Alpha.
+   Une fois la piste accessible, transmettre le lien d’inscription. Au moment de l’envoi à
+   Google, **0 testeur** était inscrit.
+2. Vérifier la carte et les pièces jointes sur un appareil Android avec le build distribué par
+   Play. Faire remonter les retours des testeurs par la page d’assistance.
+3. Réunir **12 testeurs inscrits sans interruption pendant 14 jours**. Conserver leurs retours
+   et les corrections apportées pour la demande d’accès en production.
    [Conditions Google Play](https://support.google.com/googleplay/android-developer/answer/14151465?hl=fr).
 
 ## Candidat et validations natives
@@ -217,12 +212,12 @@ test interne.
   **d17bf43** (`production`). Le 9 décembre, le build 19 est sélectionné sur la version App Store
   1.0.0 et figure dans le groupe interne TestFlight `Team (Expo)`.
   [Workflow](https://github.com/Youplala/parisgo/actions/runs/47131690308).
-- **Android** — EAS a produit l’AAB de versionCode **3** le **2 décembre 2026 (UTC)** depuis
-  **facf979** (`production`). Ce workflow a tourné avec l’envoi désactivé. Le 9 décembre, Play
-  Console affiche le bundle 3 comme actif en test interne. Cet AAB précède le correctif des reçus
-  du formulaire
+- **Android** — Le candidat du test fermé est **1.0.0 (4)**, produit par EAS depuis
+  **3cd7fad** (`production`) et importé manuellement dans Play Console le 9 décembre. EAS
+  a terminé la compilation après l’échec de la tentative d’envoi automatique, faute de
+  compte de service Google configuré dans EAS. Le bundle 4 inclut le correctif des reçus
   [#39](https://github.com/Youplala/parisgo/pull/39).
-  [Workflow](https://github.com/Youplala/parisgo/actions/runs/46760984171).
+  [Build EAS](https://expo.dev/accounts/youplala/projects/reprise/builds/554b08f7-af36-47f4-9447-0086c6a376ba).
 
 - [ ] Candidat retenu : version `[VERSION]`, build `[BUILD]`, commit `[SHA]`, profil `[PROFIL]`.
 - [ ] Inventaire du binaire : Expo/React Native, `expo-image-picker`, `expo-document-picker`,
