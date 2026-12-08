@@ -1,8 +1,8 @@
 # Vidéo App Review — à produire sur le candidat retenu
 
-Le dossier historique demande une vidéo sur appareil physique, depuis le lancement de l’app,
-montrant le parcours et ses demandes d’autorisation. Vérifier la demande Apple encore applicable
-dans App Store Connect avant de filmer. Durée indicative : 4 à 6 minutes.
+La demande Apple 2.1, vérifiée le 9 décembre 2026 dans App Store Connect, demande une vidéo
+qui part du lancement de l’app sur un iPhone physique sous le dernier iOS et montre son parcours
+principal. Durée indicative de 4 à 6 minutes.
 
 ## Fiche à renseigner avant de filmer
 

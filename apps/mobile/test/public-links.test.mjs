@@ -34,9 +34,10 @@ test('aucun lien mobile ni document du candidat ne pointe vers l’ancienne base
 
 test('les textes de publication ne promettent plus les anciens repères ni une vidéo déjà faite', async () => {
   for (const path of [
+    'store.config.json',
     '../../docs/PUBLICATION.md', '../../docs/CONFIDENTIALITE.md',
     '../../docs/app-review/REPONSE-APP-STORE-CONNECT.md', '../../docs/app-review/SCRIPT-ENREGISTREMENT.md',
   ]) {
-    assert.doesNotMatch(await read(path), /repères d’inclinaison|tilt guides|motion permission|build (?:11|12)\b|1\.0\.0 \((?:11|12)\)/i, path);
+    assert.doesNotMatch(await read(path), /repères d’inclinaison|tilt guides|motion permission|build (?:11|12)\b|1\.0\.0 \((?:11|12)\)|Reprise est une application/i, path);
   }
 });
