@@ -5,16 +5,17 @@ Connect. Tous les `[CHAMPS]` sont en attente. Ne pas annoncer une vidéo jointe,
 une distribution ou une autorisation sans preuve. Voir [README.md](README.md) et
 [SCRIPT-ENREGISTREMENT.md](SCRIPT-ENREGISTREMENT.md).
 
-Le [dossier App Review](README.md) indique le dernier envoi iOS confirmé par EAS. Renseigner
-ci-dessous le candidat effectivement retenu et les résultats de sa recette. Si l’[issue #11](https://github.com/Youplala/parisgo/issues/11)
-ajoute l’analyse d’audience avant l’App Store, mettre à jour ce modèle et la politique publique.
+La première soumission préparée utilise **1.0.0 (19)**. Le
+[dossier App Review](README.md) retrace l’envoi à Apple et la sélection du build. Mettre à jour la
+référence du binaire si le candidat change. Compléter les champs de recette, de vidéo et de droits
+à partir des résultats observés et des documents disponibles.
 
 ---
 
 Hello,
 
-Please find below the information for Paris GO **[VERSION] ([BUILD])**, commit **[SHA]**.
-Candidate availability in App Store Connect: **[VERIFIED STATUS AND DATE]**.
+Please find below the information for Paris GO **1.0.0 (19)**, commit **d17bf43**.
+Build 19 is selected for App Store version 1.0.0 in App Store Connect.
 
 **1. Screen recording**
 
@@ -41,7 +42,7 @@ and voluntarily contribute to the Observatoire photo participatif des paysages p
 the CAUE de Paris. The code is open source (MIT); photographs retain their own rights.
 
 There is no account, purchase or subscription. Age rating: **[ACTUAL CONSOLE SETTING]**.
-Analytics status for this binary: **[VERIFY; THE CURRENT SOURCE HAS NO ANALYTICS SDK]**.
+This build includes no developer-operated analytics SDK.
 
 **4. Setup and access**
 
@@ -103,7 +104,7 @@ but browsing can be tested elsewhere.
   file storage and add-only media library, react-native-share, react-native-view-shot and
   react-native-webview. Verify versions and permission declarations in the actual binary.
 - The developer runs no user-account or photo-upload backend. No advertising or push service.
-  Analytics for the submitted binary: **[CONFIRMED STATE, CONSISTENT WITH PRIVACY DECLARATIONS]**.
+  The build includes no developer-operated analytics SDK.
 
 **6. Regional differences**
 
@@ -159,6 +160,6 @@ publication; moderation can take days, and uncertain deposits are not automatica
 
 External services: MapKit (iOS), Google Maps (Android), OpenStreetMap tiles, GitHub raw snapshot,
 BHVP public viewer, i0.wp.com and official WebView form. No user-data backend operated by the
-developer. Analytics status **[VERIFY AGAINST THIS BINARY AND ISSUE #11]**.
+developer. This build includes no developer-operated analytics SDK.
 Rights evidence **[ACTUAL DOCUMENTS / STATUS]**; credits and privacy at
 https://youplala.github.io/parisgo/sources/ and https://youplala.github.io/parisgo/confidentialite/.

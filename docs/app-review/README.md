@@ -24,9 +24,10 @@ physique sous le dernier iOS ainsi qu’une réponse dans App Store Connect.
   la date/GPS de l’import séparés du fichier ré-encodé, la copie Photos en ajout uniquement,
   le partage et le formulaire sans dépôt réel. Relever modèle, OS, build et résultat.
 
-Le [gate #11](https://github.com/Youplala/parisgo/issues/11) permet le TestFlight de recette
-avant PostHog ; il bloque encore l’App Store public tant que le raccordement privé demandé
-n’est pas vérifié. Aucun SDK analytique n’est ajouté par ce dossier.
+Le propriétaire a retenu **1.0.0 (19)** pour la première soumission et reporté le raccordement
+[PostHog #11](https://github.com/Youplala/parisgo/issues/11) après la première publication le
+9 décembre 2026. Le groupe externe `caue` affiche encore **1.0.0 (17)**. Pour la vidéo du build
+19, utiliser le groupe interne `Team (Expo)`.
 
 ## Avant la réponse à Apple et la publication
 
