@@ -5,10 +5,9 @@ Connect. Tous les `[CHAMPS]` sont en attente. Ne pas annoncer une vidéo jointe,
 une distribution ou une autorisation sans preuve. Voir [README.md](README.md) et
 [SCRIPT-ENREGISTREMENT.md](SCRIPT-ENREGISTREMENT.md).
 
-Le dernier état EAS fourni, 1.0.0 (17), commit 286795b du 27 novembre 2026, n’est pas la preuve du
-candidat à soumettre ni de sa disponibilité dans le groupe `caue`. Les versions ci-dessous doivent
-être celles du candidat effectivement retenu. Si #29 ajoute l’analyse d’audience avant l’App Store,
-mettre à jour ce modèle et la politique publique.
+Le [dossier App Review](README.md) indique le dernier envoi iOS confirmé par EAS. Renseigner
+ci-dessous le candidat effectivement retenu et les résultats de sa recette. Si l’[issue #11](https://github.com/Youplala/parisgo/issues/11)
+ajoute l’analyse d’audience avant l’App Store, mettre à jour ce modèle et la politique publique.
 
 ---
 
@@ -160,6 +159,6 @@ publication; moderation can take days, and uncertain deposits are not automatica
 
 External services: MapKit (iOS), Google Maps (Android), OpenStreetMap tiles, GitHub raw snapshot,
 BHVP public viewer, i0.wp.com and official WebView form. No user-data backend operated by the
-developer. Analytics status **[VERIFY AGAINST THIS BINARY AND #29]**.
+developer. Analytics status **[VERIFY AGAINST THIS BINARY AND ISSUE #11]**.
 Rights evidence **[ACTUAL DOCUMENTS / STATUS]**; credits and privacy at
 https://youplala.github.io/parisgo/sources/ and https://youplala.github.io/parisgo/confidentialite/.

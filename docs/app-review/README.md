@@ -4,9 +4,12 @@ Préparation actualisée le 30 novembre 2026, en réponse au dossier historique 
 Information Needed ». Les anciennes références de builds et de vidéo ne prouvent pas l’état du
 prochain candidat. Ne coller aucun texte à trous dans App Store Connect.
 
-Dernier état EAS fourni : **1.0.0 (17)** terminé le **27 novembre 2026**, commit **286795b**.
-Cette information n’établit ni la distribution TestFlight ni l’accès du groupe externe `caue`,
-et ne couvre pas les changements intervenus depuis ce commit.
+EAS confirme l’envoi du build iOS **1.0.0 (19)** à App Store Connect le **3 décembre 2026**,
+depuis le commit **d17bf43**, profil `production`. Le 9 décembre, le build 19 est sélectionné pour
+la version 1.0.0 et figure dans le groupe interne TestFlight `Team (Expo)`. L’envoi App Store
+précédent reste en état « Unresolved Issues ». Apple demande une vidéo de l’app sur un iPhone
+physique sous le dernier iOS ainsi qu’une réponse dans App Store Connect.
+[Workflow GitHub Actions](https://github.com/Youplala/parisgo/actions/runs/47131690308).
 
 ## Avant la recette
 

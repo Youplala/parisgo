@@ -193,12 +193,36 @@ Référence technique à confronter à la version native embarquée :
 - saisie des coordonnées de contact de review dans les consoles ;
 - confirmation des droits de contenu : les licences et attributions sont détaillées dans le README.
 
+### Accès à la production Google Play
+
+Le 9 décembre 2026, Play Console indique **0 tâche terminée sur 11** pour la fiche
+`fr.youplala.parisgo` et **0 testeur inscrit en test fermé**. Le bundle 3 est accessible en
+test interne.
+
+1. Renseigner la politique de confidentialité, l’accès à l’application, les annonces, la
+   classification du contenu, le public cible, la sécurité des données et les déclarations
+   sur les applis gouvernementales, les fonctionnalités financières et la santé.
+2. Saisir la catégorie, les coordonnées et la fiche française. Préparer l’icône 512 × 512,
+   le visuel 1024 × 500 et au moins deux captures Android aux dimensions acceptées.
+3. Créer le test fermé avec un bundle incluant le correctif des reçus, choisir les pays du test
+   et partager le lien d’inscription avec les testeurs. Vérifier la carte et les pièces jointes
+   sur un appareil Android avec le build distribué par Play.
+4. Réunir **12 testeurs inscrits sans interruption pendant 14 jours**. Conserver leurs retours et
+   les corrections apportées pour la demande d’accès en production.
+   [Conditions Google Play](https://support.google.com/googleplay/android-developer/answer/14151465?hl=fr).
+
 ## Candidat et validations natives
 
-État connu fourni pour cette préparation : dernier build EAS iOS terminé, **1.0.0 (17)**,
-commit **286795b**, le **27 novembre 2026**. Cela ne prouve ni son upload, ni sa disponibilité
-TestFlight, ni son affectation au groupe externe `caue`. Il ne contient pas nécessairement les
-changements de la pile actuelle ; ce n’est pas le futur candidat validé.
+- **iOS** — EAS a envoyé **1.0.0 (19)** à App Store Connect le **3 décembre 2026** depuis
+  **d17bf43** (`production`). Le 9 décembre, le build 19 est sélectionné sur la version App Store
+  1.0.0 et figure dans le groupe interne TestFlight `Team (Expo)`.
+  [Workflow](https://github.com/Youplala/parisgo/actions/runs/47131690308).
+- **Android** — EAS a produit l’AAB de versionCode **3** le **2 décembre 2026 (UTC)** depuis
+  **facf979** (`production`). Ce workflow a tourné avec l’envoi désactivé. Le 9 décembre, Play
+  Console affiche le bundle 3 comme actif en test interne. Cet AAB précède le correctif des reçus
+  du formulaire
+  [#39](https://github.com/Youplala/parisgo/pull/39).
+  [Workflow](https://github.com/Youplala/parisgo/actions/runs/46760984171).
 
 - [ ] Candidat retenu : version `[VERSION]`, build `[BUILD]`, commit `[SHA]`, profil `[PROFIL]`.
 - [ ] Inventaire du binaire : Expo/React Native, `expo-image-picker`, `expo-document-picker`,
