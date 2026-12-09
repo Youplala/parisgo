@@ -136,6 +136,11 @@ test('le workflow publie uniquement les fichiers préparés pour le site', () =>
   assert.match(workflow, /node apps\/web\/scripts\/prepare-pages\.mjs/);
   assert.match(workflow, /npm run build --workspace @parisgo\/web/);
   assert.match(workflow, /actions\/deploy-pages@v\d+/);
+  // L'artefact est publié par un autre job que celui qui le charge (relances sans doublon).
+  const deployJob = /\n  deploy:\n([\s\S]*?)(?=\n  [\w-]+:\n|$)/.exec(workflow)[1];
+  assert.match(deployJob, /needs: build/);
+  assert.match(deployJob, /actions\/deploy-pages@v\d+/);
+  assert.doesNotMatch(deployJob, /upload-pages-artifact/);
 });
 
 test('le site attribue le partenariat à l’application Paris GO et conserve les conventions de titres', () => {
