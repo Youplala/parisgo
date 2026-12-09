@@ -30,11 +30,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le dépôt
@@ -59,6 +56,16 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/dist/pages
+
+  # Publication dans un job distinct, comme le modèle officiel : l'artefact est alors visible quand
+  # deploy-pages le cherche, et une relance des jobs échoués ne republie pas un second artefact.
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Déployer
         id: deployment
         uses: actions/deploy-pages@v5
