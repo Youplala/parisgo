@@ -1651,7 +1651,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   // ---------- Comparateur ----------
   function showComparison(root, photo, beforeId, afterId, rangeId) {
     const loaded = new Set();
-    let settled = 0;
+    const settled = new Set();
     root.classList.remove('compare-failed', 'compare-only-after', 'compare-only-before');
     root.classList.add('compare-loading');
     const range = $(rangeId);
@@ -1663,23 +1663,34 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
       clearTimeout(img.photoTimer);
       img.hidden = false;
       img.alt = label + ' : ' + photo.place;
-      const settle = (ready) => {
+      const settle = (ready, finished = false) => {
+        if (img.onload !== onLoad || img.onerror !== onError) return;
         clearTimeout(img.photoTimer);
-        img.onload = null;
-        img.onerror = null;
+        // A slow request can still succeed after the loading deadline.
+        if (finished) {
+          img.onload = null;
+          img.onerror = null;
+        }
         if (ready) loaded.add(key);
-        else img.hidden = true;
-        if (++settled !== 2) return;
-        root.classList.remove('compare-loading');
+        else loaded.delete(key);
+        img.hidden = !ready;
+        settled.add(key);
+        if (settled.size !== 2) return;
+        root.classList.remove('compare-loading', 'compare-failed', 'compare-only-after', 'compare-only-before');
         range.disabled = loaded.size !== 2;
-        if (loaded.size === 2) return;
+        if (loaded.size === 2) {
+          status.textContent = '';
+          return;
+        }
         root.classList.add('compare-failed');
         if (loaded.size === 1) root.classList.add(loaded.has('before') ? 'compare-only-before' : 'compare-only-after');
         status.textContent = loaded.size ? 'Une photo est indisponible.' : 'Photos indisponibles pour le moment.';
       };
+      const onLoad = () => settle(true, true);
+      const onError = () => settle(false, true);
       img.photoTimer = setTimeout(() => settle(false), 12000);
-      img.onload = () => settle(true);
-      img.onerror = () => settle(false);
+      img.onload = onLoad;
+      img.onerror = onError;
       img.src = imageUrl(photo[key], photoWidth());
     }
   }
