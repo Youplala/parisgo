@@ -95,7 +95,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   let protectedPhotoUrl;
   let protectedHintRequest;
   let protectedHintUrl;
-  const imageUrl = (path, width) => imagePrefix + path + '?ssl=1&w=' + width;
+  const imageUrl = (path, width) => imagePrefix + path.replace(/^observatoire-photo\.paris\/uploads\//, 'opppp.cartes.xyz/uploads/') + '?ssl=1&w=' + width;
   const photoWidth = () => Math.min(2000, Math.round(Math.max(window.innerWidth * 0.75, 700) * Math.min(window.devicePixelRatio || 1, 2) / 100) * 100);
   function preload(path, width) {
     const img = new Image();

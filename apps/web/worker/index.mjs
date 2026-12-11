@@ -71,7 +71,10 @@ async function relayPhoto(source, crop) {
   // Photon retire les métadonnées et applique l’orientation avant le redimensionnement.
   const params = new URLSearchParams({ ssl: '1', w: crop ? '608' : '1600', strip: 'all' });
   if (crop) params.set('crop', crop);
-  const upstream = await fetch('https://i0.wp.com/' + source + '?' + params, {
+  // The new Observatoire website does not serve the original upload directory.
+  // Use its working upload host instead of relying on old Photon cache entries.
+  const imageSource = source.replace(/^observatoire-photo\.paris\/uploads\//, 'opppp.cartes.xyz/uploads/');
+  const upstream = await fetch('https://i0.wp.com/' + imageSource + '?' + params, {
     redirect: 'manual', signal: AbortSignal.timeout(9000),
   });
   const type = upstream.headers.get('Content-Type')?.split(';')[0];
