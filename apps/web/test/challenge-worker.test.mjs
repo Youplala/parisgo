@@ -66,6 +66,11 @@ test('D1 records one score per round and lets a friend play the same photos', as
   t.mock.method(globalThis, 'fetch', async (input) => {
     upstreamPhoto = new URL(input?.url ?? input);
     if (upstreamRedirect) return Response.redirect('https://example.com/answer.jpg');
+    // The new Observatoire website no longer serves these uploads. Old Photon
+    // cache entries can conceal the 404, so exercise a cold image request.
+    if (upstreamPhoto.pathname.startsWith('/observatoire-photo.paris/')) {
+      return new Response('Remote image not found', { status: 404 });
+    }
     return new Response(new Uint8Array([255, 216, 255, 217]), { headers: {
       'Content-Type': 'image/jpeg', 'Content-Disposition': 'inline; filename="answer.jpg"',
     } });
@@ -115,7 +120,7 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.deepEqual(state, results[0]);
   assert.equal(state.rounds.length, 1);
   const first = state.rounds[0];
-  assert.equal(source, '/' + first.photo.before);
+  assert.equal(source, '/' + first.photo.before.replace(/^observatoire-photo\.paris\//, 'opppp.cartes.xyz/'));
   assert.ok(first.photo.place);
   assert.deepEqual(Object.keys(state.nextPhoto).sort(), nextFields);
   assert.equal(state.nextPhoto.hintCost, 0);
@@ -123,6 +128,12 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.equal(first.pts, Math.max(0, pointsFor(distanceMetres(first.guess, first.photo)) - 500));
 
   for (let number = 2; number <= ROUNDS; number++) {
+    const nextImage = await server.fetch(api + '/current/photo?round=' + number, {
+      headers: { Authorization: 'Bearer ' + host.token },
+    });
+    assert.equal(nextImage.status, 200, 'free-play photo ' + number);
+    assert.equal(nextImage.headers.get('Content-Type'), 'image/jpeg');
+    await nextImage.arrayBuffer();
     state = await request('/current/guess', { token: host.token, body: { number, guess } });
   }
   assert.equal(state.nextPhoto, null);
