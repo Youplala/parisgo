@@ -93,8 +93,8 @@ l’Observatoire photo participatif des paysages parisiens, animée par le CAUE 
 
 ### Notes pour l’équipe de review
 
-Le dossier de préparation App Review (vidéo à produire, questions 2 à 7, brouillons de demandes) est dans
-[`docs/app-review/`](app-review/README.md).
+Le [dossier App Review](app-review/README.md) réunit les consignes de recette et les éléments envoyés
+pour répondre à la demande 2.1 du build 19.
 
 L’application ne nécessite aucun compte. La position est demandée lors d’une action de localisation
 et la caméra à l’ouverture du viseur. Les nouvelles prises sont enregistrées automatiquement dans
@@ -146,7 +146,7 @@ Les photographies de 1970 sont conservées par la Bibliothèque historique de la
 Les données et reprises actuelles proviennent de l’Observatoire photo participatif des paysages
 parisiens, animé par le CAUE de Paris.
 
-## Déclarations de confidentialité à préparer
+## Déclarations de confidentialité des stores
 
 ### App Store Connect
 
@@ -158,10 +158,10 @@ minimum comme collecte facultative par un tiers, pour la fonctionnalité de l’
 - autre contenu utilisateur (légende ou observation) ;
 - coordonnées de contact si le formulaire officiel les demande.
 
-Ces données ne sont pas utilisées pour le suivi publicitaire. Revérifier les champs exacts du site
-de l’Observatoire et les réponses de la console sur le candidat final, y compris l’identité
-facultativement mémorisée et la signature publique. Ce document prépare la saisie ; il n’atteste
-pas que les déclarations ont été enregistrées ou validées par Apple.
+Le 9 décembre 2026, la déclaration publiée dans App Store Connect indiquait le nom, l’adresse
+e-mail, les photos ou vidéos, le contenu utilisateur et la localisation précise. Ces cinq types
+sont déclarés comme liés à l’identité, utilisés pour le fonctionnement et sans suivi publicitaire.
+Revoir cette déclaration si le formulaire, le candidat ou ses flux réseau changent.
 
 ### Google Play Data safety
 
@@ -192,14 +192,14 @@ Référence technique à confronter à la version native embarquée :
 
 ### Accès à la production Google Play
 
-Le 9 décembre 2026, la fiche française de `fr.youplala.parisgo` et le test fermé **Alpha** en
-France sont **en cours d’examen** avec le bundle **1.0.0 (4)**. La fiche comporte deux captures
-Android, une icône 512 × 512 et un visuel 1024 × 500. Le public cible déclaré est adulte et la
-classification du contenu en France est PEGI 3.
+Le test fermé **Alpha** de `fr.youplala.parisgo` a été publié en France le 9 décembre 2026 avec
+le bundle **1.0.0 (4)**. La fiche comporte deux captures Android, une icône 512 × 512 et un visuel
+1024 × 500. Le public cible déclaré est adulte et la classification du contenu en France est PEGI 3.
+La Play Console affichait **0 testeur inscrit** le 12 décembre.
 
-1. Ajouter une liste d’adresses de testeurs Paris GO ou un groupe Google à la piste Alpha.
-   Une fois la piste accessible, transmettre le lien d’inscription. Au moment de l’envoi à
-   Google, **0 testeur** était inscrit.
+1. Ajouter à la piste Alpha les comptes Google des volontaires ou leur groupe Google, puis leur
+   transmettre le [lien d’inscription](https://play.google.com/apps/testing/fr.youplala.parisgo).
+   L’ajout à la liste donne accès au test. Chaque personne doit ensuite s’y inscrire.
 2. Vérifier la carte et les pièces jointes sur un appareil Android avec le build distribué par
    Play. Faire remonter les retours des testeurs par la page d’assistance.
 3. Réunir **12 testeurs inscrits sans interruption pendant 14 jours**. Conserver leurs retours
@@ -219,7 +219,7 @@ classification du contenu en France est PEGI 3.
   [#39](https://github.com/Youplala/parisgo/pull/39).
   [Build EAS](https://expo.dev/accounts/youplala/projects/reprise/builds/554b08f7-af36-47f4-9447-0086c6a376ba).
 
-- [ ] Candidat retenu : version `[VERSION]`, build `[BUILD]`, commit `[SHA]`, profil `[PROFIL]`.
+- [x] Candidats retenus et références de build consignés ci-dessus.
 - [ ] Inventaire du binaire : Expo/React Native, `expo-image-picker`, `expo-document-picker`,
   caméra, ajout Photos, `react-native-share`, `react-native-view-shot`, WebView et carte.
   Le dépôt utilise Expo 58 / React Native 0.88 ; vérifier les versions réellement embarquées.
@@ -234,29 +234,28 @@ classification du contenu en France est PEGI 3.
 - [ ] Android physique : modèle/OS/build `[À RENSEIGNER]`, sélecteur privé, archives BHVP,
   carte Google Maps avec clé restreinte, ajout galerie, partage image + texte et pièces jointes.
 
-Ces cases sont **en attente pour le futur candidat**. Les tests et l’export iOS JavaScript ne
-valident pas les bibliothèques natives ; Expo Go ne remplace pas un development build.
+La [vidéo envoyée pour le build 19](app-review/README.md) montre une partie de la recette iPhone.
+Les cases ouvertes demandent encore une vérification dédiée. Les tests et l’export iOS JavaScript
+ne valident pas les bibliothèques natives ; Expo Go ne remplace pas un development build.
 
 ## Recette TestFlight et publication App Store : gates distincts
 
 | Étape | Conditions restant à vérifier manuellement | Statut de ce dossier |
 | --- | --- | --- |
 | Recette interne du dépôt | Candidat exact autorisé, contrôles natifs ci-dessus, parcours à blanc sans vrai dépôt | En attente ; aucun build ou upload lancé ici |
-| Accès externe `caue` | App Store Connect : traitement/conformité du build, éventuelle Beta App Review, affectation du build, lien public actif, éligibilité appareil/iOS et ouverture effective depuis TestFlight | Non vérifié ; un build EAS fini n’atteste pas l’accès |
-| App Store public | Recette du build 19, vidéo sur iPhone physique, réponse à la demande 2.1, déclarations de confidentialité et droits documentés | En attente |
+| Accès externe `caue` | Vérifier l’installation et la recette du build distribué sur appareil physique | Build 17 seul dans le groupe, zéro testeur au 12 décembre |
+| App Store public | Décision d’Apple et confirmation des usages tiers encore ouverts | Build 19 resoumis le 9 décembre à 19 h 19 ; « Waiting for Review » confirmé le 12 décembre |
 
 La première soumission iOS préparée utilise **1.0.0 (19)**. Le raccordement
 [PostHog #11](https://github.com/Youplala/parisgo/issues/11) est reporté après la première
 publication par décision du 9 décembre 2026. Pour la version qui l’intégrera, réexaminer la
 politique publique et les déclarations des deux stores avant de soumettre son binaire.
 
-La personne qui gère les consoles doit encore vérifier les URL configurées (HTTP **et contenu
-publié**), le groupe `caue`, les captures, contacts, pays/catégorie/âge et la vidéo du candidat.
-Consigner les réponses écrites CAUE/BHVP et les usages couverts (affichage, copie d’archive pour
-le dépôt, partage/export), sans déduire une autorisation d’un partenariat ou d’un mail préparé.
-Les brouillons dans `app-review/` ne prouvent ni un envoi de mail ni des droits acquis.
+Le 9 décembre, App Store Connect affichait une version destinée à la France, trois captures iPhone,
+une publication manuelle et une classification **13+**. Le 12 décembre, les URL publiques de
+confidentialité, d’assistance, de conditions et de sources répondaient HTTP 200. Le contenu de la
+politique déployée correspondait au fichier du dépôt, avec l’information sur l’ouverture du
+formulaire.
 
 Suivi : [Roadmap](https://github.com/users/Youplala/projects/2),
-[alignement publication #12](https://github.com/Youplala/parisgo/issues/12). La mise à jour de
-ces documents ne solde pas #12 : politique publique déployée, contrôle de son contenu et
-déclarations du binaire dans App Store Connect restent à prouver.
+[alignement publication #12](https://github.com/Youplala/parisgo/issues/12).
