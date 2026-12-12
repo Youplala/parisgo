@@ -15,7 +15,7 @@ depuis le commit **d17bf43**, profil `production`. Il figure dans le groupe inte
   relative aux droits des archives a aussi été jointe au fil. Les usages de partage, d’export et
   de promotion restent à confirmer avant publication.
 - Apple a demandé de soumettre un build pour reprendre l’examen. Le build 19 a été resoumis le
-  9 décembre à 19 h 19. App Store Connect affichait **Waiting for Review** le 11 décembre 2026.
+  9 décembre à 19 h 19. App Store Connect affichait **Waiting for Review** le 12 décembre 2026.
 
 La demande 2.1 spécifiait le dernier iOS. La version utilisée figure dans la réponse à Apple.
 Le contrôle des parcours de signalement, d’import et de partage reste distinct de la vidéo envoyée.
@@ -35,7 +35,8 @@ Le contrôle des parcours de signalement, d’import et de partage reste distinc
 
 Le propriétaire a retenu **1.0.0 (19)** pour la première publication et reporté le raccordement
 [PostHog #11](https://github.com/Youplala/parisgo/issues/11) après la première publication le
-9 décembre 2026. Le groupe externe `caue` affichait encore **1.0.0 (17)** le 9 décembre.
+9 décembre 2026. Le groupe externe `caue` contenait uniquement le build **1.0.0 (17)** et zéro
+testeur le 12 décembre. Le build 19 était marqué comme traité dans TestFlight.
 
 ## Pour une prochaine réponse à Apple
 

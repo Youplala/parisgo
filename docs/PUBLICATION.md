@@ -243,8 +243,8 @@ ne valident pas les bibliothèques natives ; Expo Go ne remplace pas un developm
 | Étape | Conditions restant à vérifier manuellement | Statut de ce dossier |
 | --- | --- | --- |
 | Recette interne du dépôt | Candidat exact autorisé, contrôles natifs ci-dessus, parcours à blanc sans vrai dépôt | En attente ; aucun build ou upload lancé ici |
-| Accès externe `caue` | App Store Connect : traitement/conformité du build, éventuelle Beta App Review, affectation du build, lien public actif, éligibilité appareil/iOS et ouverture effective depuis TestFlight | Non vérifié ; un build EAS fini n’atteste pas l’accès |
-| App Store public | Décision d’Apple et confirmation des usages tiers encore ouverts | Build 19 resoumis le 9 décembre à 19 h 19 ; « Waiting for Review » confirmé le 11 décembre |
+| Accès externe `caue` | Vérifier l’installation et la recette du build distribué sur appareil physique | Build 17 seul dans le groupe, zéro testeur au 12 décembre |
+| App Store public | Décision d’Apple et confirmation des usages tiers encore ouverts | Build 19 resoumis le 9 décembre à 19 h 19 ; « Waiting for Review » confirmé le 12 décembre |
 
 La première soumission iOS préparée utilise **1.0.0 (19)**. Le raccordement
 [PostHog #11](https://github.com/Youplala/parisgo/issues/11) est reporté après la première
@@ -255,7 +255,7 @@ Le 9 décembre, App Store Connect affichait une version destinée à la France, 
 une publication manuelle et une classification **13+**. Le 12 décembre, les URL publiques de
 confidentialité, d’assistance, de conditions et de sources répondaient HTTP 200. Le contenu de la
 politique déployée correspondait au fichier du dépôt, avec l’information sur l’ouverture du
-formulaire. L’accès TestFlight externe `caue` reste à vérifier séparément.
+formulaire.
 
 Suivi : [Roadmap](https://github.com/users/Youplala/projects/2),
 [alignement publication #12](https://github.com/Youplala/parisgo/issues/12).
