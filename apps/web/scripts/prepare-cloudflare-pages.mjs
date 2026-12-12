@@ -39,9 +39,11 @@ export async function prepareCloudflarePages(source, target, apiOrigin) {
     ...marketingPages.map((file) => rewrite(parisGo, file, (contents) => rewritePublicUrls(contents)
       .replace(/href="(?:\.\.\/)?play\//g, `href="${parisdleUrl.href}`)
       .replaceAll(`"${legacyUrl.pathname}`, '"/'))),
-    ...['', 'today/'].map((route) => rewrite(parisdle, route + 'index.html', (contents) =>
-      contents.replace(/(<a\b[^>]*\bhref=")\.\.\/(?=["#]|(?:sources|confidentialite|conditions|support)\/)/g,
-        `$1${parisGoUrl.href}`))),
+    ...['', 'today/'].map((route) => rewrite(parisdle, route + 'index.html', (contents) => {
+      const html = contents.replace(/(<a\b[^>]*\bhref=")\.\.\/(?=["#]|(?:sources|confidentialite|conditions|support)\/)/g,
+        `$1${parisGoUrl.href}`);
+      return route === '' ? html.replace('<head>', '<head>\n  <meta name="google-site-verification" content="1MAWPDwhjkJob7DukVqIC_X-Lvl2JVHf2jrKTmrljgk" />') : html;
+    })),
     rewrite(parisdle, '404.html', (contents) => contents.replaceAll(`"${legacyUrl.pathname}`, '"/')
       .replaceAll('href="/support/"', `href="${new URL('support/', parisGoUrl).href}"`)),
     rewrite(parisGo, 'robots.txt', rewritePublicUrls),

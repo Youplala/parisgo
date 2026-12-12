@@ -80,6 +80,11 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.equal(titles.size, routes.length);
   assert.equal(descriptions.size, routes.length);
   const [lobby, today, history, rules] = documents;
+  const verificationSelector = 'meta[name="google-site-verification"]';
+  assert.ok(lobby.querySelector(verificationSelector)?.content);
+  for (const otherPage of [today, history, rules]) {
+    assert.equal(otherPage.querySelector(verificationSelector), null);
+  }
   const [website, gameSchema] = JSON.parse(lobby.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
   assert.equal(website['@type'], 'WebSite');
   assert.equal(website.url, gameUrl);
