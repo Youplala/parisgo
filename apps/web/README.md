@@ -34,3 +34,26 @@ Après validation de la notice de confidentialité, activer Web Analytics dans l
 deux projets puis les republier. Vérifier la partie du jour sur le domaine public, les liens entre
 les deux sites et le statut `404` des fichiers `photos.json`, `daily.mjs` et `daily-pool.mjs` à la
 racine du jeu.
+
+## Référencement de Parisdle
+
+Le [sitemap de Parisdle](https://parisdle.eliebrosset.com/sitemap.xml) contient l’accueil, les
+archives des défis et les règles. `/today/` lance directement le défi et partage la canonique de
+l’accueil, car les deux routes utilisent le même écran. Les liens d’édition, de partie et de défi
+restent accessibles avec leurs paramètres. Les pages du jeu servies par GitHub Pages indiquent
+les mêmes canoniques que Cloudflare Pages.
+
+Pour suivre la publication, ouvrir la propriété `https://parisdle.eliebrosset.com/` dans
+[Google Search Console](https://search.google.com/search-console), soumettre `sitemap.xml` et
+inspecter l’accueil et les règles. Vérifier la canonique choisie par Google après exploration.
+Dans Performance, suivre les clics, les impressions, le CTR et la position moyenne en France
+pour la requête exacte « Parisdle », puis les recherches génériques par page, sur des périodes
+comparables de 28 jours. Consulter séparément les rapports Discover et IA générative dès qu’ils
+sont disponibles et vérifier que la propriété est incluse dans les fonctionnalités d’IA de la
+Recherche. [Aide à l’inspection](https://support.google.com/webmasters/answer/9012289) ·
+[Rapport IA générative](https://support.google.com/webmasters/answer/16984139?hl=fr).
+
+L’alias technique `parisdle.pages.dev` déclare le domaine public comme canonique. Pour faire
+converger aussi les visites directes vers ce domaine, configurer dans Cloudflare une redirection
+permanente de cet alias qui conserve chemin et paramètres.
+[Guide Cloudflare](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/).

@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://youplala.github.io/parisgo/">Site</a> ·
-  <a href="https://youplala.github.io/parisgo/play/">Parisdle</a> ·
+  <a href="https://parisdle.eliebrosset.com/">Parisdle</a> ·
   <a href="CONTRIBUTING.md">Contribuer</a> ·
   <a href="https://github.com/Youplala/parisgo/issues/new/choose">Signaler un problème</a>
 </p>
@@ -49,8 +49,8 @@ animée par le CAUE de Paris : vos photos peuvent y être déposées, en toute t
 - **Dépôt à l'Observatoire** : le formulaire officiel est préparé (position, adresse, photos) ;
   vous gardez la main sur l'identité, l'accord et l'envoi, puis l'app suit la publication.
 - **Partage** d'une carte avant/après prête à publier.
-- **Parisdle**, un jeu quotidien sur le web : retrouver sur la carte où a été prise une photo
-  de 1970.
+- **Parisdle**, le jeu de géographie du Paris de 1970. Retrouvez chaque jour sur la carte
+  les lieux de cinq photos d’archives.
 
 Aucun compte, aucun serveur : les captures restent sur l'appareil, et les données publiques
 sont relues chaque jour depuis ce dépôt.

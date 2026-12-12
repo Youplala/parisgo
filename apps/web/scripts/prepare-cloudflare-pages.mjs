@@ -34,26 +34,22 @@ export async function prepareCloudflarePages(source, target, apiOrigin) {
   await Promise.all(['play', 'daily'].map((path) => rm(join(parisGo, path), { recursive: true, force: true })));
 
   const marketingPages = (await readdir(parisGo, { recursive: true })).filter((file) => file.endsWith('.html'));
-  const gameRoutes = ['', 'today/', 'history/'];
+  const canonicalGameRoutes = ['', 'history/', 'regles/'];
   await Promise.all([
     ...marketingPages.map((file) => rewrite(parisGo, file, (contents) => rewritePublicUrls(contents)
       .replace(/href="(?:\.\.\/)?play\//g, `href="${parisdleUrl.href}`)
       .replaceAll(`"${legacyUrl.pathname}`, '"/'))),
-    ...gameRoutes.map((route) => rewrite(parisdle, route + 'index.html', (contents) => {
-      const html = rewritePublicUrls(contents);
-      if (route === 'history/') return html;
-      return html.replace(/(<a\b[^>]*\bhref=")\.\.\/(?=["#]|(?:sources|confidentialite|conditions|support)\/)/g,
-        `$1${parisGoUrl.href}`);
-    })),
+    ...['', 'today/'].map((route) => rewrite(parisdle, route + 'index.html', (contents) =>
+      contents.replace(/(<a\b[^>]*\bhref=")\.\.\/(?=["#]|(?:sources|confidentialite|conditions|support)\/)/g,
+        `$1${parisGoUrl.href}`))),
     rewrite(parisdle, '404.html', (contents) => contents.replaceAll(`"${legacyUrl.pathname}`, '"/')
       .replaceAll('href="/support/"', `href="${new URL('support/', parisGoUrl).href}"`)),
     rewrite(parisGo, 'robots.txt', rewritePublicUrls),
-    rewrite(parisGo, 'sitemap.xml', (contents) => rewritePublicUrls(contents).replace(/<url><loc>[^<]+<\/loc><\/url>\n?/g,
-      (entry) => entry.includes(parisdleUrl.href) ? '' : entry)),
+    rewrite(parisGo, 'sitemap.xml', rewritePublicUrls),
     writeFile(join(parisdle, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${parisdleUrl}sitemap.xml\n`),
     writeFile(join(parisdle, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'
       + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-      + gameRoutes.map((route) => `  <url><loc>${new URL(route, parisdleUrl)}</loc></url>`).join('\n')
+      + canonicalGameRoutes.map((route) => `  <url><loc>${new URL(route, parisdleUrl)}</loc></url>`).join('\n')
       + '\n</urlset>\n'),
   ]);
 }
