@@ -1,15 +1,24 @@
-# Dossier App Review — prochain candidat Paris GO
-
-Préparation actualisée le 30 novembre 2026, en réponse au dossier historique « Guideline 2.1
-Information Needed ». Les anciennes références de builds et de vidéo ne prouvent pas l’état du
-prochain candidat. Ne coller aucun texte à trous dans App Store Connect.
+# Dossier App Review — Paris GO 1.0.0 (19)
 
 EAS confirme l’envoi du build iOS **1.0.0 (19)** à App Store Connect le **3 décembre 2026**,
-depuis le commit **d17bf43**, profil `production`. Le 9 décembre, le build 19 est sélectionné pour
-la version 1.0.0 et figure dans le groupe interne TestFlight `Team (Expo)`. L’envoi App Store
-précédent reste en état « Unresolved Issues ». Apple demande une vidéo de l’app sur un iPhone
-physique sous le dernier iOS ainsi qu’une réponse dans App Store Connect.
+depuis le commit **d17bf43**, profil `production`. Il figure dans le groupe interne TestFlight
+`Team (Expo)`.
 [Workflow GitHub Actions](https://github.com/Youplala/parisgo/actions/runs/47131690308).
+
+## Échanges avec App Review
+
+- Le 9 décembre, la réponse à la demande 2.1 et la vidéo du build TestFlight 19 ont été envoyées
+  dans le même fil App Review. La vidéo a été tournée sur un iPhone 13 Pro sous iOS 27.0.1.
+  Elle montre le lancement, la prise de vue, l’ajout aux Photos et l’ouverture du formulaire
+  officiel avec les aperçus des pièces jointes. Aucun dépôt fictif n’a été envoyé.
+- Les notes d’examen détaillées ont été enregistrées sur la version 1.0.0. Une pièce justificative
+  relative aux droits des archives a aussi été jointe au fil. Les usages de partage, d’export et
+  de promotion restent à confirmer avant publication.
+- Apple a demandé de soumettre un build pour reprendre l’examen. Le build 19 a été resoumis le
+  9 décembre à 19 h 19. App Store Connect affichait **Waiting for Review** le 11 décembre 2026.
+
+La demande 2.1 spécifiait le dernier iOS. La version utilisée figure dans la réponse à Apple.
+Le contrôle des parcours de signalement, d’import et de partage reste distinct de la vidéo envoyée.
 
 ## Avant la recette
 
@@ -24,12 +33,11 @@ physique sous le dernier iOS ainsi qu’une réponse dans App Store Connect.
   la date/GPS de l’import séparés du fichier ré-encodé, la copie Photos en ajout uniquement,
   le partage et le formulaire sans dépôt réel. Relever modèle, OS, build et résultat.
 
-Le propriétaire a retenu **1.0.0 (19)** pour la première soumission et reporté le raccordement
+Le propriétaire a retenu **1.0.0 (19)** pour la première publication et reporté le raccordement
 [PostHog #11](https://github.com/Youplala/parisgo/issues/11) après la première publication le
-9 décembre 2026. Le groupe externe `caue` affiche encore **1.0.0 (17)**. Pour la vidéo du build
-19, utiliser le groupe interne `Team (Expo)`.
+9 décembre 2026. Le groupe externe `caue` affichait encore **1.0.0 (17)** le 9 décembre.
 
-## Avant la réponse à Apple et la publication
+## Pour une prochaine réponse à Apple
 
 1. Documenter les droits réellement obtenus, leurs dates et les usages couverts. Les fichiers
    [MAIL-CAUE.md](MAIL-CAUE.md) et [MAIL-BHVP.md](MAIL-BHVP.md) sont des **brouillons**,
@@ -44,6 +52,5 @@ Le propriétaire a retenu **1.0.0 (19)** pour la première soumission et report�
    réelle. Vérifier les sept réponses et les déclarations de confidentialité sur le binaire final,
    en tenant compte de tout raccordement analytique intervenu depuis cette préparation.
 
-Les validations du prochain candidat, la vidéo, les vérifications de console et les confirmations
-de droits restent **en attente** dans ce dossier. Aucune soumission, aucun mail ni aucune
-distribution n’est déclenché par ces instructions de préparation.
+Utiliser le modèle de réponse comme aide à la saisie et renseigner les champs avec les résultats
+effectivement observés sur le candidat concerné.
