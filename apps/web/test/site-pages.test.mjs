@@ -7,15 +7,13 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const site = path.join(root, 'public');
 const pagesUrl = new URL('https://youplala.github.io/parisgo/');
+const gameUrl = new URL('https://parisdle.eliebrosset.com/');
 const pages = [
   ['/', 'index.html'],
   ['/support/', 'support/index.html'],
   ['/confidentialite/', 'confidentialite/index.html'],
   ['/conditions/', 'conditions/index.html'],
   ['/sources/', 'sources/index.html'],
-  ['/play/', 'play/index.html'],
-  ['/play/history/', 'play/history/index.html'],
-  ['/daily/', 'daily/index.html'],
 ];
 
 function read(relativePath) {
@@ -29,14 +27,14 @@ test('publie toutes les pages requises par la fiche App Store', () => {
     assert.match(html, /<meta name="viewport"/);
     assert.match(html, /<title>[^<]+<\/title>/);
     const publicUrl = new URL(route.slice(1), pagesUrl).href;
-    const canonical = route === '/daily/' ? new URL('play/today/', pagesUrl).href : publicUrl;
-    assert.ok(html.includes(`<meta property="og:url" content="${canonical}">`), publicUrl);
-    assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`), canonical);
+    assert.ok(html.includes(`<meta property="og:url" content="${publicUrl}">`), publicUrl);
+    assert.ok(html.includes(`<link rel="canonical" href="${publicUrl}">`), publicUrl);
   }
 });
 
 test('résout chaque lien interne vers un fichier du site', () => {
-  for (const relativePath of [...pages.map(([, file]) => file), '404.html']) {
+  for (const relativePath of [...pages.map(([, file]) => file), '404.html', 'daily/index.html',
+    'play/index.html', 'play/history/index.html', 'play/regles/index.html']) {
     const html = read(`public/${relativePath}`);
     const links = [...html.matchAll(/(?:href|src)="([^"#?]+)"/g)]
       .map((match) => match[1])
@@ -110,9 +108,12 @@ test('les actions de Parisdle vers Paris GO ouvrent la section Application du si
 
 test('plan du site, robots et partage utilisent les URL publiques', () => {
   const sitemap = read('public/sitemap.xml');
-  for (const route of [...pages.map(([route]) => route).filter((route) => route !== '/daily/'), '/play/today/']) {
+  for (const [route] of pages) {
     assert.ok(sitemap.includes(`<loc>${new URL(route.slice(1), pagesUrl)}</loc>`), route);
   }
+  assert.doesNotMatch(sitemap, /parisdle\.eliebrosset\.com|\/play\/|\/daily\//);
+  assert.ok(read('public/index.html').includes(`href="${gameUrl}">Jouer à Parisdle</a>`));
+  assert.ok(read('public/daily/index.html').includes(`<link rel="canonical" href="${gameUrl}">`));
   assert.ok(read('public/robots.txt').includes(`Sitemap: ${new URL('sitemap.xml', pagesUrl)}`));
   assert.ok(read('public/play/game.js').includes(pagesUrl.href));
   for (const file of [...pages.map(([, name]) => name), '404.html', 'robots.txt', 'sitemap.xml', 'play/game.js']) {

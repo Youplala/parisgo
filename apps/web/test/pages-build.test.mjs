@@ -4,8 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { parseHTML } from 'linkedom';
 import { prepareCloudflarePages } from '../scripts/prepare-cloudflare-pages.mjs';
 import { preparePages } from '../scripts/prepare-pages.mjs';
+
+const gameUrl = 'https://parisdle.eliebrosset.com/';
 
 test('the connected Pages build ships the existing interface without answer files', async (t) => {
   const source = fileURLToPath(new URL('../public/', import.meta.url));
@@ -22,7 +25,11 @@ test('the connected Pages build ships the existing interface without answer file
   assert.equal(await readFile(join(target, 'play/index.html'), 'utf8'), await readFile(join(source, 'play/index.html'), 'utf8'));
   const today = await readFile(join(target, 'play/today/index.html'), 'utf8');
   assert.match(today, /<base href="\.\.\/">/);
-  assert.match(today, /<link rel="canonical" href="https:\/\/youplala\.github\.io\/parisgo\/play\/today\/">/);
+  assert.ok(today.includes(`<link rel="canonical" href="${gameUrl}">`));
+  const game = parseHTML(await readFile(join(target, 'play/index.html'), 'utf8')).document;
+  assert.equal(game.querySelector('link[rel="canonical"]').href, gameUrl);
+  const guide = parseHTML(await readFile(join(target, 'play/regles/index.html'), 'utf8')).document;
+  assert.equal(guide.querySelector('link[rel="canonical"]').href, gameUrl + 'regles/');
   assert.match(today, /<script type="module" src="game\.js\?v=[^"]+">/);
   await access(join(target, 'play/history/index.html'));
   assert.match(await readFile(join(target, 'play/challenge-config.mjs'), 'utf8'), /https:\/\/parisdle\.example\.net\/api\/challenges/);
@@ -34,7 +41,6 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   const source = fileURLToPath(new URL('../public/', import.meta.url));
   const tmp = await mkdtemp(join(tmpdir(), 'parisdle-cloudflare-'));
   t.after(() => rm(tmp, { recursive: true, force: true }));
-  const gameUrl = 'https://parisdle.eliebrosset.com/';
   const appUrl = 'https://parisgo.eliebrosset.com/';
   const apiOrigin = 'https://parisdle.example.net';
   await assert.rejects(prepareCloudflarePages(source, tmp, ''), /PARISDLE_API_ORIGIN/);
@@ -51,12 +57,50 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   const game = await readFile(join(parisdle, 'index.html'), 'utf8');
   assert.ok(game.includes(`<link rel="canonical" href="${gameUrl}">`));
   assert.ok(game.includes(`href="${appUrl}confidentialite/"`));
-  const today = await readFile(join(parisdle, 'today/index.html'), 'utf8');
-  assert.ok(today.includes(`<link rel="canonical" href="${gameUrl}today/">`));
-  assert.match(today, /<base href="\.\.\/">/);
+  const routes = ['', 'today/', 'history/', 'regles/'];
+  const documents = await Promise.all(routes.map(async (route) =>
+    parseHTML(await readFile(join(parisdle, route, 'index.html'), 'utf8')).document));
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const [index, document] of documents.entries()) {
+    const route = routes[index];
+    const expectedCanonical = route === 'today/' ? gameUrl : gameUrl + route;
+    assert.equal(document.querySelector('link[rel="canonical"]').href, expectedCanonical);
+    assert.equal(document.querySelector('meta[property="og:url"]').content, gameUrl + route);
+    assert.equal(document.querySelector('meta[name="robots"]').content, 'max-image-preview:large');
+    assert.equal(document.querySelector('meta[name="twitter:card"]').content, 'summary_large_image');
+    assert.equal(document.querySelector('meta[property="og:site_name"]').content, 'Parisdle');
+    assert.equal(document.querySelector('meta[property="og:image"]').content, gameUrl + 'parisdle-partage.jpg');
+    titles.add(document.title);
+    descriptions.add(document.querySelector('meta[name="description"]').content);
+    const base = document.querySelector('base')?.getAttribute('href') ?? './';
+    const icon = document.querySelector('link[rel="icon"]').href;
+    assert.equal(new URL(icon, new URL(base, gameUrl + route)).href, gameUrl + 'parisdle-favicon.png');
+  }
+  assert.equal(titles.size, routes.length);
+  assert.equal(descriptions.size, routes.length);
+  const [lobby, today, history, rules] = documents;
+  const [website, gameSchema] = JSON.parse(lobby.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+  assert.equal(website['@type'], 'WebSite');
+  assert.equal(website.url, gameUrl);
+  assert.equal(website.name, 'Parisdle');
+  assert.equal(gameSchema['@type'], 'VideoGame');
+  assert.equal(gameSchema.gamePlatform, 'Navigateur web');
+  assert.equal(gameSchema.offers.price, 0);
+  assert.ok(lobby.querySelector('.load-state a[href="regles/"]'));
+  assert.ok(history.querySelector('a[href="../regles/"]'));
+  assert.ok(rules.querySelector('a[href="../history/"]'));
+  assert.ok(rules.querySelector('main').textContent.includes('Bibliothèque historique de la Ville de Paris'));
+  assert.equal(today.querySelector('script[type="application/ld+json"]'), null);
+  assert.equal(today.querySelector('base').getAttribute('href'), '../');
+  await access(join(parisdle, 'parisdle-favicon.png'));
+  await access(join(parisdle, 'parisdle-partage.jpg'));
   await access(join(parisdle, 'game.js'));
   await access(join(parisdle, 'history/history.mjs'));
   assert.ok((await readFile(join(parisdle, 'challenge-config.mjs'), 'utf8')).includes(`${apiOrigin}/api/challenges`));
-  assert.ok((await readFile(join(parisdle, 'sitemap.xml'), 'utf8')).includes(`${gameUrl}today/`));
+  const sitemap = await readFile(join(parisdle, 'sitemap.xml'), 'utf8');
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]),
+    [gameUrl, gameUrl + 'history/', gameUrl + 'regles/']);
+  assert.ok((await readFile(join(parisdle, 'robots.txt'), 'utf8')).includes(`Sitemap: ${gameUrl}sitemap.xml`));
   assert.ok(!(await readFile(join(parisGo, 'sitemap.xml'), 'utf8')).includes(gameUrl));
 });
