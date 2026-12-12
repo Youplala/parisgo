@@ -20,9 +20,9 @@ Everything published lives in `apps/web/public/`; paths below are relative to it
 - Map: MapLibre GL JS vendored in `play/vendor/` (the only lint exclusion) with OpenFreeMap
   tiles: no API key, no tracking. Use the system fonts Avenir Next Condensed and New York.
   Parisdle's campaign palette lives in `public/play/game.css`.
-- Canonical URLs point to `https://youplala.github.io/parisgo/`; only `404.html` uses absolute
-  `/parisgo/` paths (`apps/web/test/site-pages.test.mjs`). The public URL is declared in App Store Connect
-  and Play Console: changing it means updating the store listings too.
+- Parisdle publishes under `https://parisdle.eliebrosset.com/`. Keep its canonicals, sitemap and
+  entry links on that host. See [référencement de Parisdle](../../../apps/web/README.md#référencement-de-parisdle).
+  The app’s store listings still use `https://youplala.github.io/parisgo/`.
 
 ## Design identity
 
