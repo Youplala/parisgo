@@ -38,9 +38,14 @@
 .rules-top { background: var(--fog); border-bottom: 2px solid var(--black); }
 .rules-shell { width: min(100% - 32px, 960px); margin-inline: auto; }
 .rules-top nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--top); }
-.rules-top .brand { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.05em; }
-.rules-top .brand span { display: inline; }
-.rules :is(em, a:not(.go)), .rules-top .brand span { color: var(--brass); }
+.rules-brand {
+  color: var(--ink);
+  text-decoration: none;
+  font: 800 26px var(--display);
+  letter-spacing: -.05em;
+}
+
+.rules :is(em, a:not(.go)), .rules-brand span { color: var(--brass); }
 
 .rules {
   display: grid;
