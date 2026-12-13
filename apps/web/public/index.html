@@ -16,23 +16,22 @@
   <link rel="icon" href="assets/app-icon.png">
   <link rel="apple-touch-icon" href="assets/app-icon.png">
   <link rel="preconnect" href="https://i0.wp.com">
-  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/site.css?v=projet">
+  <link rel="stylesheet" href="assets/project-header.css?v=projet">
   <title>Paris GO — Refaites la photo de Paris, 1970 ↔ aujourd’hui</title>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-  <header class="nav">
-    <a class="brand" href="./">
+  <header class="project-header">
+    <a class="project-brand" href="./">
       <img src="assets/app-icon.png" alt="" width="34" height="34">
       <span>Paris&nbsp;GO</span>
     </a>
-    <nav aria-label="Navigation principale">
-      <a href="#mission">La mission</a>
-      <a href="#app">L’application</a>
-      <a href="#jeu">Le jeu</a>
+    <nav class="project-nav" aria-label="Navigation principale">
+      <a href="./" aria-current="page">Le projet</a>
+      <a href="play/">Parisdle</a>
     </nav>
-    <a class="go small" href="https://parisdle.eliebrosset.com/">Jouer</a>
   </header>
 
   <main id="contenu">
@@ -53,12 +52,13 @@
       </div>
 
       <figure class="slide">
-        <div class="compare" id="hero-compare">
+        <div class="compare compare-loading" id="hero-compare">
           <img id="hero-before" alt="" decoding="async" draggable="false">
           <div class="after"><img id="hero-after" alt="" decoding="async" draggable="false"></div>
           <div class="handle" aria-hidden="true"><span></span></div>
           <span class="tag tag-before">1970</span>
           <span class="tag tag-after">Aujourd’hui</span>
+          <div class="photo-loader" aria-hidden="true">Chargement des photos…</div>
           <input class="range" id="hero-range" type="range" disabled min="0" max="100" value="50" aria-label="Glisser pour comparer 1970 et aujourd’hui">
         </div>
         <figcaption>
@@ -200,12 +200,13 @@
       <div class="quiz" id="quiz">
         <p class="quiz-k">Échauffement</p>
         <div class="quiz-photo">
-          <div class="compare" id="quiz-compare">
+          <div class="compare compare-loading" id="quiz-compare">
             <img id="quiz-before" alt="Photographie de Paris prise en 1970" decoding="async" draggable="false">
             <div class="after"><img id="quiz-after" alt="" decoding="async" draggable="false"></div>
             <div class="handle" aria-hidden="true"><span></span></div>
             <span class="tag tag-before">1970</span>
             <span class="tag tag-after">Aujourd’hui</span>
+            <div class="photo-loader" aria-hidden="true">Chargement de la photo…</div>
             <input class="range" id="quiz-range" type="range" min="0" max="100" value="100" aria-label="Glisser pour comparer 1970 et aujourd’hui" disabled>
           </div>
         </div>
@@ -233,6 +234,9 @@
       <div>
         <h3>Liens</h3>
         <ul>
+          <li><a href="#mission">La mission</a></li>
+          <li><a href="#app">L’application</a></li>
+          <li><a href="#jeu">Découvrir le jeu</a></li>
           <li><a href="sources/">Sources et crédits</a></li>
           <li><a href="confidentialite/">Confidentialité</a></li>
           <li><a href="conditions/">Conditions d’utilisation</a></li>
@@ -254,10 +258,11 @@
       <div class="after"><img id="landing-viewer-after" alt="" decoding="async" draggable="false"></div>
       <div class="handle" aria-hidden="true"><span></span></div>
       <span class="tag tag-before">1970</span><span class="tag tag-after">Aujourd’hui</span>
+      <div class="photo-loader" role="status">Chargement des photos…</div>
       <input class="range" id="landing-viewer-range" type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer 1970 et aujourd’hui">
     </div>
     <p id="landing-viewer-credit"></p>
   </dialog>
-  <script type="module" src="assets/site.js"></script>
+  <script type="module" src="assets/site.js?v=photos"></script>
 </body>
 </html>

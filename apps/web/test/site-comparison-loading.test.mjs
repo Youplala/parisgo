@@ -16,7 +16,8 @@ function fixture() {
     },
     querySelector: () => status,
   };
-  const elements = { before: {}, after: {}, range: {} };
+  const image = () => ({ removeAttribute() { delete this.src; } });
+  const elements = { before: image(), after: image(), range: {} };
   const timers = new Map();
   let sequence = 0;
   const context = vm.createContext({
@@ -29,7 +30,7 @@ function fixture() {
   vm.runInContext(comparison, context);
   return {
     root, elements, classes, status, timers,
-    start: (suffix = '') => context.showComparison(root, { before: 'before' + suffix, after: 'after' + suffix, place: 'Paris' }, 'before', 'after', 'range'),
+    start: (suffix = '', bounds) => context.showComparison(root, { before: 'before' + suffix, after: 'after' + suffix, place: 'Paris', bounds }, 'before', 'after', 'range'),
     expire: () => { for (const [id, callback] of [...timers]) { if (timers.has(id)) callback(); } },
     load: (key) => {
       const image = elements[key];
@@ -54,6 +55,28 @@ test('comparison reveals successful late photos after the loading deadline', () 
   assert.equal(f.classes.has('compare-loading'), false);
 });
 
+test('switching a loaded comparison hides both old photos while the replacements load', () => {
+  const f = fixture();
+  f.start();
+  f.load('before');
+  f.load('after');
+  assert.equal(f.elements.before.hidden, false);
+  assert.equal(f.elements.after.hidden, false);
+
+  f.start('-new');
+  assert.equal(f.classes.has('compare-loading'), true);
+  assert.equal(f.elements.before.hidden, true);
+  assert.equal(f.elements.after.hidden, true);
+  assert.equal(f.elements.range.disabled, true);
+
+  f.load('before');
+  assert.equal(f.classes.has('compare-loading'), true);
+  assert.equal(f.elements.after.hidden, true);
+  f.load('after');
+  assert.equal(f.classes.has('compare-loading'), false);
+  assert.equal(f.elements.range.disabled, false);
+});
+
 test('events from a previous comparison cannot settle its replacement', () => {
   const f = fixture();
   f.start();
@@ -63,13 +86,30 @@ test('events from a previous comparison cannot settle its replacement', () => {
   staleLoad.forEach((callback) => callback());
   staleTimeout.forEach((callback) => callback());
   assert.equal(f.elements.range.disabled, true);
-  assert.equal(f.elements.before.hidden, false);
-  assert.equal(f.elements.after.hidden, false);
+  assert.equal(f.elements.before.hidden, true);
+  assert.equal(f.elements.after.hidden, true);
   assert.equal(typeof f.elements.before.onload, 'function');
   assert.equal(f.classes.has('compare-loading'), true);
   f.load('before');
   f.load('after');
   assert.equal(f.elements.range.disabled, false);
+});
+
+test('opening a single archive clears both sides of the previous viewer and waits for one photo', () => {
+  const f = fixture();
+  f.start();
+  f.load('before');
+  f.load('after');
+  f.start('-mission', [2.28, 48.82, 2.29, 48.824]);
+  assert.equal(f.elements.before.hidden, true);
+  assert.equal(f.elements.after.hidden, true);
+  assert.equal(f.elements.after.src, undefined);
+  assert.equal(f.timers.size, 1);
+  f.load('before');
+  assert.equal(f.elements.before.hidden, false);
+  assert.equal(f.elements.after.hidden, true);
+  assert.equal(f.classes.has('compare-loading'), false);
+  assert.equal(f.elements.range.disabled, true);
 });
 
 test('one late photo recovers independently without enabling an incomplete comparison', () => {

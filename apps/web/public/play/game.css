@@ -1,7 +1,7 @@
 /* Parisdle — le jeu de Paris GO
    Palette de la campagne de l’Observatoire photo et typographies de Paris GO. */
 
-@import url("../assets/compare.css");
+@import url("../assets/compare.css?v=photos");
 
 :root {
   --ink: #252525;
@@ -82,19 +82,6 @@ body:is([data-state="reveal"], [data-round-review]) :is(.stage, .dock) { display
 .top-mode { margin: 1px 0 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 13.5px var(--display); color: var(--ink-soft); }
 .top-mode:empty { display: none; }
 .top-mode:focus { outline: none; }
-/* Même navigation que l'accueil du site. */
-.top-nav { display: flex; gap: 22px; }
-.top-nav a { text-decoration: none; font: 600 17px var(--display); color: var(--ink); }
-.top-nav a:hover { color: var(--go); }
-.top-nav a[aria-current="page"] { color: var(--go-dark); }
-/* Hors partie, l'en-tête et l'accueil du jeu ont la même largeur que le site. */
-body:is([data-state="lobby"], [data-state="loading"], [data-state="end"]) .top {
-  padding-inline: max(var(--pad), calc((100% - 1180px) / 2));
-}
-/* Accueil du jeu : le titre est déjà dans la page, l'en-tête ne garde que Paris GO. */
-body[data-state="lobby"] .title-block, body[data-state="loading"] .title-block { display: none; }
-body:not([data-state="lobby"]):not([data-state="loading"]) .brand span { display: none; }
-body:is([data-state="guess"], [data-state="reveal"]) .top-nav { display: none; }
 
 /* ---------- Carte (un seul nœud, plusieurs emplacements) ---------- */
 #map { position: absolute; inset: 0; background: var(--fog); }
@@ -285,8 +272,8 @@ body.mono .photo-wrap img { filter: grayscale(1) contrast(1.05); }
 .hint-full .now-strip { background: var(--ink); }
 .hint-full .now-strip img { object-fit: contain; }
 .hint-full #photo { visibility: hidden; }
-.now-strip span {
-  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+.hint-year {
+  position: absolute; transform: translateX(-100%); pointer-events: none; white-space: nowrap;
   padding: 3px 9px; border-radius: 999px; background: var(--go); color: #fff;
   font-family: var(--display); font-weight: 700; font-size: 12px;
 }
@@ -303,13 +290,6 @@ body.mono .photo-wrap img { filter: grayscale(1) contrast(1.05); }
 .blink-veil span { font-size: 18px; font-weight: 500; color: var(--ink-soft); }
 .stage.blinked .blink-veil { display: grid; animation: fade 0.5s ease; }
 @keyframes fade { from { opacity: 0; } }
-.loader {
-  position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
-  border: 3px solid color-mix(in srgb, var(--ink) 12%, transparent); border-top-color: var(--go);
-  animation: spin 0.9s linear infinite; pointer-events: none;
-}
-.stage.loaded .loader, .stage.photo-failed .loader { display: none; }
-@keyframes spin { to { transform: rotate(360deg); } }
 body.nozoom .photo-viewport { touch-action: pan-y; }
 /* Outils sur la photo : une pilule de zoom et un joker, en bas à gauche, au-dessus de l'image. */
 .photo-tools {
@@ -337,7 +317,7 @@ body.nozoom .zoom-tools { display: none; }
   position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 5px 8px 5px 6px;
   border-radius: 14px; text-align: left; transition: transform 0.15s, box-shadow 0.15s;
 }
-.joker::after {
+.joker:has(.joker-price:not([hidden]))::after {
   content: ""; position: absolute; top: 6px; bottom: 6px; right: 56px; border-left: 1.5px dashed var(--archive);
 }
 .joker:hover:not(:disabled) { transform: translateY(-2px) rotate(-0.6deg); }
@@ -453,8 +433,8 @@ body:is([data-state="guess"], [data-state="reveal"]) .hud { display: flex; }
   background: var(--grid), var(--fog);
 }
 .result-media, .result-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
-.result h2:focus, .end h1:focus { outline: none; }
-.result h2 { font-weight: 800; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.02; color: var(--ink); text-wrap: balance; }
+.result h1:focus, .end h1:focus { outline: none; }
+.result h1 { font-weight: 800; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.02; color: var(--ink); text-wrap: balance; }
 .res-headline { margin: 8px 0 0; font-family: var(--display); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.15; }
 .res-headline b { color: var(--go); font-weight: 800; }
 .slot-result { flex: 1; min-height: 200px; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
@@ -667,8 +647,6 @@ kbd { font-family: var(--mono); border: 1px solid var(--archive); border-radius:
   :root { --top: 60px; --pad: 14px; }
   body { overflow: auto; }
   .top { gap: 10px; }
-  .top-nav { display: none; }
-  body:not([data-state="lobby"]):not([data-state="loading"]):not([data-state="end"]) .brand span { display: none; }
   .top-mode { font-size: 13px; }
   .top { gap: 8px; }
   .hud { gap: 6px; font-size: 14px; }
@@ -727,7 +705,7 @@ kbd { font-family: var(--mono); border: 1px solid var(--archive); border-radius:
   .kbd-hint { display: none; }
   .slot-result { min-height: 0; height: 30svh; flex: none; }
   .next { order: 5; }
-  .result h2 { font-size: 26px; }
+  .result h1 { font-size: 26px; }
 
   .end { position: static; grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 14px; }
   .end-left { display: contents; }
@@ -771,6 +749,9 @@ body[data-state="loading"] .load-state { display: block; }
   text-align: center; font-family: var(--display); font-size: 14px;
 }
 :is(.compare-loading, .compare-failed) .compare-status { display: block; }
+.compare-loading .compare-status {
+  width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+}
 .share-fallback { display: block; margin-top: 12px; font-family: var(--display); }
 .share-fallback textarea { display: block; width: 100%; margin-top: 6px; padding: 8px; font: inherit; }
 .resume { display: block; margin: 0 0 8px; }
@@ -805,7 +786,7 @@ body[data-state="loading"] .load-state { display: block; }
     gap: 10px; padding: 8px;
   }
   .result-media, .result-panel { display: flex; gap: 6px; }
-  .result h2 { font-size: 24px; }
+  .result h1 { font-size: 24px; }
   .res-headline { margin-bottom: 6px; font-size: 17px; }
   .slot-result { flex: 1; min-height: 95px; height: auto; }
   .result .compare { flex: 1; min-height: 95px; height: auto; }
@@ -830,7 +811,7 @@ body[data-state="loading"] .load-state { display: block; }
 .footer-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .footer-logos a { display: block; }
 .footer-logos img { display: block; width: auto; height: 44px; max-width: 144px; object-fit: contain; }
-.footer h3 { font: 700 16px var(--display); color: var(--ink); margin-bottom: 10px; }
+.footer h2 { font: 700 16px var(--display); color: var(--ink); margin-bottom: 10px; }
 .footer p { margin: 10px 0 0; }
 .footer p a { color: var(--ink); }
 .footer p b { color: var(--ink); }

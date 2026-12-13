@@ -8,14 +8,14 @@ const html = await readFile(new URL('../public/play/index.html', import.meta.url
 const source = await readFile(new URL('../public/play/game.js', import.meta.url), 'utf8');
 const dockSource = source.slice(source.indexOf('  const DOCK_KEY'), source.indexOf('  new ResizeObserver(layoutPhotoOverlays)'));
 
-function mapDock() {
+function mapDock({ desktop = false } = {}) {
   const { document, window } = parseHTML(html);
   const $ = (id) => document.getElementById(id);
   let mapFocused = false;
   runInNewContext(dockSource, {
     $, document, clearTimeout, setTimeout, mapReady: false, hintSelection: null,
     map: { getCanvas: () => ({ focus: () => { mapFocused = true; } }) },
-    matchMedia: () => ({ matches: true, addEventListener() {} }),
+    matchMedia: (query) => ({ matches: query.startsWith('(min-width') ? desktop : true, addEventListener() {} }),
   });
   const dispatch = (id, type, properties) => {
     const event = new window.Event(type, { bubbles: true });
@@ -47,4 +47,18 @@ test('the map still opens by tapping or activating its button with the keyboard'
     assert.equal(dock.expanded(), true);
     assert.equal(dock.focused(), detail === 0);
   }
+});
+
+test('the side-by-side map expands only when the player asks', () => {
+  const dock = mapDock({ desktop: true });
+  dock.document.body.dataset.state = 'guess';
+  dock.dispatch('dock', 'pointermove', { pointerType: 'mouse', buttons: 0 });
+  assert.equal(dock.expanded(), false);
+  dock.dispatch('dock-expand', 'click');
+  assert.equal(dock.expanded(), true);
+  dock.dispatch('dock', 'pointerleave', { pointerType: 'mouse', buttons: 0 });
+  assert.equal(dock.expanded(), true);
+  dock.dispatch('dock-expand', 'click');
+  assert.equal(dock.expanded(), false);
+  assert.equal(dock.document.getElementById('dock-expand').getAttribute('aria-expanded'), 'false');
 });

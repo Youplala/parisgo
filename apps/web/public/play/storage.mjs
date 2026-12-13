@@ -1,6 +1,6 @@
 import { isDailyDate, ROUNDS } from './game-rules.mjs';
 import { MAX_POINTS } from './scoring.mjs';
-import { isHintRegion } from './hint-region.mjs';
+import { normalizeHintRegion } from './hint-region.mjs?v=bande';
 
 export const STORE_KEY = 'parisgo-jeu-v1';
 export const HINT_PEEK_COST = 500;
@@ -52,13 +52,14 @@ export function normalizeGameStorage(raw, now = Date.now()) {
     const hintCost = recover(source.hintCost, (cost) => [0, HINT_PEEK_COST, HINT_FULL_COST].includes(cost),
       legacyHint ? HINT_PEEK_COST : 0);
     const hintOpen = recover(source.hintOpen, (open) => typeof open === 'boolean', hintCost > 0);
-    const region = recover(source.hintRegion, (value) => value === null || isHintRegion(value), null);
+    const region = normalizeHintRegion(source.hintRegion);
+    if (source.hintRegion != null && !region) repaired = true;
     return {
       guess: position(source.guess),
       hintCost,
       hintOpen: hintCost > 0 && hintOpen,
       stripX: recover(source.stripX, (x) => x === null || inRange(x, 0, 0.76), null),
-      ...(region && hintCost > 0 ? { hintRegion: { x: region.x, y: region.y } } : {}),
+      ...(region && hintCost > 0 ? { hintRegion: region } : {}),
       deadline: recover(source.deadline, (time) => time === null || Number.isSafeInteger(time) && inRange(time, 0, now + 60_000), null),
       blinkEnds: recover(source.blinkEnds, (time) => time === null || Number.isSafeInteger(time) && inRange(time, 0, now + 3000), null),
     };

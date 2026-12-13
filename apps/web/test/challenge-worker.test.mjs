@@ -111,6 +111,30 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.equal(upstreamPhoto.searchParams.get('crop'), '42,28,38,42');
   await retriedHint.arrayBuffer();
 
+  for (const [axis, crop] of [['y', '0,32,100,16'], ['x', '32,0,16,100']]) {
+    const bandGame = await request('', { body: { invite: null }, status: 201 });
+    const invalidBand = await requestHint(bandGame.token, { type: 'band', [axis]: 85 });
+    assert.equal(invalidBand.status, 400);
+    await invalidBand.arrayBuffer();
+    assert.equal((await request('/current', { token: bandGame.token })).nextPhoto.hintCost, 0);
+
+    const band = { type: 'band', [axis]: 32 };
+    const bandHint = await requestHint(bandGame.token, { ...band, h: 100 });
+    assert.equal(bandHint.status, 200);
+    assert.equal(bandHint.headers.get('X-Parisdle-Hint-Cost'), '500');
+    assert.deepEqual(JSON.parse(bandHint.headers.get('X-Parisdle-Hint-Region')), band);
+    assert.equal(upstreamPhoto.searchParams.get('crop'), crop);
+    assert.equal(upstreamPhoto.searchParams.get('w'), '1600');
+    await bandHint.arrayBuffer();
+    const resumedBand = (await request('/current', { token: bandGame.token })).nextPhoto;
+    assert.deepEqual(resumedBand.hintRegion, band);
+    assert.equal(resumedBand.hintCost, 500);
+    const retriedBand = await requestHint(bandGame.token, { type: 'band', [axis === 'x' ? 'y' : 'x']: 84 });
+    assert.equal(retriedBand.status, 200);
+    assert.equal(upstreamPhoto.searchParams.get('crop'), crop);
+    await retriedBand.arrayBuffer();
+  }
+
   const results = await Promise.all([
     request('/current/guess', { token: host.token, body: { number: 1, guess, pts: 999999 } }),
     request('/current/guess', { token: host.token, body: { number: 1, guess: { lat: 48.9, lon: 2.4 } } }),

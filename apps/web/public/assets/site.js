@@ -43,19 +43,26 @@ import { bindCompare, wiggleCompare } from './compare.mjs';
   const heroSet = bindCompare($('hero-compare'), $('hero-range'));
   let heroQueue = [];
   let heroPhoto;
+  const photoLoads = new WeakMap();
   function loadPhoto(id, src, alt) {
     const image = $(id);
+    photoLoads.get(image)?.();
     image.hidden = true;
+    image.removeAttribute('src');
     image.alt = alt;
     return new Promise((resolve) => {
-      const fail = () => {
+      const finish = (ready) => {
         clearTimeout(timeout);
+        photoLoads.delete(image);
         image.onload = null;
         image.onerror = null;
-        resolve(false);
+        image.hidden = !ready;
+        resolve(ready);
       };
+      const fail = () => finish(false);
       const timeout = setTimeout(fail, 12000);
-      image.onload = () => { clearTimeout(timeout); image.hidden = false; resolve(true); };
+      photoLoads.set(image, fail);
+      image.onload = () => finish(true);
       image.onerror = fail;
       image.src = src;
     });
@@ -71,6 +78,8 @@ import { bindCompare, wiggleCompare } from './compare.mjs';
     const range = $('hero-range');
     const next = $('hero-next');
     const caption = $('hero-caption');
+    const compare = $('hero-compare');
+    compare.classList.add('compare-loading');
     range.disabled = true;
     next.disabled = true;
     $('hero-full').disabled = true;
@@ -79,6 +88,7 @@ import { bindCompare, wiggleCompare } from './compare.mjs';
       loadPhoto('hero-before', img(p.before, width()), 'En 1970 : ' + p.place),
       loadPhoto('hero-after', img(p.after, width()), 'Aujourd’hui : ' + p.place),
     ]);
+    compare.classList.remove('compare-loading');
     next.disabled = false;
     if (!before || !after) {
       heroSet(before ? 100 : 0);
@@ -88,20 +98,36 @@ import { bindCompare, wiggleCompare } from './compare.mjs';
     caption.innerHTML = '<b>' + esc(capitalise(p.place || 'Paris')) + '</b><br>' + credit(p);
     range.disabled = false;
     $('hero-full').disabled = false;
-    wiggleCompare($('hero-compare'), heroSet, reducedMotion);
+    wiggleCompare(compare, heroSet, reducedMotion);
   }
   $('hero-next').addEventListener('click', showHero);
   const viewerSplit = bindCompare($('landing-viewer-compare'), $('landing-viewer-range'));
-  $('hero-full').addEventListener('click', () => {
+  let viewerLoad = 0;
+  $('hero-full').addEventListener('click', async () => {
+    const request = ++viewerLoad;
     const viewer = $('landing-viewer');
+    const compare = $('landing-viewer-compare');
+    const range = $('landing-viewer-range');
+    const creditLine = $('landing-viewer-credit');
+    const before = $('hero-before');
+    const after = $('hero-after');
     $('landing-viewer-title').textContent = capitalise(heroPhoto.place || 'Paris');
-    $('landing-viewer-credit').innerHTML = credit(heroPhoto);
-    $('landing-viewer-before').src = $('hero-before').src;
-    $('landing-viewer-before').alt = $('hero-before').alt;
-    $('landing-viewer-after').src = $('hero-after').src;
-    $('landing-viewer-after').alt = $('hero-after').alt;
+    creditLine.innerHTML = credit(heroPhoto);
+    compare.classList.add('compare-loading');
+    range.disabled = true;
     viewerSplit(+$('hero-range').value);
     viewer.showModal();
+    const [beforeReady, afterReady] = await Promise.all([
+      loadPhoto('landing-viewer-before', before.src, before.alt),
+      loadPhoto('landing-viewer-after', after.src, after.alt),
+    ]);
+    if (request !== viewerLoad) return;
+    compare.classList.remove('compare-loading');
+    range.disabled = !beforeReady || !afterReady;
+    if (range.disabled) {
+      viewerSplit(beforeReady ? 100 : 0);
+      creditLine.textContent = 'Le comparatif est incomplet. Réessayez en rouvrant la vue.';
+    }
   });
 
   // ---------- Grille ----------
@@ -224,7 +250,7 @@ import { bindCompare, wiggleCompare } from './compare.mjs';
       if (choices.length === 3) break;
     }
     const cmp = $('quiz-compare');
-    cmp.classList.add('locked');
+    cmp.classList.add('locked', 'compare-loading');
     $('quiz-range').disabled = true;
     quizSet(100);
     $('quiz-credit').textContent = '';
@@ -233,6 +259,7 @@ import { bindCompare, wiggleCompare } from './compare.mjs';
     const box = $('quiz-choices');
     box.innerHTML = '';
     const before = await loadPhoto('quiz-before', img(answer.before, 1000), 'Photographie de Paris prise en 1970');
+    cmp.classList.remove('compare-loading');
     if (!before) {
       $('quiz-q').textContent = 'Cette photo est indisponible. Essayez une autre rue.';
       $('quiz-after-row').hidden = false;
@@ -252,6 +279,7 @@ import { bindCompare, wiggleCompare } from './compare.mjs';
         b.classList.add(ok ? 'right' : 'wrong');
         if (!ok) [...box.children].find((x) => x.dataset.answer)?.classList.add('right');
         const title = ok ? 'Bien vu !' : 'C’était ' + a.street + '.';
+        $('quiz-q').textContent = title + ' Chargement du comparatif…';
         const pairReady = await after;
         $('quiz-q').textContent = title + (pairReady ? ' Glissez pour voir la rue aujourd’hui.' : ' La photo d’aujourd’hui est indisponible.');
         if (pairReady) {
@@ -281,6 +309,8 @@ import { bindCompare, wiggleCompare } from './compare.mjs';
       newQuiz();
     })
     .catch(() => {
+      $('hero-compare').classList.remove('compare-loading');
+      $('quiz-compare').classList.remove('compare-loading');
       $('hero-caption').textContent = 'Le comparatif est temporairement indisponible.';
       $('grid-date').textContent = 'La grille est temporairement indisponible.';
       $('quiz-q').textContent = 'L’échauffement est temporairement indisponible.';

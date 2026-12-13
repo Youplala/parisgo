@@ -2,7 +2,7 @@ import { distanceMetres, isDailyDate, ROUNDS } from '../public/play/game-rules.m
 import { distanceToSquare } from '../public/play/mission.mjs';
 import { MAX_POINTS, pointsFor } from '../public/play/scoring.mjs';
 import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage } from '../public/play/storage.mjs';
-import { hintBounds, isHintRegion } from '../public/play/hint-region.mjs';
+import { hintBounds, normalizeHintRegion } from '../public/play/hint-region.mjs';
 import { freeIds, isContestSquare, lobby, photos, serverDailyIds } from './catalog.mjs';
 
 const BASE = '/api/challenges';
@@ -14,6 +14,7 @@ const observatoirePhoto = /^(observatoire-photo\.paris|opppp\.cartes\.xyz)\/uplo
 const archivePhoto = /^bibliotheques-specialisees\.paris\.fr\/in\/dz\/thumb\/(256|512)\/[a-z\d_/-]+\.jpg$/i;
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const hints = [HINT_PEEK_COST, HINT_FULL_COST];
+const PHOTO_WIDTH = 1600;
 const ATTEMPT_LIFETIME = 30 * 86400000;
 
 function readAttempt(row) {
@@ -65,11 +66,11 @@ async function loadCurrentPhoto(attempt, query) {
   return relayPhoto(photos.get(attempt.ids[number - 1])?.before);
 }
 
-async function relayPhoto(source, crop) {
+async function relayPhoto(source, crop, width = PHOTO_WIDTH) {
   if (!source || !(observatoirePhoto.test(source) || archivePhoto.test(source))) return error('photo_unavailable', 404);
 
   // Photon retire les métadonnées et applique l’orientation avant le redimensionnement.
-  const params = new URLSearchParams({ ssl: '1', w: crop ? '608' : '1600', strip: 'all' });
+  const params = new URLSearchParams({ ssl: '1', w: String(width), strip: 'all' });
   if (crop) params.set('crop', crop);
   // The new Observatoire website does not serve the original upload directory.
   // Use its working upload host instead of relying on old Photon cache entries.
@@ -93,17 +94,21 @@ async function relayPhoto(source, crop) {
 async function unlockHint(request, db, attempt) {
   const body = await requestBody(request);
   const index = attempt.rounds.length;
+  const selectedRegion = normalizeHintRegion(body?.region);
   if (!hints.includes(body?.cost) || body?.number !== index + 1 || index >= ROUNDS
-    || (body.region != null && !isHintRegion(body.region))) return error('invalid_request', 400);
+    || (body.region != null && !selectedRegion)) return error('invalid_request', 400);
   const photo = photos.get(attempt.ids[index]);
   if (!photo?.after || attempt.settings.modes.blink) return error('hint_unavailable', 404);
   for (let tries = 0; tries < 3; tries++) {
     const cost = Math.max(body.cost, attempt.hint_cost);
     const region = attempt.hint_cost ? attempt.hint_region
-      : cost === HINT_PEEK_COST && body.region ? JSON.stringify({ x: body.region.x, y: body.region.y }) : null;
-    const bounds = hintBounds(region && JSON.parse(region), hintOffset(attempt, index));
+      : cost === HINT_PEEK_COST && selectedRegion ? JSON.stringify(selectedRegion) : null;
+    const savedRegion = region && JSON.parse(region);
+    const bounds = hintBounds(savedRegion, hintOffset(attempt, index));
     const crop = cost === HINT_PEEK_COST ? `${bounds.x},${bounds.y},${bounds.w},${bounds.h}` : null;
-    const image = await relayPhoto(photo.after, crop);
+    // Photon recadre l’image après l’avoir redimensionnée.
+    const width = crop && savedRegion?.type !== 'band' ? Math.round(bounds.w / 100 * PHOTO_WIDTH) : PHOTO_WIDTH;
+    const image = await relayPhoto(photo.after, crop, width);
     if (!image.ok) return image;
     // Deux onglets doivent recevoir la même zone lorsque le premier joker est confirmé.
     const result = await db.prepare(`UPDATE challenge_attempts SET hint_cost = ?, hint_region = ?
