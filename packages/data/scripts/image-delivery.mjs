@@ -49,7 +49,9 @@ export function deliveryImageUrl(value) {
     return undefined;
   }
 
-  return `${DELIVERY_ORIGIN}/${upstream.hostname}${IMAGE_PATH_PREFIX}${encodeURIComponent(filename)}?ssl=1`;
+  // L'ancien domaine public ne sert plus les uploads ; garder le CDN validé sur iPhone
+  // mais demander les fichiers à l'hôte actuel, sans changer leur nom.
+  return `${DELIVERY_ORIGIN}/opppp.cartes.xyz${IMAGE_PATH_PREFIX}${encodeURIComponent(filename)}?ssl=1`;
 }
 
 export function deliveryImageUrls(values) {
