@@ -23,6 +23,8 @@ test('the connected Pages build ships the existing interface without answer file
     await assert.rejects(access(join(target, file)), { code: 'ENOENT' });
   }
   assert.equal(await readFile(join(target, 'play/index.html'), 'utf8'), await readFile(join(source, 'play/index.html'), 'utf8'));
+  const landing = parseHTML(await readFile(join(target, 'index.html'), 'utf8')).document;
+  assert.equal(landing.querySelector('.project-nav a:last-child').href, gameUrl);
   const today = await readFile(join(target, 'play/today/index.html'), 'utf8');
   assert.match(today, /<base href="\.\.\/">/);
   assert.ok(today.includes(`<link rel="canonical" href="${gameUrl}">`));
@@ -57,6 +59,21 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   const game = await readFile(join(parisdle, 'index.html'), 'utf8');
   assert.ok(game.includes(`<link rel="canonical" href="${gameUrl}">`));
   assert.ok(game.includes(`href="${appUrl}confidentialite/"`));
+  for (const [html, directory, url, currentPage] of [
+    [home, parisGo, appUrl, 'Le projet'],
+    [game, parisdle, gameUrl, 'Parisdle'],
+  ]) {
+    const { document } = parseHTML(html);
+    const header = document.querySelector('.project-header');
+    const links = [...header.querySelectorAll('.project-nav a')];
+    assert.deepEqual(links.map((link) => [link.textContent, new URL(link.getAttribute('href'), url).href]), [
+      ['Le projet', appUrl],
+      ['Parisdle', gameUrl],
+    ]);
+    assert.deepEqual(links.filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent), [currentPage]);
+    assert.equal(new URL(header.querySelector('.project-brand').getAttribute('href'), url).href, appUrl);
+    await access(join(directory, 'assets/project-header.css'));
+  }
   const routes = ['', 'today/', 'history/', 'regles/'];
   const documents = await Promise.all(routes.map(async (route) =>
     parseHTML(await readFile(join(parisdle, route, 'index.html'), 'utf8')).document));

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F4F1EC">
+  <meta name="theme-color" content="#14162e">
   <meta name="description" content="Parisdle est un jeu gratuit de géographie sur Paris. Chaque jour, retrouvez sur la carte les lieux de cinq photos prises en 1970.">
   <meta name="robots" content="max-image-preview:large">
   <meta property="og:title" content="Parisdle – Le jeu de géographie du Paris de 1970">
@@ -23,7 +23,9 @@
   <link rel="preconnect" href="https://i0.wp.com">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="game.css?v=quotidien">
+  <link rel="stylesheet" href="game.css?v=projet">
+  <link rel="stylesheet" href="arcade.css?v=projet">
+  <link rel="stylesheet" href="../assets/project-header.css?v=projet">
   <title>Parisdle – Le jeu de géographie du Paris de 1970</title>
   <script type="application/ld+json">
   {
@@ -59,14 +61,24 @@
   </script>
 </head>
 <body data-state="loading">
+  <a class="skip-link" href="#game-main">Aller au jeu</a>
+  <header class="project-header">
+    <a class="project-brand" href="../">
+      <img src="../assets/app-icon.png" alt="" width="34" height="34">
+      <span>Paris&nbsp;GO</span>
+    </a>
+    <nav class="project-nav" aria-label="Navigation principale">
+      <a href="../">Le projet</a>
+      <a href="./" aria-current="page">Parisdle</a>
+    </nav>
+  </header>
   <header class="top">
     <div class="top-left">
-      <a class="brand" href="../" aria-label="Paris GO, accueil">
-        <img src="../assets/app-icon.png" alt="" width="34" height="34">
-        <span>Paris&nbsp;GO</span>
-      </a>
       <div class="title-block">
-        <button class="game-name" id="home-btn" type="button" aria-label="Parisdle, accueil du jeu" disabled>Parisdle</button>
+        <button class="game-name" id="home-btn" type="button" aria-label="Parisdle, accueil du jeu" disabled>
+          <img class="game-logo" src="parisdle-favicon.png?v=viseur" alt="" width="42" height="42">
+          <span>Paris<span class="logo-tail">dle</span></span>
+        </button>
         <p class="top-mode" id="mode-label" tabindex="-1"></p>
       </div>
     </div>
@@ -82,15 +94,19 @@
     </nav>
     <div class="top-right">
       <p class="hud hud-timer" id="hud-timer-wrap" role="timer" hidden><b id="hud-timer">60</b> <span>s</span></p>
-      <p class="hud hud-score"><b id="hud-score">0</b> <span>pts</span></p>
-      <nav class="top-nav" aria-label="Navigation principale">
-        <a href="../#mission">La mission</a>
-        <a href="../#app">L’application</a>
-        <a href="../#jeu" aria-current="page">Le jeu</a>
-      </nav>
+      <p class="hud hud-score" id="hud-score-wrap"><b id="hud-score">0</b> <span>pts</span></p>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Son" aria-pressed="true" hidden>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4Z"/>
+          <path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+          <path class="sound-cross" d="m16 9 5 6m0-6-5 6"/>
+        </svg>
+        <span>Son</span>
+      </button>
     </div>
   </header>
 
+  <main id="game-main" tabindex="-1">
   <div class="load-state" id="load-state">
     <p class="load-intro">Parisdle est un jeu gratuit de géographie sur Paris. Chaque jour, retrouvez sur la carte les lieux de cinq photos prises en 1970.</p>
     <p id="load-message" role="status">Chargement de Parisdle…</p>
@@ -102,11 +118,13 @@
   <!-- ============ Accueil du jeu ============ -->
   <section class="lobby" id="lobby" aria-labelledby="lobby-title">
     <figure class="lobby-slider">
+      <div class="cabinet-head"><p>Paris avant / après</p></div>
       <div class="compare" id="lobby-compare">
         <img id="lob-before" alt="" decoding="async" draggable="false">
         <div class="after"><img id="lob-after" alt="" decoding="async" draggable="false"></div>
         <div class="handle" aria-hidden="true"><span></span></div>
         <p class="compare-status" role="status"></p>
+        <div class="photo-loader" aria-hidden="true">Chargement des photos…</div>
         <span class="tag tag-before">1970</span>
         <span class="tag tag-after">Aujourd’hui</span>
         <input class="range" id="lob-range" type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer 1970 et aujourd’hui">
@@ -119,7 +137,10 @@
 
     <div class="lobby-copy">
       <div class="lobby-heading">
-        <h1 id="lobby-title">Parisdle</h1>
+        <h1 class="lobby-wordmark" id="lobby-title">
+          <img src="parisdle-favicon.png?v=viseur" alt="" width="88" height="88">
+          <span>Paris<span class="logo-tail">dle</span></span>
+        </h1>
         <p class="lobby-number"><span class="sr">Partie du jour numéro </span><span aria-hidden="true">#</span><span id="lobby-number"></span></p>
       </div>
       <p class="lead">Chaque jour, cinq photos de Paris prises en 1970 à situer sur la carte. Retrouvez le point de vue du photographe, puis comparez la rue avec aujourd’hui.</p>
@@ -174,7 +195,9 @@
         </details>
       </details>
 
-      <a class="history-link" href="history/">Historique des parties <span aria-hidden="true">→</span></a>
+      <div class="lobby-utilities" id="lobby-utilities">
+        <a class="history-link" href="history/">Historique des parties <span aria-hidden="true">→</span></a>
+      </div>
 
       <p class="record" id="record"></p>
     </div>
@@ -186,7 +209,7 @@
           <p>Parisdle est un jeu gratuit, amateur et open source.</p>
         </div>
         <div>
-          <h3>Images et crédits</h3>
+          <h2>Images et crédits</h2>
           <div class="footer-logos">
             <a href="https://www.caue75.fr/"><img loading="lazy" decoding="async" src="../assets/credits/caue-paris.png" alt="Ville de Paris et CAUE de Paris" width="800" height="324"></a>
             <a href="https://observatoire-photo.paris/"><img loading="lazy" decoding="async" src="../assets/credits/observatoire-photo.png" alt="Observatoire photo participatif des paysages parisiens" width="869" height="600"></a>
@@ -196,7 +219,7 @@
           <p>Les photos d’aujourd’hui viennent de l’Observatoire photo participatif.</p>
         </div>
         <div>
-          <h3>Liens</h3>
+          <h2>Liens</h2>
           <ul>
             <li><a href="regles/">Règles du jeu</a></li>
             <li><a href="../sources/">Sources et crédits</a></li>
@@ -214,19 +237,46 @@
 
   <!-- ============ Partie ============ -->
   <section class="game" id="game" aria-label="Partie en cours">
+    <header class="game-briefing">
+      <div>
+        <h1>Où est-ce<span> ?</span></h1>
+        <p>Retrouvez le point de vue du photographe sur le plan de Paris.</p>
+      </div>
+      <details class="keyboard-help">
+        <summary>Raccourcis clavier</summary>
+        <dl>
+          <div><dt><kbd>P</kbd></dt><dd>Aller au plan</dd></div>
+          <div><dt><kbd>I</kbd></dt><dd>Utiliser le joker</dd></div>
+          <div><dt><kbd>Espace</kbd></dt><dd>Poser le repère au centre du plan quand il a le focus</dd></div>
+          <div><dt><kbd>Entrée</kbd></dt><dd>Valider ou passer à la manche suivante</dd></div>
+          <div><dt><kbd>Échap</kbd></dt><dd>Revenir à la vue normale ou à la manche en cours</dd></div>
+        </dl>
+        <label><input id="letter-shortcuts" type="checkbox" checked> Activer les touches P et I</label>
+      </details>
+    </header>
     <div class="stage" id="stage">
+      <div class="cabinet-head">
+        <h2 id="photo-dialog-title">À la loupe</h2>
+        <div class="zoom-tools" id="zoom-tools" role="group" aria-label="Zoom sur la photo">
+          <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
+          <button type="button" id="zoom-reset" class="zoom-level" aria-label="1× · Recadrer la photo" title="Recadrer"><span id="zoom-level">1×</span></button>
+          <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
+        </div>
+        <button class="ghost compact" id="photo-enlarge" type="button" aria-label="Agrandir la photo" aria-haspopup="dialog" aria-controls="photo-dialog" disabled>Agrandir</button>
+        <button class="ghost compact" id="photo-close" type="button" hidden>Fermer</button>
+      </div>
       <div class="photo-viewport" id="photo-viewport" tabindex="0" role="region" aria-label="Photo de 1970. Après avoir zoomé, les flèches déplacent la photo.">
         <div class="photo-wrap" id="photo-wrap">
-          <img id="photo" alt="Photographie de Paris prise en 1970 : retrouvez où elle a été prise" decoding="async" draggable="false">
+          <img id="photo" alt="Photographie de Paris prise en 1970 : retrouvez où elle a été prise" decoding="async" draggable="false" hidden>
           <div class="hint-frame" id="hint-frame" aria-hidden="true" hidden></div>
           <div class="now-strip" id="now-strip" hidden>
             <img id="now-img" alt="La rue photographiée aujourd’hui" decoding="async" draggable="false">
-            <span id="hint-year">Aujourd’hui · aperçu</span>
           </div>
-          <p class="mount" id="mount" aria-hidden="true"><span id="mount-n">N° 1</span><span id="mount-era">Paris · 1970</span><span>24×36</span></p>
+          <span class="hint-year" id="hint-year" hidden>Aujourd’hui</span>
+          <p class="mount" id="mount" aria-hidden="true"><span id="mount-n">N° 1</span><span id="mount-era">Paris · 1970</span></p>
         </div>
         <div class="blink-veil" id="blink-veil"><p>La photo s’est effacée.<br><span>Fiez-vous à votre mémoire.</span></p></div>
-        <div class="loader" id="loader" aria-hidden="true"></div>
+        <div class="photo-loader" aria-hidden="true">Chargement de la photo…</div>
         <div class="photo-error notice" id="photo-error" hidden>
           <p id="photo-error-message" role="status"></p>
           <button class="ghost" id="photo-retry" type="button">Réessayer</button>
@@ -234,18 +284,13 @@
         </div>
       </div>
       <div class="photo-tools">
-        <div class="zoom-tools" id="zoom-tools" role="group" aria-label="Zoom sur la photo">
-          <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
-          <button type="button" id="zoom-reset" class="zoom-level" aria-label="Recadrer la photo" title="Recadrer"><span id="zoom-level">1×</span></button>
-          <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
-        </div>
         <button class="joker" id="hint-btn" type="button" aria-controls="now-strip hint-frame" aria-expanded="false">
           <span class="joker-icon" aria-hidden="true"></span>
-          <span class="joker-text"><small>Joker</small><span id="hint-label">Un bout d’aujourd’hui</span></span>
+          <span class="joker-text"><small>Joker</small><span id="hint-label">Bande d’aujourd’hui</span></span>
           <span class="joker-price" id="hint-price">−500</span>
         </button>
         <button class="joker joker-full" id="hint-full-btn" type="button" aria-controls="now-strip" aria-label="Voir la photo entière pour 500 points de plus" hidden>
-          <span class="joker-text"><small>Encore</small><span>Photo entière</span></span>
+          <span class="joker-text">Photo entière</span>
           <span class="joker-price">−500</span>
         </button>
         <p class="hint-text" id="hint-text" role="status" hidden></p>
@@ -258,6 +303,7 @@
       <div class="dock-head">
         <p id="dock-title">Plan de Paris</p>
         <div class="dock-tools">
+          <button class="dock-btn" id="dock-expand" type="button" aria-expanded="false" aria-controls="slot-dock">Agrandir</button>
           <button class="dock-btn" id="dock-pin" type="button" aria-pressed="false" title="Garder le plan agrandi">Épingler</button>
           <button class="dock-btn" id="dock-toggle" type="button" aria-expanded="false" aria-controls="dock">Voir la photo</button>
         </div>
@@ -285,6 +331,7 @@
             <div class="after"><img id="cmp-after" alt="" decoding="async" draggable="false"></div>
             <div class="handle" aria-hidden="true"><span></span></div>
             <p class="compare-status" role="status"></p>
+            <div class="photo-loader" aria-hidden="true">Chargement des photos…</div>
             <span class="tag tag-before">1970</span>
             <span class="tag tag-after">Aujourd’hui</span>
             <input class="range" id="range" type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer 1970 et aujourd’hui">
@@ -292,8 +339,10 @@
           <button class="ghost compact" id="res-full" type="button" aria-label="Agrandir la comparaison"><span aria-hidden="true">⤢</span> Agrandir</button>
         </div>
         <figure class="mission-reveal" id="mission-reveal" hidden>
-          <div class="mission-image"><img id="mission-photo" alt="La photo de 1970 à refaire">
+          <div class="mission-image compare" id="mission-compare"><img id="mission-photo" alt="La photo de 1970 à refaire" decoding="async">
             <span class="tag tag-before">1970</span>
+            <p class="compare-status" role="status"></p>
+            <div class="photo-loader" aria-hidden="true">Chargement de la photo…</div>
           </div>
           <figcaption class="mission-invite">
             <div>
@@ -314,7 +363,7 @@
             <p class="kicker" id="res-kicker"></p>
             <span class="stamp" id="sc-stamp"></span>
           </div>
-          <h2 id="res-place" tabindex="-1"></h2>
+          <h1 id="res-place" tabindex="-1"></h1>
           <p class="res-headline" id="res-headline"></p>
         </div>
         <div class="scores">
@@ -397,7 +446,9 @@
       </article>
     </div>
   </section>
+  </main>
 
+  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-dialog-title"></dialog>
   <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
     <div class="viewer-head">
       <h2 id="viewer-title">1970 / aujourd’hui</h2>
@@ -408,6 +459,7 @@
       <div class="after"><img id="viewer-after" alt="" decoding="async" draggable="false"></div>
       <div class="handle" aria-hidden="true"><span></span></div>
       <p class="compare-status" role="status"></p>
+      <div class="photo-loader" aria-hidden="true">Chargement de la vue…</div>
       <span class="tag tag-before">1970</span>
       <span class="tag tag-after">Aujourd’hui</span>
       <input class="range" id="viewer-range" type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer 1970 et aujourd’hui">
@@ -418,6 +470,6 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="vendor/maplibre-gl.js"></script>
-  <script type="module" src="game.js?v=quotidien"></script>
+  <script type="module" src="game.js?v=projet"></script>
 </body>
 </html>

@@ -29,3 +29,51 @@
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0;
   cursor: ew-resize; -webkit-appearance: none; appearance: none;
 }
+
+/* La plaque couvre la surface réservée à l’image pendant son remplacement. */
+.photo-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  color: #faf6ee;
+  text-align: center;
+  font: 700 14px/1.35 var(--display);
+  background:
+    radial-gradient(#ffffff15 1px, transparent 1px) 0 0 / 16px 16px,
+    radial-gradient(ellipse at center, var(--paris-loader-bg, #173349), var(--black));
+  pointer-events: none;
+}
+.compare-loading > .photo-loader,
+.stage:not(.loaded, .photo-failed) .photo-loader { display: grid; }
+.photo-loader::before {
+  content: "";
+  width: 42px;
+  height: 42px;
+  border: 2px solid #ffffff36;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #0007;
+  background:
+    linear-gradient(var(--brass) 0 0) 7px 7px / 7px 2px,
+    linear-gradient(var(--brass) 0 0) 7px 7px / 2px 7px,
+    linear-gradient(var(--brass) 0 0) calc(100% - 7px) 7px / 7px 2px,
+    linear-gradient(var(--brass) 0 0) calc(100% - 7px) 7px / 2px 7px,
+    linear-gradient(var(--brass) 0 0) 7px calc(100% - 7px) / 7px 2px,
+    linear-gradient(var(--brass) 0 0) 7px calc(100% - 7px) / 2px 7px,
+    linear-gradient(var(--brass) 0 0) calc(100% - 7px) calc(100% - 7px) / 7px 2px,
+    linear-gradient(var(--brass) 0 0) calc(100% - 7px) calc(100% - 7px) / 2px 7px,
+    radial-gradient(circle, var(--brass) 0 3px, transparent 4px);
+  background-repeat: no-repeat;
+  animation: photo-focus 1.4s ease-in-out infinite alternate;
+}
+@keyframes photo-focus {
+  from { opacity: .58; transform: scale(.93); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-loader::before { animation: none; }
+}

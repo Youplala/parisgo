@@ -89,3 +89,13 @@ test('old paid previews migrate and a hidden full reveal retains its cost after 
   assert.equal(restored.data.days[day].progress.hintCost, 1000);
   assert.equal(restored.data.days[day].progress.hintOpen, false);
 });
+
+test('a saved paid preview restores either band orientation or the original rectangle', () => {
+  for (const hintRegion of [{ type: 'band', y: 84 }, { type: 'band', x: 30 }, { x: 42, y: 28 }]) {
+    const saved = { days: { [day]: { ...game, progress: { hintCost: 500, hintRegion } } } };
+    const result = normalizeGameStorage(saved, 0);
+    assert.equal(result.repaired, false);
+    assert.deepEqual(result.data.days[day].progress.hintRegion, hintRegion);
+    assert.equal(result.data.days[day].progress.hintCost, 500);
+  }
+});

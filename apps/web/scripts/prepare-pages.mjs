@@ -1,4 +1,4 @@
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildTodayPage } from './build-today.mjs';
@@ -23,6 +23,9 @@ export async function preparePages(source, target, apiOrigin = '') {
     const path = relative(source, file).split(sep).join('/');
     return path !== 'play/today/index.html' && (!api || !privateFiles.has(path));
   } });
+  const landingPath = join(target, 'index.html');
+  const landing = await readFile(landingPath, 'utf8');
+  await writeFile(landingPath, landing.replaceAll('href="play/"', 'href="https://parisdle.eliebrosset.com/"'));
   await buildTodayPage(target);
   if (api) {
     await writeFile(join(target, 'play/challenge-config.mjs'),

@@ -3,14 +3,15 @@
    Données : photos.json, généré par scripts/build-game-data.mjs depuis le snapshot public.
    Tout reste dans le navigateur : scores, réglages et parties sont dans localStorage. */
 import { arrondissementNumber, dayNumber, distanceMetres, isDailyDate, parisDate, parisMidnight, ROUNDS, shuffle } from './game-rules.mjs';
-import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage, readGameStorage, STORE_KEY } from './storage.mjs?v=quotidien';
+import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage, readGameStorage, STORE_KEY } from './storage.mjs?v=bande';
 import { editionUrl, playUrl, todayUrl } from './daily-urls.mjs';
-import { hintBounds, hintRegionAt } from './hint-region.mjs';
+import { hintBandAt, hintBounds } from './hint-region.mjs?v=bande';
 import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squareContains, squareFeature } from './mission.mjs';
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
 import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs?v=quotidien';
 import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
+import { createGameSound } from './arcade-sound.mjs';
 
 (() => {
   'use strict';
@@ -27,6 +28,22 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   const fmtInt = new Intl.NumberFormat('fr-FR');
   const fmtKm = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sound = createGameSound();
+  const soundToggle = $('sound-toggle');
+  const gameSoundSlot = soundToggle.parentElement;
+  function renderSound() {
+    soundToggle.setAttribute('aria-pressed', String(!sound.isMuted()));
+    soundToggle.title = sound.isMuted() ? 'Son coupé' : 'Son activé';
+  }
+  if (window.AudioContext || window.webkitAudioContext) {
+    renderSound();
+    soundToggle.hidden = false;
+    soundToggle.addEventListener('click', () => {
+      sound.setMuted(!sound.isMuted());
+      renderSound();
+      sound.play('click');
+    });
+  }
 
   // ---------- Calculs ----------
   function formatDistance(m) {
@@ -153,9 +170,11 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   });
   let mapLoadId = setTimeout(showMapError, 12000);
   map.on('idle', () => {
-    if (!styleReady || mapFailed || mapReady) return;
+    if (!styleReady || mapReady) return;
     clearTimeout(mapLoadId);
     mapReady = true;
+    mapFailed = false;
+    mapStatus.hidden = true;
     updateAction();
     if (document.body.dataset.state === 'guess') startTimer();
   });
@@ -182,18 +201,19 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   }).observe($('map'));
 
   const theme = getComputedStyle(document.documentElement);
-  const mapInk = theme.getPropertyValue('--ink').trim();
-  const mapAccent = theme.getPropertyValue('--go').trim();
-  const mapPaper = theme.getPropertyValue('--paper').trim();
-  const mapMuted = theme.getPropertyValue('--ink-soft').trim();
+  const mapInk = theme.getPropertyValue('--map-ink').trim();
+  const mapAccent = theme.getPropertyValue('--map-accent').trim();
+  const mapPaper = theme.getPropertyValue('--map-paper').trim();
+  const mapMuted = theme.getPropertyValue('--map-muted').trim();
+  const mapGuess = theme.getPropertyValue('--map-guess').trim();
   const PAINT = {
     background: { 'background-color': mapPaper },
-    water: { 'fill-color': '#b8cfd9' },
-    waterway: { 'line-color': '#b8cfd9' },
-    park: { 'fill-color': '#dce7d4', 'fill-opacity': 1 },
-    landcover_wood: { 'fill-color': '#dce7d4' },
-    landuse_residential: { 'fill-color': '#efebe3' },
-    building: { 'fill-color': '#e6dfd3', 'fill-outline-color': '#ddd5c8' },
+    water: { 'fill-color': '#98c9e6' },
+    waterway: { 'line-color': '#98c9e6' },
+    park: { 'fill-color': '#c9e0bb', 'fill-opacity': 1 },
+    landcover_wood: { 'fill-color': '#c9e0bb' },
+    landuse_residential: { 'fill-color': '#f4ecd8' },
+    building: { 'fill-color': '#e7dcc6', 'fill-outline-color': '#dbcdb5' },
     highway_minor: { 'line-color': '#fffdf9' },
     highway_major_inner: { 'line-color': '#ffffff' },
     highway_major_casing: { 'line-color': '#ddd5c8' },
@@ -253,7 +273,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
       paint: { 'line-color': mapMuted, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.19, 14, 0.43] },
     });
     map.addSource('contest-focus', { type: 'geojson', data: featureCollection([]) });
-    const squareColor = ['match', ['get', 'kind'], 'guess', mapInk, mapAccent];
+    const squareColor = ['match', ['get', 'kind'], 'guess', mapGuess, mapAccent];
     map.addLayer({ id: 'contest-fill', type: 'fill', source: 'contest-focus', paint: { 'fill-color': squareColor, 'fill-opacity': 0.23 } });
     map.addLayer({ id: 'contest-outline', type: 'line', source: 'contest-focus', paint: { 'line-color': squareColor, 'line-width': 2.5 } });
     styleReady = true;
@@ -298,6 +318,8 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   function addPin(kind, at, opts = {}) {
     const el = document.createElement('div');
     el.className = 'pin-wrap';
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', kind === 'truth' ? '1970, lieu de la photo' : opts.label ? 'Vous, votre repère' : 'Votre repère');
     el.innerHTML = (opts.label ? '<span class="pin-label ' + kind + '">' + esc(opts.label) + '</span>' : '')
       + (opts.pulse ? '<span class="pulse"></span>' : '')
       + '<span class="pin pin-' + kind + ' pin-drop"></span>';
@@ -350,7 +372,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   let startingAttempt = false;
   let timerId = null;
   let blinkId = null;
-  const defaultHintRegion = hintRegionAt(50, 50);
+  const defaultHintRegion = () => hintBandAt(hintBandAxis(), 50);
   let hintSelection = null;
   let hintFrameRegion = null;
   let reviewIndex = null;
@@ -362,6 +384,9 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     document.body.toggleAttribute('data-round-review', index !== null);
   }
   function setState(state) {
+    if (state !== 'guess' && $('photo-dialog').open) closePhotoDialog(false);
+    const soundSlot = state === 'lobby' ? $('lobby-utilities') : gameSoundSlot;
+    if (soundToggle.parentElement !== soundSlot) soundSlot.append(soundToggle);
     setRoundReview(null);
     reviewCamera = null;
     document.body.dataset.state = state;
@@ -588,6 +613,15 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     stopTimers();
     clearProtectedPhoto();
     const photo = current();
+    const stage = $('stage');
+    const img = $('photo');
+    img.hidden = true;
+    img.onload = null;
+    img.onerror = null;
+    img.removeAttribute('src');
+    img.classList.remove('ready');
+    stage.classList.remove('loaded', 'blinked', 'photo-failed', 'hint-full');
+    $('photo-enlarge').disabled = true;
     const { blink, mono, nozoom, nolabels } = game.settings.modes;
     const mission = roundIsMission();
     game.guess = mission && !pickedSquare(progress?.guess) ? null : progress?.guess ?? null;
@@ -620,19 +654,16 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     $('mount-n').textContent = 'N° ' + (game.index + 1);
     game.stripX = photo.stripX ?? progress?.stripX ?? (0.14 + Math.random() * 0.48);
     $('now-strip').hidden = true;
+    $('hint-year').hidden = true;
     $('hint-text').hidden = true;
     $('hint-full-btn').hidden = true;
     $('hint-full-btn').disabled = false;
     $('now-img').onload = null;
     $('now-img').onerror = null;
 
-    const stage = $('stage');
-    stage.classList.remove('loaded', 'blinked', 'photo-failed', 'hint-full');
     $('zoom-tip').hidden = true;
     $('now-strip').classList.remove('wipe');
     resetZoom();
-    const img = $('photo');
-    img.classList.remove('ready');
     $('photo-error').hidden = true;
     $('photo-skip').disabled = false;
     $('hint-btn').hidden = true;
@@ -643,7 +674,10 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
       if (current() !== photo || document.body.dataset.state !== 'guess') return;
       stopTimers();
       clearProtectedPhoto();
+      img.hidden = true;
       stage.classList.add('photo-failed');
+      $('photo-enlarge').disabled = true;
+      if ($('photo-dialog').open) closePhotoDialog(false);
       $('photo-error').hidden = false;
       $('photo-error-message').textContent = photo.unavailable ? 'Cette photo ne figure plus au catalogue.' : 'La photo n’a pas pu se charger.';
       $('photo-retry').hidden = !!photo.unavailable;
@@ -653,9 +687,11 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     img.onload = () => {
       if (current() !== photo || document.body.dataset.state !== 'guess') return;
       clearTimeout(game.loadId);
+      img.hidden = false;
       img.classList.add('ready');
       stage.classList.remove('photo-failed');
       stage.classList.add('loaded');
+      $('photo-enlarge').disabled = false;
       $('photo-error').hidden = true;
       $('hint-btn').hidden = !(photo.hasHint ?? photo.after) || blink;
       stage.classList.toggle('zoomable', !nozoom);
@@ -674,10 +710,8 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     };
     img.onerror = onError;
     if (photo.unavailable) {
-      img.removeAttribute('src');
       onError();
     } else if (game.verified) {
-      img.removeAttribute('src');
       const request = protectedPhotoRequest = new AbortController();
       game.loadId = setTimeout(onError, 12000);
       fetchRoundPhoto(game.verified.token, game.index + 1, request.signal).then((image) => {
@@ -724,6 +758,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
       return;
     }
     game.guess = square ? squareCenter(square) : guess;
+    sound.play('pin');
     showGuess();
     updateAction();
     persistProgress();
@@ -744,8 +779,13 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     game.guessMarker.on('dragend', () => {
       const position = game.guessMarker.getLngLat();
       game.guess = { lat: position.lat, lon: position.lng };
+      sound.play('pin');
       persistProgress();
     });
+  }
+  function hintBandAxis() {
+    const photo = $('photo');
+    return photo.naturalWidth >= photo.naturalHeight ? 'x' : 'y';
   }
   function showHintFrame(region) {
     hintFrameRegion = region;
@@ -764,9 +804,14 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     $('stage').classList.toggle('selecting-hint', !!region);
     const status = $('hint-text');
     status.hidden = !region;
-    if (region) status.textContent = hoverQuery.matches ? 'Déplacez le cadre, puis cliquez.' : 'Touchez la zone à révéler.';
-    if (region) $('photo-viewport').setAttribute('aria-description', 'Déplacez le cadre avec les flèches. Entrée pour révéler, Échap pour annuler.');
-    else $('photo-viewport').removeAttribute('aria-description');
+    if (region) {
+      const vertical = hintBandAxis() === 'x';
+      status.textContent = hoverQuery.matches
+        ? (vertical ? 'Déplacez la bande de gauche à droite, puis cliquez.' : 'Déplacez la bande de haut en bas, puis cliquez.')
+        : (vertical ? 'Touchez la colonne à révéler.' : 'Touchez la hauteur à révéler.');
+      const arrows = vertical ? 'gauche et droite' : 'haut et bas';
+      $('photo-viewport').setAttribute('aria-description', 'Déplacez la bande avec les flèches ' + arrows + '. Entrée pour révéler, Échap pour annuler.');
+    } else $('photo-viewport').removeAttribute('aria-description');
     renderHint();
   }
   function updateHintSelection(event) {
@@ -776,13 +821,15 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     const x = ((event.clientX - box.left) / scale - photo.clientLeft) / photo.clientWidth * 100;
     const y = ((event.clientY - box.top) / scale - photo.clientTop) / photo.clientHeight * 100;
     if (!(x >= 0 && x <= 100 && y >= 0 && y <= 100)) return false;
-    hintSelection = hintRegionAt(x, y);
+    const axis = hintBandAxis();
+    hintSelection = hintBandAt(axis, axis === 'x' ? x : y);
     showHintFrame(hintSelection);
     return true;
   }
   function revealHintSelection() {
     const region = hintSelection;
     setHintSelection(null);
+    sound.play('hint');
     unlockHint(HINT_PEEK_COST, region);
   }
   function renderHint() {
@@ -791,11 +838,12 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     const button = $('hint-btn');
     button.setAttribute('aria-expanded', String(open || !!hintSelection));
     $('hint-label').textContent = hintSelection ? 'Annuler le choix'
-      : game.hintCost ? (open ? 'Masquer l’indice' : 'Réafficher l’indice') : 'Un bout d’aujourd’hui';
-    $('hint-price').hidden = game.hintCost > 0;
+      : game.hintCost ? (open ? 'Masquer l’indice' : 'Réafficher l’indice') : 'Bande d’aujourd’hui';
+    $('hint-price').hidden = game.hintCost > 0 || !!hintSelection;
     $('hint-full-btn').hidden = button.hidden || game.hintCost !== HINT_PEEK_COST;
     $('stage').classList.toggle('hint-full', open && full);
     $('now-strip').hidden = !open;
+    $('hint-year').hidden = !open;
     $('hint-year').textContent = full ? 'Aujourd’hui · photo entière' : 'Aujourd’hui';
     $('mount-era').textContent = open && full ? 'Paris · Aujourd’hui' : 'Paris · 1970';
     layoutMount();
@@ -882,7 +930,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
       hideZoomTip();
       if (dockOpen && !dockPinned) setDockOpen(false);
       resetZoom();
-      setHintSelection(defaultHintRegion);
+      setHintSelection(defaultHintRegion());
       $('photo-viewport').focus({ preventScroll: true });
       return;
     }
@@ -923,6 +971,10 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     const bounds = game.hintCost === HINT_FULL_COST ? { x: 0, y: 0, w: 100, h: 100 }
       : hintBounds(game.hintRegion, game.stripX * 100);
     const { x, y, w, h } = layoutHintArea($('now-strip'), bounds);
+    Object.assign($('hint-year').style, {
+      left: photo.offsetLeft + photo.clientLeft + photo.clientWidth - 8 + 'px',
+      top: photo.offsetTop + photo.clientTop + 8 + 'px',
+    });
     Object.assign($('now-img').style, {
       left: (game.verified ? 0 : -x) + 'px', top: (game.verified ? 0 : -y) + 'px',
       width: (game.verified ? w : photo.clientWidth) + 'px', height: (game.verified ? h : photo.clientHeight) + 'px',
@@ -1054,6 +1106,8 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     clearProtectedPhoto();
     setState('reveal');
     showRoundResult(game.index, true);
+    const level = tier(game.rounds[game.index]);
+    sound.play(level === 5 ? 'perfect' : level >= 3 ? 'close' : 'reveal');
   }
   function revealedRoundIndex() {
     return reviewIndex ?? (document.body.dataset.state === 'reveal' ? game.index : null);
@@ -1110,7 +1164,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     $('result-photo').hidden = !!photo.unavailable || mission;
     $('mission-reveal').hidden = !mission;
     if (mission) {
-      $('mission-photo').src = imageUrl(photo.before, photoWidth());
+      showComparison($('mission-compare'), photo, 'mission-photo');
       $('mission-credit').textContent = archiveCredit(photo);
       $('mission-source').href = photo.source;
     } else if (!photo.unavailable) {
@@ -1244,6 +1298,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     }
   }
   function finish(replay) {
+    if (!replay) sound.play('finish');
     stopTimers();
     const sum = total();
     const latest = load() ?? store;
@@ -1335,8 +1390,8 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
       control.type = 'button';
       control.className = 't' + tier(round);
       control.innerHTML = (photo.unavailable ? '<span class="recap-thumb"></span>' : '<img class="recap-thumb" alt="" src="' + esc(imageUrl(photo.before, 240)) + '">')
-        + '<span class="recap-meta"><b>' + (index + 1) + '</b><span>' + fmtInt.format(round.pts) + '<small> pts</small></span></span>';
-      control.setAttribute('aria-label', 'Manche ' + (index + 1) + ' : ' + title + ', ' + fmtInt.format(round.pts) + ' points');
+        + '<span class="recap-meta"><b>' + (index + 1) + '</b> <span>' + fmtInt.format(round.pts) + '<small> pts</small></span></span>';
+      control.setAttribute('aria-label', 'Manche ' + (index + 1) + ' ' + fmtInt.format(round.pts) + ' pts : ' + title);
       control.addEventListener('click', () => selectRecap(index, true));
       item.append(control);
       list.append(item);
@@ -1498,7 +1553,9 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     zoom.y = Math.min(0, Math.max(h - h * zoom.s, zoom.y));
     wrap.style.transform = 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')';
     $('stage').classList.toggle('zoomed', zoom.s > 1.01);
-    $('zoom-level').textContent = fmtKm.format(Math.round(zoom.s * 10) / 10) + '×';
+    const level = fmtKm.format(Math.round(zoom.s * 10) / 10) + '×';
+    $('zoom-level').textContent = level;
+    $('zoom-reset').setAttribute('aria-label', level + ' · Recadrer la photo');
     $('zoom-out').disabled = zoom.s <= 1.01;
     $('zoom-reset').disabled = zoom.s <= 1.01;
     $('zoom-in').disabled = zoom.s >= 5.99;
@@ -1555,13 +1612,45 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   }
   const stage = $('stage');
   const photoViewport = $('photo-viewport');
+  const photoDialog = $('photo-dialog');
+  const enlargePhoto = $('photo-enlarge');
+  const closePhoto = $('photo-close');
+  enlargePhoto.addEventListener('click', () => {
+    enlargePhoto.hidden = true;
+    closePhoto.hidden = false;
+    $('photo-dialog-title').after($('hud-timer-wrap'));
+    photoDialog.append(stage);
+    photoDialog.showModal();
+    hideZoomTip();
+    resetZoom();
+    layoutPhotoOverlays();
+    closePhoto.focus();
+  });
+  function closePhotoDialog(restoreFocus = true) {
+    photoDialog.close();
+    $('dock').before(stage);
+    $('hud-score-wrap').before($('hud-timer-wrap'));
+    closePhoto.hidden = true;
+    enlargePhoto.hidden = false;
+    resetZoom();
+    layoutPhotoOverlays();
+    if (restoreFocus) enlargePhoto.focus({ preventScroll: true });
+  }
+  closePhoto.addEventListener('click', () => closePhotoDialog());
+  photoDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closePhotoDialog();
+  });
   photoViewport.addEventListener('keydown', (event) => {
     const shift = { ArrowLeft: [48, 0], ArrowRight: [-48, 0], ArrowUp: [0, 48], ArrowDown: [0, -48] }[event.key];
     if (hintSelection) {
-      if (shift) {
+      const axis = hintBandAxis();
+      const delta = shift?.[axis === 'x' ? 0 : 1];
+      if (delta) {
         event.preventDefault();
         const { x, y, w, h } = hintBounds(hintSelection);
-        hintSelection = hintRegionAt(x + w / 2 - Math.sign(shift[0]) * 6, y + h / 2 - Math.sign(shift[1]) * 6);
+        const center = axis === 'x' ? x + w / 2 : y + h / 2;
+        hintSelection = hintBandAt(axis, center - Math.sign(delta) * 6);
         showHintFrame(hintSelection);
       } else if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
@@ -1591,7 +1680,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     }
     if (game.settings.modes.nozoom) return;
     // Au doigt, le toucher qui referme le plan ne zoome pas en plus.
-    tap = pointers.size ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), closesMap: e.pointerType !== 'mouse' && dockOpen && !dockPinned };
+    tap = pointers.size ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), closesMap: e.pointerType !== 'mouse' && dockOpen && !dockPinned && !photoDialog.open };
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     photoViewport.setPointerCapture(e.pointerId);
     if (pointers.size === 2) {
@@ -1654,15 +1743,21 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     const settled = new Set();
     root.classList.remove('compare-failed', 'compare-only-after', 'compare-only-before');
     root.classList.add('compare-loading');
-    const range = $(rangeId);
-    range.disabled = true;
+    const range = rangeId && $(rangeId);
+    if (range) range.disabled = true;
+    const count = afterId && !photo.bounds ? 2 : 1;
     const status = root.querySelector('.compare-status');
-    status.textContent = 'Chargement des photos…';
+    status.textContent = count === 1 ? 'Chargement de la photo…' : 'Chargement des photos…';
     for (const [id, key, label] of [[beforeId, 'before', 'En 1970'], [afterId, 'after', 'Aujourd’hui']]) {
+      if (!id) continue;
       const img = $(id);
       clearTimeout(img.photoTimer);
-      img.hidden = false;
-      img.alt = label + ' : ' + photo.place;
+      img.onload = null;
+      img.onerror = null;
+      img.hidden = true;
+      img.removeAttribute('src');
+      if (key === 'after' && count === 1) continue;
+      img.alt = photo.bounds ? 'La photographie de 1970 à refaire' : label + ' : ' + photo.place;
       const settle = (ready, finished = false) => {
         if (img.onload !== onLoad || img.onerror !== onError) return;
         clearTimeout(img.photoTimer);
@@ -1675,16 +1770,17 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
         else loaded.delete(key);
         img.hidden = !ready;
         settled.add(key);
-        if (settled.size !== 2) return;
+        if (settled.size !== count) return;
         root.classList.remove('compare-loading', 'compare-failed', 'compare-only-after', 'compare-only-before');
-        range.disabled = loaded.size !== 2;
-        if (loaded.size === 2) {
+        if (range) range.disabled = count !== 2 || loaded.size !== count;
+        if (loaded.size === count) {
           status.textContent = '';
           return;
         }
         root.classList.add('compare-failed');
         if (loaded.size === 1) root.classList.add(loaded.has('before') ? 'compare-only-before' : 'compare-only-after');
-        status.textContent = loaded.size ? 'Une photo est indisponible.' : 'Photos indisponibles pour le moment.';
+        status.textContent = count === 1 ? 'Photo indisponible pour le moment.'
+          : loaded.size ? 'Une photo est indisponible.' : 'Photos indisponibles pour le moment.';
       };
       const onLoad = () => settle(true, true);
       const onError = () => settle(false, true);
@@ -1703,22 +1799,12 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     range.hidden = !!photo.bounds;
     compare.classList.toggle('single-archive', !!photo.bounds);
     if (photo.bounds) {
-      for (const id of ['viewer-before', 'viewer-after']) {
-        const image = $(id);
-        clearTimeout(image.photoTimer);
-        image.onload = null;
-        image.onerror = null;
-      }
-      compare.classList.remove('compare-loading', 'compare-failed', 'compare-only-before', 'compare-only-after');
-      $('viewer-before').hidden = false;
-      $('viewer-before').src = imageUrl(photo.before, photoWidth());
-      $('viewer-before').alt = 'La photographie de 1970 à refaire';
       $('viewer-credit').textContent = archiveCredit(photo);
     } else {
       $('viewer-credit').textContent = '1970 · ' + photo.author1970 + ', BHVP · Aujourd’hui · ' + (photo.author || 'Contributeur anonyme') + ', Observatoire photo participatif';
       viewerSplit(split);
-      showComparison(compare, photo, 'viewer-before', 'viewer-after', 'viewer-range');
     }
+    showComparison(compare, photo, 'viewer-before', 'viewer-after', 'viewer-range');
     if (!viewer.open) viewer.showModal();
   }
   let sweepId = 0;
@@ -1761,6 +1847,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   const DOCK_KEY = 'parisgo-jeu-plan';
   const dock = $('dock');
   const hoverQuery = matchMedia('(hover: hover) and (pointer: fine)');
+  const sideBySideMap = matchMedia('(min-width: 821px)');
   let dockOpen = false;
   let dockPinned = false;
   let dockCloseId = 0;
@@ -1783,6 +1870,8 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     }
     if (instant) dock.style.transition = 'none';
     dock.classList.toggle('open', open);
+    $('dock-expand').textContent = open ? 'Réduire' : 'Agrandir';
+    $('dock-expand').setAttribute('aria-expanded', String(open));
     $('dock-toggle').textContent = 'Voir la photo';
     $('dock-toggle').setAttribute('aria-expanded', String(open));
     $('dock-pin').setAttribute('aria-pressed', String(dockPinned));
@@ -1804,15 +1893,19 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   });
   dock.addEventListener('pointermove', (event) => {
     // Au changement de manche, la carte peut apparaître sous un curseur immobile.
-    if (hintSelection || dockOpen || event.pointerType !== 'mouse' || event.buttons || document.body.dataset.state !== 'guess') return;
+    if (sideBySideMap.matches || hintSelection || dockOpen || event.pointerType !== 'mouse' || event.buttons || document.body.dataset.state !== 'guess') return;
     setDockOpen(true);
   });
   dock.addEventListener('pointerleave', (event) => {
-    if (event.pointerType !== 'mouse' || dockPinned || event.buttons) return;
+    if (sideBySideMap.matches || event.pointerType !== 'mouse' || dockPinned || event.buttons) return;
     clearTimeout(dockCloseId);
     dockCloseId = setTimeout(() => setDockOpen(false), 100);
   });
   $('map-opener').addEventListener('click', (event) => setDockOpen(true, { focusMap: event.detail === 0 }));
+  $('dock-expand').addEventListener('click', () => {
+    if (dockOpen && dockPinned) setDockPinned(false);
+    setDockOpen(!dockOpen);
+  });
   $('dock-toggle').addEventListener('click', () => {
     if (dockOpen && dockPinned) setDockPinned(false);
     setDockOpen(!dockOpen);
@@ -1820,7 +1913,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   $('dock-pin').addEventListener('click', () => setDockPinned(!dockPinned));
   // Au doigt, toucher la photo referme le plan.
   $('photo-viewport').addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse' && dockOpen && !dockPinned) setDockOpen(false);
+    if (!sideBySideMap.matches && event.pointerType !== 'mouse' && dockOpen && !dockPinned) setDockOpen(false);
   });
   new ResizeObserver(layoutPhotoOverlays).observe($('photo-wrap'));
 
@@ -1830,13 +1923,16 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   $('action-btn').addEventListener('click', () => validate(false));
   $('next-btn').addEventListener('click', next);
   $('hint-btn').addEventListener('pointerenter', (event) => {
-    if (event.pointerType === 'mouse' && canSelectHint() && !hintSelection) showHintFrame(defaultHintRegion);
+    if (event.pointerType === 'mouse' && canSelectHint() && !hintSelection) showHintFrame(defaultHintRegion());
   });
   $('hint-btn').addEventListener('pointerleave', () => {
     if (!hintSelection && !$('hint-btn').disabled) showHintFrame(null);
   });
   $('hint-btn').addEventListener('click', useHint);
-  $('hint-full-btn').addEventListener('click', () => unlockHint(HINT_FULL_COST));
+  $('hint-full-btn').addEventListener('click', () => {
+    sound.play('hint');
+    unlockHint(HINT_FULL_COST);
+  });
   $('zoom-in').addEventListener('click', () => smoothly(() => zoomCenter(1.6)));
   $('zoom-out').addEventListener('click', () => smoothly(() => zoomCenter(1 / 1.6)));
   $('zoom-reset').addEventListener('click', () => smoothly(resetZoom));
@@ -1848,6 +1944,7 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
     history.replaceState(null, '', location.pathname);
     verifiedInvite = null;
     openLobby();
+    $('game-main').focus({ preventScroll: true });
   }
   $('home-btn').addEventListener('click', returnToLobby);
 
@@ -1906,8 +2003,13 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
   });
   $('again-btn').addEventListener('click', returnToLobby);
 
+  document.addEventListener('click', (event) => {
+    const control = event.target.closest('button:not(:disabled), .daily, summary');
+    if (control && !control.matches('#sound-toggle, #hint-full-btn, #action-btn, #next-btn, .maplibregl-ctrl-attrib-button')) sound.play('click');
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.repeat || $('viewer').open) return;
+    if (e.defaultPrevented || e.repeat || $('viewer').open || photoDialog.open) return;
     const state = document.body.dataset.state;
     if (reviewIndex !== null && e.key === 'Escape') {
       e.preventDefault();
@@ -1924,8 +2026,28 @@ import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
       e.preventDefault();
       if (dockPinned) setDockPinned(false);
       setDockOpen(false);
-      $('map-opener').focus({ preventScroll: true });
+      $(sideBySideMap.matches ? 'dock-expand' : 'map-opener').focus({ preventScroll: true });
       return;
+    }
+    if (state === 'guess' && e.key === 'Escape' && zoom.s > 1) {
+      e.preventDefault();
+      smoothly(resetZoom);
+      return;
+    }
+    if (state === 'guess' && sideBySideMap.matches && !e.altKey && !e.ctrlKey && !e.metaKey && $('letter-shortcuts').checked
+        && !e.target.closest('input, select, textarea, [contenteditable]')) {
+      const key = e.key.toLowerCase();
+      if (key === 'p' && !hintSelection) {
+        e.preventDefault();
+        map.getCanvas().focus({ preventScroll: true });
+        return;
+      }
+      if (key === 'i' && !$('hint-btn').hidden && !$('hint-btn').disabled) {
+        e.preventDefault();
+        $('hint-btn').click();
+        if (!hintSelection) $('hint-btn').focus({ preventScroll: true });
+        return;
+      }
     }
     if (state === 'guess' && reviewIndex === null && e.target === map.getCanvas()) {
       if (e.key === ' ') {

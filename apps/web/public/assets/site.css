@@ -2,7 +2,7 @@
    Même charte que l'application (src/constants/theme.ts) et que le jeu (play/game.css) :
    papier « fog », bleu nuit, orange GO pour l'action, laiton pour les repères. */
 
-@import url("./compare.css");
+@import url("./compare.css?v=photos");
 
 :root {
   --ink: #0d2a3c;
@@ -73,18 +73,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .link-btn.light { color: var(--brass); }
 
 /* ---------- Navigation ---------- */
-.nav {
-  position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; gap: 24px;
-  padding: 12px max(var(--gutter), calc((100% - var(--content)) / 2));
-  background: rgba(244, 241, 236, 0.9); backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-}
+#mission, #app, #jeu { scroll-margin-top: var(--project-header-height); }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 21px; color: var(--ink); }
 .brand img { border-radius: 9px; }
-.nav nav { display: flex; gap: 22px; flex: 1; justify-content: flex-end; }
-.nav nav a { text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 17px; }
-.nav nav a:hover { color: var(--go); }
 
 /* ---------- Comparateur de la page d’accueil ---------- */
 .slide .tag-before { top: auto; bottom: 12px; }
@@ -104,7 +95,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .stats div { display: flex; flex-direction: column-reverse; }
 .stats dd { margin: 0; font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .stats dt { font-size: 14px; color: var(--ink-soft); }
-.slide { position: relative; margin: 0; }
+.slide { position: relative; align-self: start; margin: 0; }
 .slide .compare {
   aspect-ratio: 4 / 3; border: 10px solid #fffdf8; border-radius: 6px;
   box-shadow: 0 50px 90px -45px rgba(13, 42, 60, 0.75); transform: rotate(1.4deg);
@@ -114,6 +105,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin-top: 18px; font-size: 14px; color: var(--ink-soft);
 }
 .slide figcaption b { color: var(--ink); font-weight: 600; }
+#hero-caption { min-block-size: 4lh; }
 
 /* ---------- Sections ---------- */
 .mission, .app, .game { max-width: var(--content); margin: 0 auto; padding: clamp(60px, 9vw, 120px) var(--gutter); }
@@ -227,8 +219,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 900px) {
-  .nav nav { display: none; }
-  .nav { justify-content: space-between; }
   .hero, .mission, .game { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 28px; }
   .slide { order: -1; }
