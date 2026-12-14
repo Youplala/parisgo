@@ -21,7 +21,7 @@ test('image delivery uses the validated CDN for both official upstream hosts', (
   );
   assert.equal(
     deliveryImageUrl('https://observatoire-photo.paris/uploads/opppp/images/elements/photo.jpg'),
-    'https://i0.wp.com/observatoire-photo.paris/uploads/opppp/images/elements/photo.jpg?ssl=1',
+    'https://i0.wp.com/opppp.cartes.xyz/uploads/opppp/images/elements/photo.jpg?ssl=1',
   );
 });
 

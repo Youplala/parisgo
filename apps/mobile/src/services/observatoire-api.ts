@@ -37,7 +37,13 @@ function linkedArchiveCount(snapshot: Snapshot, square: SnapshotSquare) {
 }
 
 function imageSource(uri?: string): ImageSource | undefined {
-  return uri ? { uri } : undefined;
+  // Les anciens instantanés pointent vers des uploads désormais en 404. Réparer aussi
+  // la copie embarquée et le cache, sans attendre le prochain relevé quotidien.
+  const currentUri = uri?.replace(
+    /^(https:\/\/(?:i[0-3]\.wp\.com\/)?)observatoire-photo\.paris\/uploads\//,
+    '$1opppp.cartes.xyz/uploads/',
+  );
+  return currentUri ? { uri: currentUri } : undefined;
 }
 
 function summaryFromStation(station: SnapshotStation): StationSummary {

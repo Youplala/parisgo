@@ -76,6 +76,7 @@ export function StationScreen() {
   const [showRecapture, setShowRecapture] = useState(false);
   const [filmstripFilter, setFilmstripFilter] = useState<FilmstripFilter>('all');
   const [brokenRecaptureUris, setBrokenRecaptureUris] = useState<string[]>([]);
+  const [recaptureRetryCounts, setRecaptureRetryCounts] = useState<Record<string, number>>({});
   const isArchive = (detail?.kind ?? summary?.kind) === 'archive-1970';
   const { images: archiveImages, loading: archiveImagesLoading } = useBhvpImages(
     isArchive ? detail?.archiveLinks : undefined,
@@ -93,21 +94,17 @@ export function StationScreen() {
     : detail?.referenceMetadata;
   const selectedRecaptures = (selectedArchiveLink && detail?.archiveRecaptures?.[selectedArchiveLink]) || [];
   const latestRecapture = selectedRecaptures[0];
-  // Une reprise dont l'image n'existe plus chez l'Observatoire (404) ne propose pas de bascule.
-  const usableRecapture = (image: ImageSource | undefined) => {
-    const uri = referenceUriOf(image);
-    return uri && brokenRecaptureUris.includes(uri) ? undefined : image;
-  };
   const recaptureImageFor = (image: ImageSource | undefined) => {
     const link = archiveLinkForImage(image);
-    return usableRecapture(link ? detail?.archiveRecaptures?.[link]?.[0]?.recaptureImage : undefined);
+    return link ? detail?.archiveRecaptures?.[link]?.[0]?.recaptureImage : undefined;
   };
   const frameRecaptureCounts = isArchive ? images.map(image => {
     const link = archiveLinkForImage(image);
     return link ? detail?.archiveRecaptures?.[link]?.length ?? 0 : 0;
   }) : undefined;
   const recapturedFrameCount = frameRecaptureCounts?.filter((count) => count > 0).length ?? 0;
-  const selectedRecaptureImage = isArchive ? usableRecapture(latestRecapture?.recaptureImage) : undefined;
+  // Un échec de chargement ne change ni l'existence de la reprise ni l'époque choisie.
+  const selectedRecaptureImage = isArchive ? latestRecapture?.recaptureImage : undefined;
   const selectedRecaptureYear = latestRecapture?.recaptureDate?.slice(0, 4) || 'Auj.';
   const heroShowsRecapture = Boolean(showRecapture && selectedRecaptureImage);
   // Un carré de 1970 couvre une maille de 250 m : on trace son emprise réelle plutôt qu'un point.
@@ -362,7 +359,7 @@ export function StationScreen() {
                   offset: screenWidth * index,
                 })}
                 initialScrollIndex={selectedIndex}
-                extraData={showRecapture}
+                extraData={{ showRecapture, brokenRecaptureUris, recaptureRetryCounts }}
                 keyExtractor={(_, index) => `hero-${index}`}
                 onMomentumScrollEnd={(event) => {
                   const index = Math.round(event.nativeEvent.contentOffset.x / screenWidth);
@@ -378,24 +375,47 @@ export function StationScreen() {
                 }}
                 renderItem={({ item, index }) => {
                   const recapture = showRecapture ? recaptureImageFor(item) : undefined;
+                  const recaptureUri = referenceUriOf(recapture);
+                  const recaptureFailed = recaptureUri && brokenRecaptureUris.includes(recaptureUri);
                   return (
-                    <Pressable
-                      accessibilityLabel={`Agrandir la photo ${index + 1}${recapture ? ' telle qu’elle a été refaite' : ''}`}
-                      accessibilityRole="button"
-                      onPress={openHeroPhoto}
-                      style={[styles.heroPage, { width: screenWidth, height: heroHeight }]}>
-                      <Image
-                        source={recapture ?? item}
-                        style={StyleSheet.absoluteFill}
-                        contentFit="cover"
-                        transition={220}
-                        onError={() => {
-                          const uri = referenceUriOf(recapture);
-                          if (uri) setBrokenRecaptureUris((current) => current.includes(uri) ? current : [...current, uri]);
-                        }}
-                      />
-                      <View style={styles.heroShade} />
-                    </Pressable>
+                    <View style={[styles.heroPage, { width: screenWidth, height: heroHeight }]}>
+                      {recaptureFailed ? (
+                        <View style={styles.heroPlaceholder}>
+                          <Text accessibilityRole="alert" style={styles.heroPlaceholderTitle}>
+                            La photo refaite n’a pas pu charger.
+                          </Text>
+                          <PrimaryButton
+                            label="Réessayer"
+                            variant="outline"
+                            style={styles.secondaryButton}
+                            onPress={() => {
+                              setBrokenRecaptureUris((current) => current.filter((uri) => uri !== recaptureUri));
+                              setRecaptureRetryCounts((current) => ({
+                                ...current, [recaptureUri]: (current[recaptureUri] ?? 0) + 1,
+                              }));
+                            }}
+                          />
+                        </View>
+                      ) : (
+                        <Pressable
+                          accessibilityLabel={`Agrandir la photo ${index + 1}${recapture ? ' telle qu’elle a été refaite' : ''}`}
+                          accessibilityRole="button"
+                          onPress={openHeroPhoto}
+                          style={StyleSheet.absoluteFill}>
+                          <Image
+                            key={`${recaptureUri ?? 'archive'}-${recaptureUri ? recaptureRetryCounts[recaptureUri] ?? 0 : 0}`}
+                            source={recapture ?? item}
+                            style={StyleSheet.absoluteFill}
+                            contentFit="cover"
+                            transition={220}
+                            onError={() => {
+                              if (recaptureUri) setBrokenRecaptureUris((current) => current.includes(recaptureUri) ? current : [...current, recaptureUri]);
+                            }}
+                          />
+                          <View style={styles.heroShade} />
+                        </Pressable>
+                      )}
+                    </View>
                   );
                 }}
                 showsHorizontalScrollIndicator={false}
