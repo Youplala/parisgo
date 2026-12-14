@@ -1,4 +1,5 @@
-const OFFICIAL_ORIGIN = 'https://observatoire-photo.paris';
+export const OFFICIAL_ORIGIN = 'https://opppp.cartes.xyz';
+export const OBSERVATOIRE_CONTRIBUTION_URL = `${OFFICIAL_ORIGIN}/elements/add`;
 export const OFFICIAL_FIXTURE_ORIGIN = 'http://127.0.0.1:8791';
 
 export type OfficialPageKind = 'form' | 'success' | 'receipt' | 'blank' | 'untrusted';
@@ -53,7 +54,8 @@ export function officialReceiptDocument(value: string, fixtureEnabled = false): 
 }
 
 export function acceptsOfficialReceiptMessage(value: string, documentUrl: string, fixtureEnabled = false) {
-  if (documentUrl === 'about:blank') return fixtureEnabled;
+  if (documentUrl === 'about:blank') return fixtureEnabled && (!value || value === 'about:blank');
+  if (officialReceiptDocument(documentUrl, fixtureEnabled) !== documentUrl) return false;
   // Android transmet l’origine du message ou l’URL complète selon son bridge WebView.
   return value === new URL(documentUrl).origin || officialReceiptDocument(value, fixtureEnabled) === documentUrl;
 }

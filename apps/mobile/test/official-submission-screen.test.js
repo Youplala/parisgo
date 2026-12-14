@@ -28,7 +28,7 @@ jest.mock('@/components/official-identity-sheet', () => ({ OfficialIdentitySheet
 jest.mock('@/services/official-submission', () => ({
   ...jest.requireActual('@/services/official-prefill'),
   OFFICIAL_SUBMISSION_FIXTURE_ENABLED: false,
-  OBSERVATOIRE_CONTRIBUTION_URL: 'https://observatoire-photo.paris/elements/add',
+  ...jest.requireActual('@/services/official-navigation'),
 }));
 jest.mock('react-native-webview', () => {
   const { forwardRef, useImperativeHandle, createElement } = require('react');
@@ -43,7 +43,7 @@ const { buildOfficialSubmissionLifecycleScript: lifecycle } = require('@/service
 let renderer;
 const web = () => renderer.root.findByType('mock-webview');
 const text = () => renderer.root.findAllByType(Text).map(node => [].concat(node.props.children).join('')).join('\n');
-const message = (value, url = 'https://observatoire-photo.paris') => web().props.onMessage({
+const message = (value, url = 'https://opppp.cartes.xyz') => web().props.onMessage({
   nativeEvent: { url, data: JSON.stringify(value.type === 'success' ? { attemptId: 1, ...value } : value) },
 });
 beforeEach(() => { jest.useFakeTimers(); mockStored.current = undefined; mockPersist.mockReset().mockResolvedValue(undefined); mockInject.mockClear(); lifecycle.mockClear(); });
@@ -53,13 +53,61 @@ async function mount() {
   await act(async () => {});
 }
 
+it('ouvre le formulaire migré et lui réserve le préremplissage', async () => {
+  await mount();
+  const url = 'https://opppp.cartes.xyz/elements/add';
+  expect(web().props.source).toEqual({ uri: url });
+  expect(web().props.onShouldStartLoadWithRequest({ url })).toBe(true);
+  await act(async () => { web().props.onLoadStart({ nativeEvent: { url } }); });
+  mockInject.mockClear();
+  await act(async () => { web().props.onLoadEnd({ nativeEvent: { url } }); });
+  expect(mockInject.mock.calls.flat().join('')).toContain('const payload =');
+  await act(async () => { message({ type: 'submission-started', documentId: '1' }, url); });
+  expect(text()).toContain('Envoi en cours');
+});
+
+it('ne charge ni ne préremplit l’ancien formulaire et ignore son bridge', async () => {
+  await mount();
+  const url = 'https://observatoire-photo.paris/elements/add';
+  expect(web().props.onShouldStartLoadWithRequest({ url })).toBe(false);
+  await act(async () => { web().props.onLoadStart({ nativeEvent: { url } }); });
+  mockInject.mockClear();
+  await act(async () => { web().props.onLoadEnd({ nativeEvent: { url } }); });
+  expect(mockInject).not.toHaveBeenCalled();
+  await act(async () => { message({ type: 'submission-started', documentId: '1' }, url); });
+  expect(text()).not.toContain('Envoi en cours');
+  expect(mockPersist).not.toHaveBeenCalled();
+});
+
+it('ignore les reçus de l’ancien domaine, même pendant une tentative migrée', async () => {
+  await mount();
+  await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
+  const url = 'https://opppp.cartes.xyz/map#/fiche/element/migrated-receipt';
+  await act(async () => { web().props.onNavigationStateChange({ url, loading: false }); });
+  await act(async () => { message({ type: 'success' }, 'https://observatoire-photo.paris'); });
+  expect(text()).not.toContain('Contribution reçue');
+  const oldUrl = 'https://observatoire-photo.paris/map#/fiche/element/old-receipt';
+  expect(web().props.onShouldStartLoadWithRequest({ url: oldUrl })).toBe(false);
+  await act(async () => { web().props.onLoadStart({ nativeEvent: { url: oldUrl } }); });
+  mockInject.mockClear();
+  await act(async () => {
+    web().props.onLoad({ nativeEvent: { url: oldUrl } });
+    web().props.onLoadEnd({ nativeEvent: { url: oldUrl } });
+    message({ type: 'success' }, 'https://observatoire-photo.paris');
+    message({ type: 'success' });
+  });
+  expect(mockInject).not.toHaveBeenCalled();
+  expect(text()).not.toContain('Contribution reçue');
+  expect(mockPersist.mock.calls).toEqual([['capture-test', 'uncertain']]);
+});
+
 it('ignore un succès ancien et montre une issue incertaine, sans bouton Réessayer, après HTTP 500', async () => {
   await mount();
   await act(async () => { message({ type: 'success' }); });
   expect(text()).not.toContain('Contribution reçue');
   await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
   expect(text()).toContain('Envoi en cours');
-  await act(async () => { web().props.onHttpError({ nativeEvent: { url: 'https://observatoire-photo.paris/elements/add', statusCode: 500 } }); });
+  await act(async () => { web().props.onHttpError({ nativeEvent: { url: 'https://opppp.cartes.xyz/elements/add', statusCode: 500 } }); });
   expect(text()).toContain('Confirmation non reçue');
   expect(text()).not.toContain('Le formulaire répond mal');
   expect(text()).not.toContain('Contribution reçue');
@@ -68,7 +116,7 @@ it('ignore un succès ancien et montre une issue incertaine, sans bouton Réessa
 
 it('une redirection seule ne confirme rien ; seul son reçu confirme et ne reçoit pas de photos', async () => {
   await mount();
-  const url = 'https://observatoire-photo.paris/map#/fiche/element/1test';
+  const url = 'https://opppp.cartes.xyz/map#/fiche/element/1test';
   await act(async () => { expect(web().props.onShouldStartLoadWithRequest({ url })).toBe(false); });
   await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
   expect(web().props.onShouldStartLoadWithRequest({ url })).toBe(true);
@@ -84,11 +132,11 @@ it('une redirection seule ne confirme rien ; seul son reçu confirme et ne reço
 });
 
 it.each([
-  'https://observatoire-photo.paris/map',
-  'https://observatoire-photo.paris/map#/fiche/Photo-de-recette/recu-android/@48.85,2.35,15z',
+  'https://opppp.cartes.xyz/map',
+  'https://opppp.cartes.xyz/map#/fiche/Photo-de-recette/recu-android/@48.85,2.35,15z',
 ])('confirme le reçu Android après la redirection, lorsque la navigation rapporte %s', async (loadedUrl) => {
   await mount();
-  const redirect = 'https://observatoire-photo.paris/map#/fiche/element/recu-android';
+  const redirect = 'https://opppp.cartes.xyz/map#/fiche/element/recu-android';
   await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
   expect(web().props.onShouldStartLoadWithRequest({ url: redirect })).toBe(true);
   expect(web().props.onShouldStartLoadWithRequest({ url: loadedUrl, isTopFrame: false })).toBe(false);
@@ -144,7 +192,7 @@ it('un délai de réponse ne réactive pas l’envoi et un reçu tardif peut tou
   await act(async () => { jest.advanceTimersByTime(45_000); });
   expect(text()).toContain('Confirmation non reçue');
   expect(text()).not.toContain('Contribution reçue');
-  const url = 'https://observatoire-photo.paris/map#/fiche/element/1test';
+  const url = 'https://opppp.cartes.xyz/map#/fiche/element/1test';
   await act(async () => { web().props.onNavigationStateChange({ url, loading: false }); });
   await act(async () => { message({ type: 'success' }); });
   expect(text()).toContain('Contribution reçue');
@@ -154,7 +202,7 @@ it('autorise le premier POST puis verrouille le formulaire renvoyé avec une err
   await mount();
   expect(web().props.injectedJavaScriptBeforeContentLoaded).not.toContain('const payload =');
   expect(web().props.injectedJavaScriptBeforeContentLoaded).not.toContain('base64');
-  const url = 'https://observatoire-photo.paris/elements/add';
+  const url = 'https://opppp.cartes.xyz/elements/add';
   const post = () => web().props.onShouldStartLoadWithRequest({ url, navigationType: 'formsubmit', isTopFrame: true });
   await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
   await act(async () => { expect(post()).toBe(true); });
@@ -171,7 +219,7 @@ it('autorise le premier POST puis verrouille le formulaire renvoyé avec une err
   expect(text()).toContain('Confirmation non reçue');
   expect(mockPersist).not.toHaveBeenCalled();
   // La WebView reste montée : un vrai reçu tardif est encore autorisé et inspecté.
-  const receipt = 'https://observatoire-photo.paris/map#/fiche/element/late-receipt';
+  const receipt = 'https://opppp.cartes.xyz/map#/fiche/element/late-receipt';
   expect(web().props.onShouldStartLoadWithRequest({ url: receipt, navigationType: 'formsubmit' })).toBe(true);
   await act(async () => { web().props.onNavigationStateChange({ url: receipt, loading: false }); });
   await act(async () => { message({ type: 'success' }); });
@@ -180,7 +228,7 @@ it('autorise le premier POST puis verrouille le formulaire renvoyé avec une err
 
 it('garde le premier POST si sa navigation arrive avant le message du bridge', async () => {
   await mount();
-  const request = { url: 'https://observatoire-photo.paris/elements/add', navigationType: 'formsubmit' };
+  const request = { url: 'https://opppp.cartes.xyz/elements/add', navigationType: 'formsubmit' };
   await act(async () => { expect(web().props.onShouldStartLoadWithRequest(request)).toBe(true); });
   await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
   expect(mockPersist).toHaveBeenCalledTimes(1);
@@ -192,7 +240,7 @@ it('un nouveau POST n’est permis qu’après la confirmation native de reprise
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   try {
     await mount();
-    const url = 'https://observatoire-photo.paris/elements/add';
+    const url = 'https://opppp.cartes.xyz/elements/add';
     await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
     await act(async () => { web().props.onHttpError({ nativeEvent: { url, statusCode: 500 } }); });
     expect(web().props.onShouldStartLoadWithRequest({ url, navigationType: 'formsubmit' })).toBe(false);
@@ -238,12 +286,12 @@ it('affiche la vraie erreur fichiers avant tentative et la vérifie de nouveau a
     await act(async () => { message({ type: 'files-ready', count: 2, files: ['reference', 'current'], preparationId: '1', documentId: '0' }); });
     expect(text()).not.toContain(error.message);
     await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
-    await act(async () => { web().props.onHttpError({ nativeEvent: { url: 'https://observatoire-photo.paris/elements/add', statusCode: 500 } }); });
+    await act(async () => { web().props.onHttpError({ nativeEvent: { url: 'https://opppp.cartes.xyz/elements/add', statusCode: 500 } }); });
     const retry = renderer.root.findAll(node => typeof node.props.onPress === 'function'
       && node.findAllByType(Text).some(t => t.props.children === 'Recommencer après vérification'))[0];
     await act(async () => { retry.props.onPress(); });
     await act(async () => { await alert.mock.calls[0][2].find(button => button.text === 'J’ai vérifié : recommencer').onPress(); });
-    await act(async () => { web().props.onLoadStart({ nativeEvent: { url: 'https://observatoire-photo.paris/elements/add' } }); });
+    await act(async () => { web().props.onLoadStart({ nativeEvent: { url: 'https://opppp.cartes.xyz/elements/add' } }); });
     await act(async () => { message({ ...error, documentId: '1' }); });
     expect(text()).toContain(error.message);
     expect(text()).not.toContain('Contribution reçue');
@@ -255,14 +303,14 @@ it('un reçu reconnu pendant le dialogue annule la reprise avant toute écriture
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   try {
     await mount();
-    const url = 'https://observatoire-photo.paris/elements/add';
+    const url = 'https://opppp.cartes.xyz/elements/add';
     await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
     await act(async () => { web().props.onHttpError({ nativeEvent: { url, statusCode: 500 } }); });
     const retry = renderer.root.findAll(node => typeof node.props.onPress === 'function'
       && node.findAllByType(Text).some(t => t.props.children === 'Recommencer après vérification'))[0];
     await act(async () => { retry.props.onPress(); });
     const confirm = alert.mock.calls[0][2].find(button => button.text === 'J’ai vérifié : recommencer').onPress;
-    await act(async () => { web().props.onNavigationStateChange({ url: 'https://observatoire-photo.paris/map#/fiche/element/receipt-dialog', loading: false }); });
+    await act(async () => { web().props.onNavigationStateChange({ url: 'https://opppp.cartes.xyz/map#/fiche/element/receipt-dialog', loading: false }); });
     await act(async () => { message({ type: 'success' }); });
     await act(async () => { await confirm(); });
     expect(text()).toContain('Contribution reçue');
@@ -289,7 +337,7 @@ it('un reçu pendant une écriture lente garde son identifiant et annule la réo
   });
   try {
     await mount();
-    const url = 'https://observatoire-photo.paris/elements/add';
+    const url = 'https://opppp.cartes.xyz/elements/add';
     await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
     await act(async () => { web().props.onHttpError({ nativeEvent: { url, statusCode: 500 } }); });
     const retry = renderer.root.findAll(node => typeof node.props.onPress === 'function'
@@ -297,7 +345,7 @@ it('un reçu pendant une écriture lente garde son identifiant et annule la réo
     await act(async () => { retry.props.onPress(); });
     let retrying;
     await act(async () => { retrying = alert.mock.calls[0][2].find(button => button.text === 'J’ai vérifié : recommencer').onPress(); });
-    await act(async () => { web().props.onNavigationStateChange({ url: 'https://observatoire-photo.paris/map#/fiche/element/receipt-slow', loading: false }); });
+    await act(async () => { web().props.onNavigationStateChange({ url: 'https://opppp.cartes.xyz/map#/fiche/element/receipt-slow', loading: false }); });
     await act(async () => { message({ type: 'success' }); });
     expect(text()).toContain('Contribution reçue');
     await act(async () => { release(); await retrying; await writes; });
@@ -312,7 +360,7 @@ it('un échec d’effacement laisse l’issue incertaine et le second POST bloqu
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   try {
     await mount();
-    const url = 'https://observatoire-photo.paris/elements/add';
+    const url = 'https://opppp.cartes.xyz/elements/add';
     await act(async () => { message({ type: 'submission-started', documentId: '0' }); });
     await act(async () => { web().props.onHttpError({ nativeEvent: { url, statusCode: 500 } }); });
     const retry = renderer.root.findAll(node => typeof node.props.onPress === 'function'

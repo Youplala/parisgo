@@ -110,15 +110,24 @@ près du bouton de contribution et dans le menu Mes photos. Le dépôt et le té
 formulaire restent déclenchés par la personne.
 
 L’écran « Dépôt officiel » contient une WebView vers
-`https://observatoire-photo.paris/elements/add`. Paris GO préremplit seulement certains champs
+`https://opppp.cartes.xyz/elements/add`. Paris GO préremplit seulement certains champs
 publics vides et prépare deux fichiers, archive puis photo actuelle. L’identité est préremplie
 uniquement après choix de mémorisation locale ; le commentaire reçoit à l’envoi la signature
 « Photo refaite avec Paris GO. ». Paris GO ne coche aucune case et ne soumet jamais le formulaire.
 Les navigations non autorisées et les fenêtres secondaires sont bloquées dans l’application.
 
-Les deux origines `observatoire-photo.paris` et `opppp.cartes.xyz` répondent HTTP 200 au contrôle du
-30 novembre 2026. Le code utilise la première : une migration du formulaire exige une validation
-dédiée de la navigation, des pièces jointes, du bridge et du reçu ; ce dossier n’en change pas l’origine.
+Le code courant ouvre uniquement `https://opppp.cartes.xyz/elements/add`, désormais lié depuis
+le site public de la campagne `https://observatoire-photo.paris/`. L’ancien chemin de contribution
+répond HTTP 404 au contrôle du 14 décembre 2026 ; le nouveau répond HTTP 200. La navigation,
+les injections, le bridge natif et la reconnaissance du reçu restent limités à la nouvelle origine
+HTTPS exacte et aux chemins prévus ; l’ancien domaine n’est pas une origine de repli autorisée.
+La recette sur appareils physiques reste à effectuer, sans dépôt fictif réel ; un HTTP 200 et
+les tests locaux ne prouvent pas un envoi de bout en bout.
+
+Le build iOS **1.0.0 (19)** déjà envoyé conserve l’ancien formulaire
+`https://observatoire-photo.paris/elements/add`. Les réponses App Review et courriers archivés
+qui le décrivent ne sont pas modifiés par cette migration du code source. Aucun nouveau build,
+upload ni mise à jour OTA n’a été réalisé pour cette migration.
 
 ## Google Play — français
 

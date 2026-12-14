@@ -5,7 +5,7 @@ description: Work on the Observatoire photo participatif official contribution f
 
 # Official contribution form
 
-The Observatoire form (GoGoCarto at `observatoire-photo.paris/elements/add`) is a plain multipart
+The Observatoire form (GoGoCarto at `opppp.cartes.xyz/elements/add`) is a plain multipart
 POST with no public API. Paris GO opens it in a WebView, prefills location and address, injects the
 photos, and the **user** fills identity, gives consent and presses Envoyer.
 
@@ -14,6 +14,10 @@ photos, and the **user** fills identity, gives consent and presses Envoyer.
 - Never automate a real deposit, never POST to the site directly, never press Envoyer yourself.
 - Keep navigation and attachment authorization checks (`official-navigation.ts`,
   `official-capture-authority.ts`, `official-file-injection.ts`) and their tests.
+- Keep the sole trusted HTTPS origin and opening URL together in `official-navigation.ts`;
+  `official-submission.ts` re-exports the URL. Reject the former contribution origin
+  `observatoire-photo.paris`, sibling hosts and production origins in local fixture mode.
+  After an origin migration, update form/receipt happy paths and preserve old-origin rejection tests.
 - Never claim a publication that did not happen: receipt states and public-ID matching are
   deliberate (`official-submission-lifecycle.ts`, `official-publication.ts`).
 

@@ -25,7 +25,7 @@ jest.mock('@/components/official-identity-sheet', () => ({ OfficialIdentitySheet
 jest.mock('@/services/official-submission', () => ({
   ...jest.requireActual('@/services/official-prefill'),
   OFFICIAL_SUBMISSION_FIXTURE_ENABLED: true,
-  OBSERVATOIRE_CONTRIBUTION_URL: 'https://observatoire-photo.paris/elements/add',
+  ...jest.requireActual('@/services/official-navigation'),
   prepareImagesForOfficialForm: async () => ({ files: {}, sources: {}, images: { current: { ready: false }, reference: { ready: false } } }),
 }));
 jest.mock('react-native-webview', () => {

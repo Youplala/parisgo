@@ -26,11 +26,11 @@ test('un nouveau formulaire ne reprend ni le GPS ni le consentement d’un autre
 });
 
 test('le retour backtomap est un reçu à inspecter, jamais une preuve de succès ni une cible de photos', () => {
-  const url = 'https://observatoire-photo.paris/map#/fiche/element/1abc';
+  const url = 'https://opppp.cartes.xyz/map#/fiche/element/1abc';
   assert.equal(isAllowedOfficialNavigation(url), true);
   assert.equal(officialPageKind(url), 'receipt');
   assert.equal(shouldInjectOfficialScripts(url), false);
-  for (const invalid of [url.replace('paris/map', 'paris.evil/map'), url.replace('/1abc', '/'), url.replace('/1abc', '/1abc/other')]) {
+  for (const invalid of [url.replace('xyz/map', 'xyz.evil/map'), url.replace('/1abc', '/'), url.replace('/1abc', '/1abc/other')]) {
     assert.equal(isAllowedOfficialNavigation(invalid), false);
   }
 });
@@ -41,7 +41,7 @@ test('le reçu exige le message de dépôt du serveur et l’observe même aprè
     <div class="flash-message success">Votre compte a bien été créé !</div>
   </body></html>`);
   const messages = [];
-  window.location = new URL('https://observatoire-photo.paris/map#/fiche/Photo-de-recette/recu');
+  window.location = new URL('https://opppp.cartes.xyz/map#/fiche/Photo-de-recette/recu');
   window.ReactNativeWebView = { postMessage: value => messages.push(JSON.parse(value)) };
   let onMutation;
   class Observer {
@@ -50,13 +50,13 @@ test('le reçu exige le message de dépôt du serveur et l’observe même aprè
     disconnect() { onMutation = undefined; }
   }
   const run = (url) => Function('window', 'document', 'MutationObserver', buildOfficialReceiptScript(url, 4))(window, document, Observer);
-  run('https://observatoire-photo.paris/elements/add');
+  run('https://opppp.cartes.xyz/elements/add');
   assert.equal(onMutation, undefined);
-  run('https://observatoire-photo.paris/map');
+  run('https://opppp.cartes.xyz/map');
   assert.deepEqual(messages, []);
   document.body.insertAdjacentHTML('beforeend', '<div class="flash-message success">Merci de votre aide ! La photo a bien été ajouté<br>Votre contribution est en attente de validation.</div>');
   onMutation();
-  run('https://observatoire-photo.paris/map');
+  run('https://opppp.cartes.xyz/map');
   assert.deepEqual(messages, [{ type: 'success', attemptId: 4 }]);
 });
 
