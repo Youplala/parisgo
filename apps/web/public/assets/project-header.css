@@ -12,8 +12,8 @@
   padding-inline: max(16px, env(safe-area-inset-left), calc((100% - 1240px) / 2))
                  max(16px, env(safe-area-inset-right), calc((100% - 1240px) / 2));
   border-bottom: 1px solid #ffffff26;
-  background: #14162e;
-  color: #faf6ee;
+  background: #0d2a3c;
+  color: #fffefa;
   font: 700 15px/1.2 system-ui, sans-serif;
 }
 
@@ -27,7 +27,7 @@
 }
 
 .project-header a:focus-visible {
-  outline: 2px solid #ffc700;
+  outline: 2px solid #ffbf40;
   outline-offset: 3px;
   border-radius: 9px;
 }
@@ -42,8 +42,8 @@
 
 .project-nav { display: flex; gap: 4px; }
 .project-nav a { padding-inline: 14px; border-radius: 9px; }
-.project-nav a:hover { background: #292e53; }
-.project-nav a[aria-current="page"] { color: #14162e; background: #faf6ee; }
+.project-nav a:hover { background: #23475b; }
+.project-nav a[aria-current="page"] { color: #0d2a3c; background: #fffefa; }
 
 @media (max-width: 600px) {
   :root { --project-header-height: 62px; }

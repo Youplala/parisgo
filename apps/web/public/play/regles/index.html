@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d2a3c">
   <meta name="description" content="Comment jouer à Parisdle ? Découvrez les règles du jeu, le calcul du score et l’origine des photos de Paris en 1970.">
   <meta name="robots" content="max-image-preview:large">
   <meta property="og:title" content="Comment jouer à Parisdle ? Règles et score">
@@ -18,8 +19,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://parisdle.eliebrosset.com/regles/">
   <link rel="icon" type="image/png" sizes="256x256" href="../parisdle-favicon.png">
-  <link rel="stylesheet" href="../game.css?v=quotidien">
-  <link rel="stylesheet" href="rules.css">
+  <link rel="stylesheet" href="../game.css?v=diapo">
+  <link rel="stylesheet" href="rules.css?v=diapo">
   <title>Comment jouer à Parisdle ? Règles et score</title>
   <script type="application/ld+json">
   {
@@ -45,7 +46,7 @@
 <body class="rules-page">
   <header class="rules-top">
     <nav class="rules-shell" aria-label="Parisdle">
-      <a class="rules-brand" href="../">Paris<span>dle</span></a>
+      <a class="brand" href="../"><svg class="game-logo" viewBox="0 0 60 60" aria-hidden="true"><use href="../viewfinder.svg#mark"/></svg><span>Paris<span class="logo-tail">dle</span></span></a>
       <a class="ghost compact" href="../history/">Historique</a>
     </nav>
   </header>
@@ -67,11 +68,16 @@
     <section class="rules-card rules-score" aria-labelledby="score">
       <h2 id="score">Comment le score est calculé</h2>
       <p>Une manche rapporte jusqu’à 5&nbsp;000 points si votre repère est à 100 mètres ou moins du point de vue. Au-delà, le score baisse avec la distance. Si vous utilisez un indice, son coût est déduit du score de la manche. Une partie de cinq manches peut rapporter jusqu’à 25&nbsp;000 points.</p>
+      <h3>Où vous situez-vous&nbsp;?</h3>
+      <p>Après chaque manche, les barres montrent comment les autres scores se répartissent sur la même photo. Touchez ou survolez une barre pour lire le pourcentage correspondant. Le trait orange indique votre score. Au bilan, le trait pointillé marque la moyenne des autres parties.</p>
+      <p>Le jeu compare les parties terminées sur les mêmes cinq photos de la même édition, y compris depuis les archives. Chaque photo doit avoir reçu un repère. Les comparaisons apparaissent à partir de quatre autres parties encore valides. Une partie expire 30 jours après son début.</p>
+      <p>Le top inclut les scores identiques au vôtre. Un top 10&nbsp;% signifie qu’au plus 10&nbsp;% des parties, la vôtre comprise, ont égalé ou dépassé votre score. Seules les autres parties servent à calculer la hauteur des barres et les moyennes. Rouvrez votre bilan pour actualiser ces statistiques.</p>
     </section>
 
     <section class="rules-card" aria-labelledby="modes">
       <h2 id="modes">Défi du jour et partie libre</h2>
       <p>Le défi quotidien propose les mêmes cinq photos à tout le monde et change à minuit, heure de Paris. Les <a href="../history/">archives des défis</a> permettent de rejouer les anciennes éditions. En partie libre, choisissez vos modes, jouez avec ou sans chrono, et explorez tout Paris ou un arrondissement disponible. En fin de partie, vous pouvez partager votre score ou envoyer un défi à des amis.</p>
+      <p>En partie libre, il arrive que personne n’ait encore refait la dernière photo. Posez votre repère comme d’habitude. Le jeu révèle alors le carré de 250&nbsp;m de côté où le photographe se tenait. Vous gagnez 5&nbsp;000 points si votre repère tombe dans ce carré. Sinon, la distance est mesurée jusqu’au bord le plus proche.</p>
     </section>
 
     <section class="rules-card" aria-labelledby="photos">

@@ -1,7 +1,7 @@
 /* Paris GO — page d'accueil : paires avant/après, grille vivante, récit de l'app, mini-quiz.
    Données : assets/data/vitrine.json, généré par scripts/build-game-data.mjs depuis le snapshot. */
 import { renderMetrics } from './metrics.mjs';
-import { bindCompare, wiggleCompare } from './compare.mjs';
+import { bindCompare, wiggleCompare } from './compare.mjs?v=zoom';
 
 (() => {
   'use strict';

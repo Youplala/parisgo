@@ -3,7 +3,8 @@ import { distanceToSquare } from '../public/play/mission.mjs';
 import { MAX_POINTS, pointsFor } from '../public/play/scoring.mjs';
 import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage } from '../public/play/storage.mjs';
 import { hintBounds, normalizeHintRegion } from '../public/play/hint-region.mjs';
-import { freeIds, isContestSquare, lobby, photos, serverDailyIds } from './catalog.mjs';
+import { freeIds, lobby, photos, serverDailyIds } from './catalog.mjs';
+import { dailyComparison } from './daily-comparison.mjs';
 
 const BASE = '/api/challenges';
 const ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -52,12 +53,23 @@ function attemptState(attempt) {
     })),
     nextPhoto: complete ? null : {
       unavailable: !photo, mission: !!photo?.bounds, hasHint: !!photo?.after && !attempt.settings.modes.blink,
+      ...(photo?.bounds && attempt.settings.area === 'quartier' && photo.arr !== attempt.settings.arr ? { allParis: true } : {}),
       hintCost: attempt.hint_cost, stripX: hintOffset(attempt, index) / 100,
       ...(attempt.hint_region ? { hintRegion: JSON.parse(attempt.hint_region) } : {}),
     },
     shareId: complete ? attempt.share_id : null,
     opponent: attempt.opponent_score,
   };
+}
+
+async function currentResult(db, attempt) {
+  const state = attemptState(attempt);
+  if (attempt.kind === 'daily' && attempt.rounds.some((round) => round.guess)) {
+    // Un problème de classement ne doit pas masquer le score déjà enregistré.
+    const comparison = await dailyComparison(db, attempt).catch(() => null);
+    if (comparison) state.comparison = comparison;
+  }
+  return json(state);
 }
 
 async function loadCurrentPhoto(attempt, query) {
@@ -177,12 +189,11 @@ async function submitGuess(request, db, attempt) {
   const index = number - 1;
   const photo = photos.get(attempt.ids[index]);
   const guess = photo && body.guess ? { lat: body.guess.lat, lon: body.guess.lon } : null;
-  if (guess && photo.bounds && !isContestSquare(guess)) return error('invalid_request', 400);
   const distance = guess ? photo.bounds ? distanceToSquare(guess, photo.bounds) : distanceMetres(guess, photo) : null;
   const max = photo?.bounds && distance > 0 ? MAX_POINTS - 1 : MAX_POINTS;
   for (let tries = 0; tries < 3; tries++) {
     if (index > attempt.rounds.length) return error('round_out_of_order', 409);
-    if (index < attempt.rounds.length) return json(attemptState(attempt));
+    if (index < attempt.rounds.length) return currentResult(db, attempt);
     const hintCost = attempt.hint_cost;
     const pts = Math.max(0, Math.min(max, pointsFor(distance)) - hintCost);
     const reason = body.reason === 'time' && attempt.settings.timer ? 'time' : guess ? '' : 'photo';
@@ -192,7 +203,7 @@ async function submitGuess(request, db, attempt) {
     const result = await db.prepare(`UPDATE challenge_attempts SET rounds = ?, hint_cost = 0, hint_region = NULL
       WHERE token = ? AND expires_at > ? AND json_array_length(rounds) = ? AND hint_cost = ?`)
       .bind(JSON.stringify(rounds), attempt.token, Date.now(), index, hintCost).run();
-    if (result.meta.changes) return json(attemptState({ ...attempt, rounds, hint_cost: 0, hint_region: null }));
+    if (result.meta.changes) return currentResult(db, { ...attempt, rounds, hint_cost: 0, hint_region: null });
     attempt = await findAttempt(db, attempt.token);
     if (!attempt) return error('not_found', 404);
   }
@@ -221,7 +232,7 @@ async function handle(request, env) {
     if (guessing) return submitGuess(request, env.DB, attempt);
     if (hint) return unlockHint(request, env.DB, attempt);
     if (pathname.endsWith('/photo')) return loadCurrentPhoto(attempt, searchParams);
-    return json(attemptState(attempt));
+    return currentResult(env.DB, attempt);
   }
   const invitationId = pathname.startsWith(BASE + '/') && pathname.slice(BASE.length + 1);
   if (method === 'GET' && ID.test(invitationId)) {

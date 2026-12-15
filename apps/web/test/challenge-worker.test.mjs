@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { dailyIds, distanceMetres, parisDate, ROUNDS } from '../public/play/daily.mjs';
+import { distanceToSquare } from '../public/play/mission.mjs';
 import { pointsFor } from '../public/play/scoring.mjs';
 
 const configPath = fileURLToPath(new URL('../wrangler.jsonc', import.meta.url));
@@ -151,16 +152,29 @@ test('D1 records one score per round and lets a friend play the same photos', as
   await request('/current/photo?round=1', { token: host.token, status: 409 });
   assert.equal(first.pts, Math.max(0, pointsFor(distanceMetres(first.guess, first.photo)) - 500));
 
+  // Un repère en dehors de la grille reste une réponse valide pour la dernière photo.
+  const outsideGrid = { lat: 48.846, lon: 2.227 };
   for (let number = 2; number <= ROUNDS; number++) {
+    if (number === ROUNDS) {
+      assert.equal(state.nextPhoto.mission, true);
+      assert.equal(state.nextPhoto.hasHint, false);
+      assert.deepEqual(Object.keys(state.nextPhoto).sort(), nextFields);
+    }
     const nextImage = await server.fetch(api + '/current/photo?round=' + number, {
       headers: { Authorization: 'Bearer ' + host.token },
     });
     assert.equal(nextImage.status, 200, 'free-play photo ' + number);
     assert.equal(nextImage.headers.get('Content-Type'), 'image/jpeg');
     await nextImage.arrayBuffer();
-    state = await request('/current/guess', { token: host.token, body: { number, guess } });
+    state = await request('/current/guess', { token: host.token, body: { number, guess: number === ROUNDS ? outsideGrid : guess } });
   }
+  const last = state.rounds.at(-1);
+  assert.deepEqual(last.guess, outsideGrid);
+  assert.equal(last.d, Math.round(distanceToSquare(outsideGrid, last.photo.bounds)));
+  assert.equal(last.photo.lat, undefined);
+  assert.equal(last.photo.lon, undefined);
   assert.equal(state.nextPhoto, null);
+  assert.equal(state.comparison, undefined);
   assert.notEqual(state.shareId, host.token);
   const total = state.rounds.reduce((sum, round) => sum + round.pts, 0);
   assert.deepEqual(await request('/' + state.shareId), { score: total });
@@ -180,8 +194,22 @@ test('D1 records one score per round and lets a friend play the same photos', as
     replay = await request('/current/guess', { token: friend.token, body: { number, guess: null } });
   }
   assert.deepEqual(replay.rounds.map(({ photo }) => photo.id), state.rounds.map(({ photo }) => photo.id));
+  assert.equal(replay.comparison, undefined);
   assert.deepEqual(await request('/' + replay.shareId), { score: 0 });
   assert.deepEqual(await request('/' + state.shareId), { score: total });
+
+  const [west, south] = last.photo.bounds;
+  const onCorner = { lat: south, lon: west };
+  const retryMission = await request('', { body: { invite: state.shareId }, status: 201 });
+  let result;
+  for (let number = 1; number <= ROUNDS; number++) {
+    result = await request('/current/guess', {
+      token: retryMission.token, body: { number, guess: number === ROUNDS ? onCorner : null },
+    });
+  }
+  assert.deepEqual(result.rounds.at(-1).guess, onCorner);
+  assert.equal(result.rounds.at(-1).d, 0);
+  assert.equal(result.rounds.at(-1).pts, 5000);
 
   // The protected API must use the same neighbourhood-friendly scale as the browser.
   for (const [metres, expected] of [[99, 5000], [1000, 3704]]) {
@@ -219,6 +247,76 @@ test('D1 records one score per round and lets a friend play the same photos', as
     const archiveIds = await env.DB.prepare('SELECT photo_ids FROM challenge_attempts WHERE token = ?').bind(archive.token).first('photo_ids');
     assert.deepEqual(JSON.parse(archiveIds), dailyIds(date));
   }
+
+  await t.test('only completed, unexpired daily games on the same draw contribute to the comparison', async () => {
+    async function finishDaily(token, point, hasPeers = false) {
+      let result;
+      for (let number = 1; number <= ROUNDS; number++) {
+        result = await request('/current/guess', { token, body: { number, guess: point, pts: 99999 } });
+        if (number < ROUNDS && hasPeers) {
+          assert.deepEqual(Object.keys(result.comparison), ['rounds']);
+          assert.equal(result.comparison.rounds.length, number);
+          assert.equal(result.comparison.rounds.at(-1).distribution.length, 5);
+        } else if (number < ROUNDS) assert.equal(result.comparison, undefined);
+      }
+      return result;
+    }
+    const first = await finishDaily(daily.token, guess);
+    assert.equal(first.comparison, undefined);
+    const skipped = await finishDaily(again.token, null);
+    assert.equal(skipped.comparison, undefined);
+    const added = [];
+    for (const point of [guess, { lat: 0, lon: 0 }, { lat: 0, lon: 0 }, guess]) {
+      const { token } = await request('', { body: { date: today }, status: 201 });
+      added.push({ token, ...await finishDaily(token, point, added.length === 3) });
+    }
+    assert.equal(added[2].comparison, undefined);
+    const sum = first.rounds.reduce((n, r) => n + r.pts, 0);
+    const expected = added[3].comparison;
+    assert.deepEqual(Object.keys(expected).sort(), ['ahead', 'average', 'distribution', 'rounds', 'top']);
+    // Trois scores égaux en tête de cinq parties. La moyenne et les barres excluent la nôtre.
+    assert.equal(expected.top, 60);
+    assert.equal(expected.ahead, 50);
+    assert.equal(expected.average, Math.round(sum / 2));
+    const buckets = Array(5).fill(0);
+    buckets[0] = 50;
+    buckets[Math.min(4, Math.floor(sum / 5000))] += 50;
+    assert.deepEqual(expected.distribution, buckets);
+    for (const [i, stats] of expected.rounds.entries()) {
+      assert.deepEqual(Object.keys(stats).sort(), ['average', 'distribution', 'farther', 'hintRate', 'overTwoKm', 'perfectRate']);
+      assert.equal(stats.average, Math.round(first.rounds[i].pts / 2));
+      assert.equal(stats.farther, 50);
+      assert.equal(stats.hintRate, 0);
+    }
+    assert.deepEqual((await request('/current', { token: daily.token })).comparison, expected);
+    const retry = await request('/current/guess', { token: daily.token, body: { number: 5, guess: null } });
+    assert.deepEqual(retry.comparison, expected);
+    const last = await request('/current', { token: added[1].token });
+    assert.equal(last.comparison.top, 100);
+    assert.equal(last.comparison.ahead, 0);
+    assert.equal(last.comparison.average, Math.round(3 * sum / 4));
+    assert.equal(last.comparison.rounds[0].farther, 0);
+    await env.DB.prepare("UPDATE challenge_attempts SET rounds = json_set(rounds, '$[0].hintCost', 500) WHERE token = ?")
+      .bind(added[0].token).run();
+    const updated = await request('/current', { token: daily.token });
+    assert.deepEqual(updated.comparison.rounds.map((r) => r.hintRate), [25, 0, 0, 0, 0]);
+    assert.equal((await request('/current', { token: added[0].token })).comparison.rounds[0].hintRate, 0);
+    const perfect = first.rounds.map(({ photo }) => ({ guess: { lat: photo.lat, lon: photo.lon }, pts: 5000, d: 0, hintCost: 0 }));
+    await env.DB.prepare('UPDATE challenge_attempts SET rounds = ? WHERE token = ?')
+      .bind(JSON.stringify(perfect), added[1].token).run();
+    const maximum = (await request('/current', { token: daily.token })).comparison;
+    assert.ok(maximum.distribution.at(-1) >= 25);
+    for (const stats of maximum.rounds) {
+      assert.ok(stats.perfectRate >= 25);
+      assert.ok(stats.distribution.at(-1) >= 25);
+    }
+    await env.DB.prepare('UPDATE challenge_attempts SET expires_at = 0 WHERE token = ?').bind(added[0].token).run();
+    await env.DB.prepare('UPDATE challenge_attempts SET photo_ids = ? WHERE token = ?')
+      .bind(JSON.stringify([...drawn].reverse()), added[1].token).run();
+    await env.DB.prepare("UPDATE challenge_attempts SET game_options = json_set(game_options, '$.date', ?) WHERE token = ?")
+      .bind(date, added[2].token).run();
+    assert.equal((await request('/current', { token: daily.token })).comparison, undefined);
+  });
 
   const now = Date.now();
   const expiry = await env.DB.prepare('SELECT expires_at FROM challenge_attempts WHERE token = ?').bind(host.token).first('expires_at');

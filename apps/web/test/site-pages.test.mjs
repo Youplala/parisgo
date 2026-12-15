@@ -98,10 +98,11 @@ test('les crédits du jeu pointent directement vers la fiche de la photo', () =>
   assert.match(game, /FICHE_URL \+ encodeURIComponent\(photo\.id\)/);
 });
 
-test('les actions de Parisdle vers Paris GO ouvrent la section Application du site', () => {
+test('les actions de Parisdle ouvrent la démonstration du viseur de Paris GO', () => {
   const game = read('public/play/index.html');
-  assert.match(game, /<a class="go" href="\.\.\/#app">Découvrir l’application Paris GO<\/a>/);
-  assert.match(game, /href="\.\.\/#app" id="cta-link"/);
+  assert.match(game, /<a class="go" href="\.\.\/#refaire" target="_blank" rel="noopener">Refaire la photo avec Paris GO/);
+  assert.match(game, /href="\.\.\/#refaire" id="cta-link"/);
+  assert.match(read('public/index.html'), /id="refaire" data-screen="camera"/);
   assert.doesNotMatch(game + read('public/play/game.js'), /reprise:\/\//);
   assert.match(read('public/index.html'), /<section class="app" id="app"/);
 });

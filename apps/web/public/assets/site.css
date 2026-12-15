@@ -2,7 +2,7 @@
    Même charte que l'application (src/constants/theme.ts) et que le jeu (play/game.css) :
    papier « fog », bleu nuit, orange GO pour l'action, laiton pour les repères. */
 
-@import url("./compare.css?v=photos");
+@import url("./compare.css?v=zoom");
 
 :root {
   --ink: #0d2a3c;
@@ -73,7 +73,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .link-btn.light { color: var(--brass); }
 
 /* ---------- Navigation ---------- */
-#mission, #app, #jeu { scroll-margin-top: var(--project-header-height); }
+#mission, #app, #refaire, #jeu { scroll-margin-top: var(--project-header-height); }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 21px; color: var(--ink); }
 .brand img { border-radius: 9px; }
 

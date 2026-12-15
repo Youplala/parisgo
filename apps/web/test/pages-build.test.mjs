@@ -58,6 +58,10 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.ok(home.includes(`<link rel="canonical" href="${appUrl}">`));
   assert.ok(home.includes(`href="${gameUrl}today/"`));
   const game = await readFile(join(parisdle, 'index.html'), 'utf8');
+  const missionLink = parseHTML(game).document.querySelector('.mission-invite .go');
+  assert.equal(missionLink.href, appUrl + '#refaire');
+  assert.equal(missionLink.target, '_blank');
+  assert.equal(parseHTML(home).document.getElementById('refaire').dataset.screen, 'camera');
   for (const [directory, websiteId, host] of [
     [parisGo, 'aa274a2e-2a5d-40d0-8e9a-3dcb14f08667', 'parisgo.eliebrosset.com'],
     [parisdle, 'c4d928c2-9dbd-48c2-b0f5-a1693c4a99b4', 'parisdle.eliebrosset.com'],

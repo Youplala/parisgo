@@ -38,6 +38,20 @@ désactivé. Vérifier la partie du jour sur le domaine public, les liens entre
 les deux sites et le statut `404` des fichiers `photos.json`, `daily.mjs` et `daily-pool.mjs` à la
 racine du jeu.
 
+## Statistiques des défis quotidiens
+
+Après chaque réponse et à la reprise, le Worker agrège les parties terminées encore valides
+du même jour et du même tirage, avec un repère sur chaque photo. Cela inclut les parties
+jouées depuis les archives. La migration `0005_daily_comparison.sql` ajoute uniquement un index.
+Le mode statique, les parties libres et les défis entre amis utilisent des anecdotes personnelles.
+
+Il faut quatre autres parties pour comparer les scores. La réponse ne contient ni rang ni
+effectif. Les pourcentages, moyennes et histogrammes ne concernent que les photos déjà jouées.
+Les graphiques excluent la partie en cours. Les totaux ne sont comparés qu’après les cinq
+repères. Le top inclut le score du joueur et ses ex æquo, arrondi vers le haut par tranches
+de cinq points de pourcentage sous vingt autres parties et au dixième de point au-delà.
+Les scores ne sont pas recopiés dans un historique supplémentaire.
+
 ## Référencement de Parisdle
 
 Le [sitemap de Parisdle](https://parisdle.eliebrosset.com/sitemap.xml) contient l’accueil, les
