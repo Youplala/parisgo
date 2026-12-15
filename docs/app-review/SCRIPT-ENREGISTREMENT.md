@@ -17,14 +17,16 @@ Pour filmer les permissions au premier usage, utiliser une installation de test 
 les réglages de départ. Ne montrer aucune donnée personnelle ni photo privée. Préparer une
 image de test dont les droits sont maîtrisés pour l’import, avec puis sans GPS si utile.
 
-Vérifier internet et l’accès à `https://observatoire-photo.paris/elements/add` ; un HTTP 200 ne
+Vérifier internet et l’accès à `https://opppp.cartes.xyz/elements/add` ; un HTTP 200 ne
 garantit pas le fonctionnement complet. En cas d’erreur, la filmer et la décrire honnêtement.
 Le contrôle du 30 novembre 2026 n’est pas une garantie pour le jour de l’enregistrement.
 
 ## Parcours
 
-1. Depuis l’accueil iOS, lancer Paris GO. Montrer l’onboarding du candidat et l’exploration sans
-   position, puis l’action de localisation et la demande réellement affichée. Relever le choix.
+1. Depuis l’accueil iOS, lancer Paris GO. Montrer l’onboarding du candidat : sur la dernière
+   page, « Continuer » est la seule action et ouvre toujours la demande système de localisation.
+   Refuser, puis montrer que l’exploration fonctionne sans position et que « Utiliser ma position »
+   propose les Réglages. Relever le choix.
 2. Accueil : ouvrir un lieu, montrer archive, auteur et crédits BHVP, puis le comparateur s’il
    existe. Carte : grille, marqueurs, ouverture d’un lieu. Sans réseau, les données embarquées
    restent utilisables, mais les images distantes et fonds de carte ne sont pas garantis.

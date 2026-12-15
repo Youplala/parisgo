@@ -51,12 +51,14 @@ with local fallback. Remote photographs, map backgrounds and the official form r
 access; the app does not promise a fully offline map or image collection. Content concerns Paris,
 but browsing can be tested elsewhere.
 
-- Explore nearby viewpoints or browse without location; location is requested from the relevant
-  user action. Open a viewpoint for the reference photograph, credits and available comparisons.
+- Explore nearby viewpoints or browse without location. The last onboarding page explains why
+  location is useful; its only action, “Continuer”, always opens the system request. Declining
+  leads to the same app, centred on Paris. Open a viewpoint for the reference photograph, credits and available
+  comparisons.
 - Map: browse the 1970 grid and markers. Community: browse published photographs and credits.
   “Signaler cette photo” prepares a report e-mail or offers text to copy; the user sends it.
-- Camera: open “Refaire cette photo”, grant camera access if requested, adjust the reference
-  overlay and take a photograph. The review automatically stores it privately in “Mes photos”.
+- Camera: open “Refaire cette photo”; the system camera request appears directly on first
+  use. Adjust the reference overlay and take a photograph. The review automatically stores it privately in “Mes photos”.
   After the animation, the app attempts an optional copy to Photos using add-only access and may
   request that permission. Refusing it does not remove the private copy. “Plus tard” leaves it
   available in Mes photos.
@@ -69,7 +71,7 @@ but browsing can be tested elsewhere.
 - Sharing: the system share sheet receives a before/after card with credits, a message and the
   public site link; the receiving app decides which items it retains. Sharing remains voluntary.
 - Official form: “Contribuer à l’Observatoire” loads
-  https://observatoire-photo.paris/elements/add in a WebView. It prepares date, place, coordinates,
+  https://opppp.cartes.xyz/elements/add in a WebView. It prepares date, place, coordinates,
   device information and two image files, reference first and current photo second.
   Opening the form makes the available photo coordinates
   available to the official form and its geocoder to prepare the address, before final submission.
@@ -149,7 +151,7 @@ access or another library copy; capture date/GPS are stored separately from the 
 The JPEG has no EXIF/XMP/IPTC/comments, retains colour profiles and does not restore OS-masked GPS.
 Sharing is voluntary and includes credits and https://youplala.github.io/parisgo/.
 
-“Contribuer à l’Observatoire” opens https://observatoire-photo.paris/elements/add. It prepares
+“Contribuer à l’Observatoire” opens https://opppp.cartes.xyz/elements/add. It prepares
 public fields and two files; identity is prefilled only after local memorisation was chosen.
 Before opening it, a notice explains that the form and its geocoder receive available photo
 coordinates at opening to prepare the address. Nominatim and potentially geo.api.gouv.fr/communes

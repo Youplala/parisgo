@@ -16,6 +16,10 @@ depuis le commit **d17bf43**, profil `production`. Il figure dans le groupe inte
   de promotion restent à confirmer avant publication.
 - Apple a demandé de soumettre un build pour reprendre l’examen. Le build 19 a été resoumis le
   9 décembre à 19 h 19. App Store Connect affichait **Waiting for Review** le 12 décembre 2026.
+- Le 15 décembre, Apple a refusé le build 19 au titre de la règle **5.1.1(iv)** : la page d’accueil
+  qui précède la demande de position permettait de l’éviter. La correction, la réponse à envoyer et
+  les vérifications restantes figurent dans [REPONSE-5.1.1-IV.md](REPONSE-5.1.1-IV.md). Le build 19
+  ouvre aussi l’ancienne adresse du formulaire, qui répond HTTP 404 : il faut un nouveau build.
 
 La demande 2.1 spécifiait le dernier iOS. La version utilisée figure dans la réponse à Apple.
 Le contrôle des parcours de signalement, d’import et de partage reste distinct de la vidéo envoyée.

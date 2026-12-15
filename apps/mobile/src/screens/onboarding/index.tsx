@@ -61,7 +61,8 @@ type Page = (typeof PAGES)[number];
 const CTA_LABELS: Record<Page, string> = {
   welcome: 'Commencer',
   mission: 'Continuer',
-  location: 'Activer la localisation',
+  // Un message avant la demande système ne peut ni l'éviter ni pousser à accepter (App Review 5.1.1).
+  location: 'Continuer',
 };
 
 type OnboardingScreenProps = {
@@ -249,12 +250,6 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
     await finish();
   };
 
-  const exploreWithoutLocation = async () => {
-    if (finishing) return;
-    await trySetLocationPreference('manual');
-    await finish();
-  };
-
   const goTo = (index: number) => {
     void Haptics.selectionAsync();
     listRef.current?.scrollToIndex({ index, animated: true });
@@ -354,7 +349,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
         </View>
         {!finalPage ? (
           <Pressable
-            accessibilityLabel="Passer au choix de localisation"
+            accessibilityLabel="Passer la présentation"
             accessibilityRole="button"
             onPress={() => goTo(PAGES.length - 1)}
             style={({ pressed }) => [styles.skip, pressed && styles.pressed]}>
@@ -390,22 +385,10 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
         </View>
         <PrimaryButton
           label={CTA_LABELS[PAGES[pageIndex]]}
-          icon={finalPage ? 'location.fill' : 'arrow.right'}
+          icon="arrow.right"
           loading={finishing || locating}
           onPress={handlePrimary}
         />
-        {finalPage ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Explorer Paris sans utiliser ma position"
-            disabled={finishing}
-            onPress={() => void exploreWithoutLocation()}
-            style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}>
-            <Text style={styles.secondaryText}>Explorer sans localisation</Text>
-          </Pressable>
-        ) : (
-          <View style={styles.secondary} />
-        )}
       </View>
     </SafeAreaView>
   );
@@ -601,6 +584,7 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: Spacing.three,
     paddingTop: Spacing.twoHalf,
+    paddingBottom: Spacing.three,
     gap: Spacing.twoHalf,
   },
   dots: {
@@ -617,16 +601,5 @@ const styles = StyleSheet.create({
   dotActive: {
     width: 24,
     backgroundColor: Palette.goBright,
-  },
-  secondary: {
-    minHeight: HitSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryText: {
-    ...Typography.body,
-    color: Palette.parisBlue,
-    fontFamily: Fonts.sans,
-    fontWeight: '600',
   },
 });

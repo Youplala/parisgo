@@ -102,7 +102,7 @@ test('le viseur physique sans permission ne réutilise aucune photo comme faux f
   assert.match(source, /Linking\.openSettings/);
   assert.match(source, /accessibilityState=\{\{ disabled:/);
   assert.match(source, /accessibilityLiveRegion="polite"/);
-  assert.match(source, /Autoriser la caméra/);
+  assert.doesNotMatch(source, /Autoriser la caméra/);
   assert.match(source, /Ouvrir les Réglages/);
 });
 

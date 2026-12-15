@@ -5,7 +5,6 @@ import { SymbolView } from '@/components/symbol';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Keyboard,
   Platform,
@@ -36,6 +35,7 @@ import {
   PARIS_INITIAL_REGION,
   classifyLocationContext,
 } from '@/services/location-context';
+import { locateOrExplain } from '@/services/location-feedback';
 import type { Coordinate, StationSummary } from '@/types/station';
 import { distanceInMeters, formatDistance } from '@/utils/distance';
 import { retainExplicitMapSelection } from '@/utils/map-selection';
@@ -558,14 +558,8 @@ export function MapScreen() {
 
   const handleLocate = useCallback(async () => {
     void Haptics.selectionAsync();
-    const nextCoordinate = await locate();
-    if (!nextCoordinate) {
-      Alert.alert(
-        'Position non disponible',
-        'Autorisez la position pour afficher les missions proches de vous.',
-      );
-      return;
-    }
+    const nextCoordinate = await locateOrExplain(locate);
+    if (!nextCoordinate) return;
     if (classifyLocationContext({ coordinate: nextCoordinate, isPrecise: true }) === 'outside-paris') {
       // Voler jusqu'à la position ne montrerait qu'une carte vide : on reste sur Paris et on
       // réaffiche l'explication.

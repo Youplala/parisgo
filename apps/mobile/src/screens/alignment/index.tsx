@@ -166,6 +166,12 @@ export function AlignmentScreen() {
       if (permissionRefreshInFlight.current) return;
       permissionRefreshInFlight.current = true;
       void refreshPermission()
+        .then((current) => {
+          // Ouvrir le viseur est déjà le geste qui demande la caméra : la demande système vient
+          // directement, sans écran préalable qui permettrait de l'éviter (App Review 5.1.1).
+          if (mounted && !recoveryStatus && current.status === 'undetermined') return requestPermission();
+          return undefined;
+        })
         .catch(() => {
           if (mounted) {
             setCaptureError('La vérification de l’accès à la caméra a échoué. Réessayez.');
@@ -183,9 +189,10 @@ export function AlignmentScreen() {
 
     return () => {
       mounted = false;
+      permissionRefreshInFlight.current = false;
       subscription.remove();
     };
-  }, [isFocused, refreshPermission]);
+  }, [isFocused, recoveryStatus, refreshPermission, requestPermission]);
 
   // Beaucoup d'archives de 1970 sont au format paysage : le viseur doit pouvoir pivoter pour les
   // cadrer, alors que le reste de l'app n'est pas conçu pour et doit rester en portrait. Le
@@ -524,7 +531,7 @@ export function AlignmentScreen() {
   }
 
   if (Device.isDevice && !permission?.granted) {
-    const permissionLoading = permission === null;
+    const permissionLoading = !captureError && (permission === null || permission.status === 'undetermined');
     const canAskAgain = permission?.canAskAgain !== false;
     return (
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.permissionScreen}>
@@ -543,13 +550,13 @@ export function AlignmentScreen() {
             {permissionLoading
               ? 'Paris GO vérifie l’autorisation avant d’ouvrir le viseur.'
               : canAskAgain
-                ? 'Autorisez la caméra pour cadrer la rue d’aujourd’hui sur la photo de 1970.'
-                : 'L’accès à la caméra est refusé. Ouvrez les Réglages iOS et autorisez la caméra pour Paris GO.'}
+                ? 'Le viseur a besoin de la caméra pour superposer la photo de 1970 à la rue d’aujourd’hui.'
+                : 'Le viseur a besoin de la caméra. Vous pouvez l’activer dans les Réglages, ou importer une photo déjà prise.'}
           </Text>
           {importing ? <ActivityIndicator accessibilityLabel="Import en cours" color={Palette.brass} /> : null}
           {!permissionLoading ? (
             <PrimaryButton
-              label={canAskAgain ? 'Autoriser la caméra' : 'Ouvrir les Réglages'}
+              label={canAskAgain ? 'Continuer' : 'Ouvrir les Réglages'}
               onPress={() => {
                 setCaptureError(undefined);
                 if (canAskAgain) {
