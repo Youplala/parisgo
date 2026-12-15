@@ -62,6 +62,7 @@ export async function prepareCloudflarePages(source, target, apiOrigin) {
       .replaceAll('href="/support/"', `href="${new URL('support/', parisGoUrl).href}"`)),
     rewrite(parisGo, 'robots.txt', rewritePublicUrls),
     rewrite(parisGo, 'sitemap.xml', rewritePublicUrls),
+    rewrite(parisGo, 'llms.txt', rewritePublicUrls),
     writeFile(join(parisdle, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${parisdleUrl}sitemap.xml\n`),
     writeFile(join(parisdle, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'
       + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

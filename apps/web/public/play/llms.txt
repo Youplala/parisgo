@@ -1,0 +1,22 @@
+# Parisdle
+
+> Jeu de géographie gratuit sur Paris : chaque jour, cinq photos prises en 1970 à situer sur la carte.
+
+Retrouvez l’endroit où se tenait le photographe en 1970, placez votre repère, puis comparez la rue avec aujourd’hui. Le jeu se joue dans le navigateur, sans compte. Il a besoin de JavaScript ; ce fichier en donne l’essentiel en texte.
+
+In English: Parisdle is a free daily geography game. Place five 1970 photographs of Paris on the map, then see what each street looks like today.
+
+## Règles
+
+- Le défi du jour propose les mêmes cinq photos à tout le monde et change à minuit, heure de Paris
+- Une manche rapporte jusqu’à 5 000 points, si le repère est à 100 mètres ou moins du point de vue ; au-delà, le score baisse avec la distance
+- Une partie de cinq manches rapporte jusqu’à 25 000 points ; un indice coûte des points
+- La partie libre se joue avec ou sans chrono, dans tout Paris ou dans un arrondissement
+
+## Pages
+
+- [Jouer](https://parisdle.eliebrosset.com/): le défi du jour et la partie libre
+- [Règles et score](https://parisdle.eliebrosset.com/regles/): comment jouer et comment le score est calculé
+- [Historique](https://parisdle.eliebrosset.com/history/): rejouer les anciens défis
+- [Paris GO](https://parisgo.eliebrosset.com/): l’application pour refaire ces photos sur place
+- [Sources et crédits](https://parisgo.eliebrosset.com/sources/): origine des photos de 1970 et d’aujourd’hui
