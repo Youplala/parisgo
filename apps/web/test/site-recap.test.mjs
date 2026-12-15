@@ -42,7 +42,7 @@ test('selecting a recap photo fits the guess and target and preserves that frami
     fitTo: (points, zoom, options) => fits.push({ points: Array.from(points, ({ lon, lat }) => [lon, lat]), zoom, duration: options.duration }),
     setTimeout: (callback) => callback(), matchMedia: () => ({ matches: false }),
     squareCenter, squareContains, squareFeature, nearestPointInSquare,
-    imageUrl: String, esc: String, formatDistance: String, fmtInt: new Intl.NumberFormat('fr-FR'),
+    loadThumbnail: (image, { before }) => { image.src = before; }, esc: String, formatDistance: String, fmtInt: new Intl.NumberFormat('fr-FR'),
     photoTitle: (entry) => entry.place ?? entry.squareId, setActiveSquares: (features) => zones.push(...features), setLines() {}, FICHE_URL: 'https://example.test/',
   });
   renderAtlas();

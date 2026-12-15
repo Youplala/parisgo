@@ -6,7 +6,7 @@ import vm from 'node:vm';
 // Exercise the actual game function with controlled image events and deadlines.
 const source = readFileSync(new URL('../public/play/game.js', import.meta.url), 'utf8');
 const comparison = source.slice(source.indexOf('  function showComparison('), source.indexOf('  function openViewer('));
-function fixture() {
+function fixture(backupUrl = () => '') {
   const classes = new Set();
   const status = { textContent: '' };
   const root = {
@@ -26,6 +26,7 @@ function fixture() {
     clearTimeout: (id) => timers.delete(id),
     imageUrl: (path) => path,
     photoWidth: () => 1400,
+    backupUrl,
   });
   vm.runInContext(comparison, context);
   return {
@@ -150,6 +151,21 @@ test('real image errors retain the unavailable state and do not enable the slide
   assert.equal(f.classes.has('compare-failed'), true);
   assert.equal(f.elements.range.disabled, true);
   assert.equal(f.timers.size, 0);
+});
+
+test('a refused photo is asked once from the game server before being reported missing', () => {
+  const f = fixture((photo, key) => '/backup/' + key);
+  f.start();
+  f.elements.before.onerror();
+  f.elements.after.onerror();
+  assert.equal(f.elements.before.src, '/backup/before');
+  assert.equal(f.elements.after.src, '/backup/after');
+  assert.equal(f.classes.has('compare-loading'), true);
+  f.load('before');
+  f.elements.after.onerror();
+  assert.equal(f.elements.before.hidden, false);
+  assert.equal(f.elements.after.hidden, true);
+  assert.equal(f.classes.has('compare-only-before'), true);
 });
 
 test('duplicate terminal callbacks cannot count a single image twice', () => {

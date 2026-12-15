@@ -12,6 +12,7 @@
     "PUBLIC_SITE_ORIGIN": "https://parisdle.eliebrosset.com",
     "PROTECTED_FROM": "2026-12-03"
   },
+  "images": { "binding": "IMAGES" },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "parisdle-production",

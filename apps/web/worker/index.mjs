@@ -8,6 +8,7 @@ import { dailyComparison } from './daily-comparison.mjs';
 
 const BASE = '/api/challenges';
 const ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const REVEALED_PHOTO = /^\/api\/challenges\/photos\/([\w-]+)\/(before|after)$/;
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 const error = (code, status) => json({ error: code }, status);
 const score = (rounds) => rounds.reduce((sum, round) => sum + round.pts, 0);
@@ -73,13 +74,41 @@ async function currentResult(db, attempt) {
   return json(state);
 }
 
-async function loadCurrentPhoto(attempt, query) {
+async function loadCurrentPhoto(images, attempt, query) {
   const number = attempt.rounds.length + 1;
   if (number > ROUNDS || query.get('round') !== String(number)) return error('round_out_of_order', 409);
-  return relayPhoto(photos.get(attempt.ids[number - 1])?.before);
+  return relayPhoto(images, photos.get(attempt.ids[number - 1])?.before);
 }
 
-async function relayPhoto(source, crop, width = PHOTO_WIDTH) {
+function photoResponse(body, type) {
+  return new Response(body, { headers: {
+    'Content-Type': type,
+    'Cache-Control': 'private, no-store',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'X-Content-Type-Options': 'nosniff',
+  } });
+}
+
+const photoType = (response) => {
+  const type = response?.ok && response.headers.get('Content-Type')?.split(';')[0];
+  return imageTypes.has(type) ? type : null;
+};
+
+/** Secours si Photon refuse une photo : Cloudflare réduit l’original et retire sa position. */
+async function resizePhoto(images, imageSource) {
+  try {
+    const original = await fetch('https://' + imageSource, { redirect: 'manual', signal: AbortSignal.timeout(9000) });
+    if (!photoType(original)) {
+      await original.body?.cancel();
+      return error('photo_unavailable', 502);
+    }
+    const resized = await images.input(original.body).transform({ width: PHOTO_WIDTH, fit: 'scale-down' })
+      .output({ format: 'image/webp', quality: 85 });
+    return photoResponse(resized.image(), 'image/webp');
+  } catch { return error('photo_unavailable', 502); }
+}
+
+async function relayPhoto(images, source, crop, width = PHOTO_WIDTH) {
   if (!source || !(observatoirePhoto.test(source) || archivePhoto.test(source))) return error('photo_unavailable', 404);
 
   // Photon retire les métadonnées et applique l’orientation avant le redimensionnement.
@@ -90,21 +119,26 @@ async function relayPhoto(source, crop, width = PHOTO_WIDTH) {
   const imageSource = source.replace(/^observatoire-photo\.paris\/uploads\//, 'opppp.cartes.xyz/uploads/');
   const upstream = await fetch('https://i0.wp.com/' + imageSource + '?' + params, {
     redirect: 'manual', signal: AbortSignal.timeout(9000),
-  });
-  const type = upstream.headers.get('Content-Type')?.split(';')[0];
-  if (!upstream.ok || !imageTypes.has(type)) {
-    await upstream.body?.cancel();
-    return error('photo_unavailable', 502);
-  }
-  return new Response(upstream.body, { headers: {
-    'Content-Type': type,
-    'Cache-Control': 'private, no-store',
-    'Cross-Origin-Resource-Policy': 'same-origin',
-    'X-Content-Type-Options': 'nosniff',
-  } });
+  }).catch(() => null);
+  const type = photoType(upstream);
+  if (type) return photoResponse(upstream.body, type);
+  await upstream?.body?.cancel();
+  // Le secours ne recadre pas : le joker ciblé reste alors indisponible, sans coûter de points.
+  // La Bibliothèque historique refuse les accès directs : seul l’Observatoire est concerné.
+  return crop || !observatoirePhoto.test(source) ? error('photo_unavailable', 502) : resizePhoto(images, imageSource);
 }
 
-async function unlockHint(request, db, attempt) {
+/** Les photos déjà révélées, quand le navigateur n’a pas pu les charger chez Photon. */
+async function loadRevealedPhoto(images, id, side) {
+  const response = await relayPhoto(images, photos.get(id)?.[side]);
+  if (response.ok) {
+    response.headers.set('Cache-Control', 'public, max-age=86400');
+    response.headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  }
+  return response;
+}
+
+async function unlockHint(request, { DB: db, IMAGES: images }, attempt) {
   const body = await requestBody(request);
   const index = attempt.rounds.length;
   const selectedRegion = normalizeHintRegion(body?.region);
@@ -121,7 +155,7 @@ async function unlockHint(request, db, attempt) {
     const crop = cost === HINT_PEEK_COST ? `${bounds.x},${bounds.y},${bounds.w},${bounds.h}` : null;
     // Photon recadre l’image après l’avoir redimensionnée.
     const width = crop && savedRegion?.type !== 'band' ? Math.round(bounds.w / 100 * PHOTO_WIDTH) : PHOTO_WIDTH;
-    const image = await relayPhoto(photo.after, crop, width);
+    const image = await relayPhoto(images, photo.after, crop, width);
     if (!image.ok) return image;
     // Deux onglets doivent recevoir la même zone lorsque le premier joker est confirmé.
     const result = await db.prepare(`UPDATE challenge_attempts SET hint_cost = ?, hint_region = ?
@@ -221,6 +255,8 @@ async function handle(request, env) {
   }
   if (pathname === BASE && method === 'POST') return startAttempt(request, env);
   if (pathname === BASE + '/lobby' && method === 'GET') return json(lobby());
+  const revealed = method === 'GET' && pathname.match(REVEALED_PHOTO);
+  if (revealed) return loadRevealedPhoto(env.IMAGES, revealed[1], revealed[2]);
   const viewingAttempt = method === 'GET' && [BASE + '/current', BASE + '/current/photo'].includes(pathname);
   const guessing = method === 'POST' && pathname === BASE + '/current/guess';
   const hint = method === 'POST' && pathname === BASE + '/current/hint';
@@ -231,8 +267,8 @@ async function handle(request, env) {
     const attempt = await findAttempt(env.DB, token);
     if (!attempt) return error('not_found', 404);
     if (guessing) return submitGuess(request, env.DB, attempt);
-    if (hint) return unlockHint(request, env.DB, attempt);
-    if (pathname.endsWith('/photo')) return loadCurrentPhoto(attempt, searchParams);
+    if (hint) return unlockHint(request, env, attempt);
+    if (pathname.endsWith('/photo')) return loadCurrentPhoto(env.IMAGES, attempt, searchParams);
     return currentResult(env.DB, attempt);
   }
   const invitationId = pathname.startsWith(BASE + '/') && pathname.slice(BASE.length + 1);

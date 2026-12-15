@@ -12,6 +12,7 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/play/challenge-config.mjs"]
   },
+  "images": { "binding": "IMAGES" },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "parisdle-local",

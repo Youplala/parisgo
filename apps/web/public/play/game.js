@@ -10,7 +10,7 @@ import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squar
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
 import { bestRound, peerStats, rankingSummary, roundFact } from './ranking.mjs';
 import { drawDistribution } from './distribution.mjs';
-import { verifiedChallenges } from './challenge-config.mjs';
+import { challengeApi, verifiedChallenges } from './challenge-config.mjs';
 import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs?v=quotidien';
 import { track } from '../assets/clicks.mjs';
 import { bindCompare, wiggleCompare } from '../assets/compare.mjs?v=zoom';
@@ -117,6 +117,17 @@ import { createGameSound } from './arcade-sound.mjs';
   let protectedHintRequest;
   let protectedHintUrl;
   const imageUrl = (path, width) => imagePrefix + path.replace(/^observatoire-photo\.paris\/uploads\//, 'opppp.cartes.xyz/uploads/') + '?ssl=1&w=' + width;
+  /** Si WordPress.com refuse une photo, le serveur du jeu la fournit à sa place. */
+  const backupUrl = (photo, key) => verifiedChallenges && photo.id ? challengeApi + '/photos/' + photo.id + '/' + key : '';
+  function loadThumbnail(img, photo) {
+    img.onerror = () => {
+      img.onerror = () => { img.hidden = true; };
+      const backup = backupUrl(photo, 'before');
+      if (backup) img.src = backup;
+      else img.hidden = true;
+    };
+    img.src = imageUrl(photo.before, 240);
+  }
   const photoWidth = () => Math.min(2000, Math.round(Math.max(window.innerWidth * 0.75, 700) * Math.min(window.devicePixelRatio || 1, 2) / 100) * 100);
   function preload(path, width) {
     const img = new Image();
@@ -1419,8 +1430,9 @@ import { createGameSound } from './arcade-sound.mjs';
       const control = document.createElement('button');
       control.type = 'button';
       control.className = 't' + tier(round);
-      control.innerHTML = (photo.unavailable ? '<span class="recap-thumb"></span>' : '<img class="recap-thumb" alt="" src="' + esc(imageUrl(photo.before, 240)) + '">')
+      control.innerHTML = (photo.unavailable ? '<span class="recap-thumb"></span>' : '<img class="recap-thumb" alt="">')
         + '<span class="recap-meta"><b>' + (index + 1) + '</b> <span>' + fmtInt.format(round.pts) + '<small> pts</small></span></span>';
+      if (!photo.unavailable) loadThumbnail(control.querySelector('img'), photo);
       control.setAttribute('aria-label', 'Manche ' + (index + 1) + ' ' + fmtInt.format(round.pts) + ' pts : ' + title);
       control.addEventListener('click', () => selectRecap(index, true));
       item.append(control);
@@ -1441,8 +1453,7 @@ import { createGameSound } from './arcade-sound.mjs';
       thumbnail.setAttribute('aria-label', 'Voir la manche ' + (index + 1) + ' : ' + title);
       const image = new Image();
       image.alt = '';
-      image.addEventListener('error', () => { image.hidden = true; });
-      image.src = imageUrl(photo.before, 240);
+      loadThumbnail(image, photo);
       const number = document.createElement('span');
       number.textContent = index + 1;
       thumbnail.append(image, number);
@@ -1824,7 +1835,12 @@ import { createGameSound } from './arcade-sound.mjs';
           : loaded.size ? 'Une photo est indisponible.' : 'Photos indisponibles pour le moment.';
       };
       const onLoad = () => settle(true, true);
-      const onError = () => settle(false, true);
+      let backup = backupUrl(photo, key);
+      const onError = () => {
+        if (!backup) return settle(false, true);
+        img.src = backup;
+        backup = '';
+      };
       img.photoTimer = setTimeout(() => settle(false), 12000);
       img.onload = onLoad;
       img.onerror = onError;
