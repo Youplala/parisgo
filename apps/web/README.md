@@ -38,17 +38,19 @@ désactivé. Vérifier la partie du jour sur le domaine public, les liens entre
 les deux sites et le statut `404` des fichiers `photos.json`, `daily.mjs` et `daily-pool.mjs` à la
 racine du jeu.
 
-## Classement des défis quotidiens
+## Statistiques des défis quotidiens
 
-Le Worker calcule le classement à la cinquième réponse et à chaque réouverture du résultat.
-Il compare les parties vérifiées de la même date et du même tirage, avec cinq repères et un
-délai de reprise encore valide. Le mode statique, les parties libres et les défis entre amis
-restent hors classement. La migration `0005_daily_comparison.sql` ajoute uniquement un index.
+Après chaque réponse et à la reprise, le Worker agrège les parties terminées encore valides
+du même jour et du même tirage, avec un repère sur chaque photo. Cela inclut les parties
+jouées depuis les archives. La migration `0005_daily_comparison.sql` ajoute uniquement un index.
+Le mode statique, les parties libres et les défis entre amis utilisent des anecdotes personnelles.
 
-À partir de cinq parties, D1 fournit le rang, le nombre d’ex æquo, la moyenne des autres
-scores et le nombre d’autres parties avec joker sur chaque photo. Le top s’affiche dans la
-première moitié du classement. Il inclut tous les ex æquo et s’arrondit au dixième de point
-de pourcentage supérieur. Les scores ne sont pas recopiés dans un historique supplémentaire.
+Il faut quatre autres parties pour comparer les scores. La réponse ne contient ni rang ni
+effectif. Les pourcentages, moyennes et histogrammes ne concernent que les photos déjà jouées.
+Les graphiques excluent la partie en cours. Les totaux ne sont comparés qu’après les cinq
+repères. Le top inclut le score du joueur et ses ex æquo, arrondi vers le haut par tranches
+de cinq points de pourcentage sous vingt autres parties et au dixième de point au-delà.
+Les scores ne sont pas recopiés dans un historique supplémentaire.
 
 ## Référencement de Parisdle
 

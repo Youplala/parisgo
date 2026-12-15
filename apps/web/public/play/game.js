@@ -8,7 +8,8 @@ import { editionUrl, playUrl, todayUrl } from './daily-urls.mjs';
 import { hintBandAt, hintBounds } from './hint-region.mjs?v=bande';
 import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squareContains, squareFeature } from './mission.mjs';
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
-import { bestRound, peerStats, placeLabel, position, rankingSummary, topLabel } from './ranking.mjs';
+import { bestRound, peerStats, rankingSummary, roundFact } from './ranking.mjs';
+import { drawDistribution } from './distribution.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
 import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs?v=quotidien';
 import { track } from '../assets/clicks.mjs';
@@ -1196,6 +1197,7 @@ import { createGameSound } from './arcade-sound.mjs';
     $('sc-points-max').textContent = round.hintCost ? '−' + fmtInt.format(round.hintCost) + ' pts d’indice' : '/ 5 000';
     $('sc-total').textContent = fmtInt.format(total());
     $('sc-total-max').textContent = '/ ' + fmtInt.format(game.rounds.length * MAX_POINTS);
+    renderInsight('round', index);
     const last = game.index === ROUNDS - 1;
     $('next-btn').textContent = reviewIndex === null ? (last ? 'Voir mon parcours' : 'Manche suivante')
       : 'Revenir à la manche ' + (game.index + 1);
@@ -1352,23 +1354,31 @@ import { createGameSound } from './arcade-sound.mjs';
     window.scrollTo(0, 0);
   }
 
+  function renderInsight(prefix, index) {
+    const stats = game.verified?.comparison?.rounds?.[index];
+    const photo = game.photos[index];
+    const fact = photo.bounds || photo.unavailable ? '' : roundFact(game.rounds, index, stats);
+    $(prefix + '-insight').hidden = !fact;
+    $(prefix + '-fact').textContent = fact;
+    drawDistribution($(prefix + '-chart'), stats, game.rounds[index].pts, MAX_POINTS);
+  }
+
   function renderRanking(comparison, sum) {
-    $('ranking').hidden = !comparison;
-    $('average-mark').hidden = !comparison?.rank;
-    $('ranking-pending').hidden = !!comparison?.rank;
-    $('ranking-details').hidden = !comparison?.rank;
-    if (!comparison?.rank) return;
-    const { count, average, rounds } = comparison;
-    $('ranking-top').textContent = topLabel(comparison);
-    $('ranking-place').textContent = position(comparison, count) + ' parties';
-    $('average-mark').style.left = average / (ROUNDS * MAX_POINTS) * 100 + '%';
+    $('ranking').hidden = !comparison?.distribution;
+    $('end-bar').hidden = !$('ranking').hidden;
+    drawDistribution($('end-chart'), comparison, sum, ROUNDS * MAX_POINTS);
+    if ($('ranking').hidden) return;
+    const { average, rounds } = comparison;
+    $('ranking-top').textContent = rankingSummary(comparison);
     $('ranking-average').textContent = fmtInt.format(average) + ' pts';
     const gap = sum - average;
     $('ranking-gap').textContent = gap ? (gap > 0 ? '+' : '−') + fmtInt.format(Math.abs(gap)) + ' pts' : '';
-    const index = bestRound(rounds);
+    const highlight = bestRound(game.rounds, rounds);
     const best = $('ranking-best');
-    best.hidden = rounds[index].tied === count;
-    best.textContent = 'Meilleur rang · ' + placeLabel(rounds[index]) + ' à la manche ' + (index + 1);
+    best.hidden = !highlight;
+    if (!highlight) return;
+    const { index } = highlight;
+    best.textContent = 'Manche ' + (index + 1) + ' · +' + fmtInt.format(highlight.gap) + ' pts sur la moyenne';
     best.onclick = () => {
       selectRecap(index, true);
       recapButtons[index].focus({ preventScroll: true });
@@ -1480,10 +1490,11 @@ import { createGameSound } from './arcade-sound.mjs';
     }
     const comparison = game.verified?.comparison;
     const standing = comparison?.rounds?.[index];
-    $('recap-result').textContent = fmtInt.format(round.pts) + ' pts' + distance
-      + (standing ? ' · ' + position(standing, comparison.count) : '');
+    $('recap-result').textContent = fmtInt.format(round.pts) + ' pts' + distance;
     $('recap-ranking').hidden = !standing;
-    if (standing) $('recap-ranking').textContent = peerStats(standing, comparison.count);
+    if (standing) $('recap-ranking').textContent = peerStats(standing);
+    if (standing && focusMap) renderInsight('recap', index);
+    else $('recap-insight').hidden = true;
     $('recap-view').hidden = !!photo.unavailable;
     $('recap-go').hidden = !!photo.unavailable;
     $('recap-source').hidden = !!photo.unavailable;

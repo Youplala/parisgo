@@ -59,8 +59,11 @@
 .result h1 { letter-spacing: -.04em; }
 .result .compare { border: 2px solid var(--paper); box-shadow: var(--shadow); }
 #res-full { z-index: 5; right: 12px; bottom: 14px; }
-.scores { background: var(--fog); }
-.score b { font-family: var(--mono); }
+.scores { background: var(--fog); container-type: inline-size; align-items: start; grid-template-columns: 1.15fr 1.05fr 1fr; }
+.score { padding-inline: clamp(5px, 2.4cqw, 12px); }
+.score:last-child { padding-right: 0; }
+.score b { font-family: var(--mono); font-size: clamp(15px, 5.7cqw, 27px); }
+.score-main b { font-size: clamp(20px, 9cqw, 40px); }
 .score-main b, .total b { color: var(--go); }
 .end-right { padding: 14px; }
 .total b { font-family: var(--mono); font-size: clamp(36px, 5vw, 63px); }
@@ -205,8 +208,6 @@ body:has(.photo-dialog[open]) { overflow: hidden; }
   body:is([data-state="reveal"], [data-round-review]) .result { padding-inline: 12px; }
   .result .compare { border-width: 2px; }
   .result .next { background: var(--fog); z-index: 6; }
-  .score b { font-size: clamp(16px, 4.6vw, 22px); }
-  .score-main b { font-size: clamp(23px, 6vw, 32px); }
   .end-right { padding: 9px; }
   .recap button { position: relative; }
   .recap-meta { justify-content: center; width: 100%; padding-inline: 0; font: 700 clamp(10px, 2.9vw, 13px) var(--mono); }
@@ -308,4 +309,20 @@ body:has(.photo-dialog[open]) { overflow: hidden; }
     align-items: start;
   }
   .game-briefing { grid-column: 1 / -1; }
+}
+
+@media (max-width: 820px) {
+  .result:has(.round-insight:not([hidden])) .compare { height: clamp(208px, 36svh, 370px); }
+  .round-insight p { font-size: 14px; }
+}
+@media (min-width: 821px) and (max-height: 820px) {
+  .result-panel { gap: 8px; }
+  .result .slot-result { min-height: 148px; }
+  .result .kbd-hint { display: none; }
+  .result .scores { padding-block: 8px; }
+  .result #res-go > summary { min-height: 44px; padding-block: 4px; }
+  .result .next { position: sticky; bottom: 0; z-index: 4; }
+  .result .next .go { min-height: 44px; }
+  .result-panel { padding: 10px; }
+  .result h1 { font-size: clamp(22px, 2.2vw, 29px); }
 }

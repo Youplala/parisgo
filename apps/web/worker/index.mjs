@@ -63,9 +63,10 @@ function attemptState(attempt) {
 
 async function currentResult(db, attempt) {
   const state = attemptState(attempt);
-  if (attempt.kind === 'daily' && attempt.rounds.length === ROUNDS && attempt.rounds.every((round) => round.guess)) {
+  if (attempt.kind === 'daily' && attempt.rounds.some((round) => round.guess)) {
     // Un problème de classement ne doit pas masquer le score déjà enregistré.
-    state.comparison = await dailyComparison(db, attempt).catch(() => null);
+    const comparison = await dailyComparison(db, attempt).catch(() => null);
+    if (comparison) state.comparison = comparison;
   }
   return json(state);
 }

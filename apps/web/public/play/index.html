@@ -390,6 +390,10 @@
           <div class="score"><span id="sc-distance-label">Distance</span><b id="sc-distance"></b><small id="sc-walk"></small></div>
           <div class="score"><span>Total</span><b id="sc-total"></b><small id="sc-total-max"></small></div>
         </div>
+        <div class="round-insight" id="round-insight" hidden>
+          <p id="round-fact"></p>
+          <figure class="distribution" id="round-chart" hidden></figure>
+        </div>
         <div class="slot slot-result" id="slot-result"></div>
         <details class="go-menu" id="res-go">
           <summary>
@@ -416,15 +420,13 @@
       <div class="end-summary">
         <p class="kicker" id="end-kicker"></p>
         <p class="total"><b id="end-score">0</b><span>/ 25&nbsp;000 pts</span></p>
-        <div class="score-bar" id="end-bar" aria-hidden="true"><span></span><i id="average-mark" hidden></i></div>
+        <div class="score-bar" id="end-bar" aria-hidden="true"><span></span></div>
         <h1 id="end-title" tabindex="-1"></h1>
-        <section class="ranking" id="ranking" aria-label="Classement de cette édition" hidden>
-          <p id="ranking-pending" hidden>Le classement sera disponible dès que cinq parties seront terminées. Revenez voir votre score un peu plus tard.</p>
-          <div id="ranking-details" hidden>
-            <p class="ranking-head"><strong id="ranking-top"></strong><span id="ranking-place"></span></p>
-            <p class="ranking-average">Moyenne des autres <b id="ranking-average"></b> <span id="ranking-gap"></span></p>
-            <button type="button" class="ranking-best" id="ranking-best" aria-controls="recap-detail"></button>
-          </div>
+        <section class="ranking" id="ranking" aria-label="Comparaison avec les autres parties de cette édition" hidden>
+          <p class="ranking-head"><span>Sur cette édition</span><strong id="ranking-top"></strong></p>
+          <figure class="distribution" id="end-chart" hidden></figure>
+          <p class="ranking-average">Moyenne des autres <b id="ranking-average"></b> <span id="ranking-gap"></span></p>
+          <button type="button" class="ranking-best" id="ranking-best" aria-controls="recap-detail"></button>
         </section>
         <dl class="end-stats" id="end-stats"></dl>
         <p class="versus" id="end-versus" hidden></p>
@@ -462,6 +464,10 @@
           <h3 id="recap-title"></h3>
           <p id="recap-result"></p>
           <p id="recap-ranking" hidden></p>
+        </div>
+        <div class="round-insight" id="recap-insight" hidden>
+          <p id="recap-fact"></p>
+          <figure class="distribution" id="recap-chart" hidden></figure>
         </div>
         <div class="recap-actions">
           <button class="ghost compact" type="button" id="recap-view">Comparer les photos</button>
