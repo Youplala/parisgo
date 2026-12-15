@@ -64,6 +64,7 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   ]) {
     const pages = (await readdir(directory, { recursive: true })).filter((file) => file.endsWith('.html'));
     assert.ok(pages.length > 1);
+    await access(join(directory, 'assets/clicks.mjs'));
     for (const page of pages) {
       const scripts = parseHTML(await readFile(join(directory, page), 'utf8')).document
         .querySelectorAll(`script[src="${analyticsScript}"]`);
@@ -71,6 +72,7 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
       assert.equal(scripts[0].getAttribute('data-website-id'), websiteId, page);
       assert.equal(scripts[0].getAttribute('data-domains'), host, page);
       assert.equal(scripts[0].getAttribute('data-do-not-track'), 'true', page);
+      assert.ok((await readFile(join(directory, page), 'utf8')).includes('<script type="module" src="/assets/clicks.mjs"></script>'), page);
     }
   }
   assert.ok(game.includes(`<link rel="canonical" href="${gameUrl}">`));
