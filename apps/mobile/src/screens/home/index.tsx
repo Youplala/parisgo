@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { SymbolView } from '@/components/symbol';
 import { useMemo } from 'react';
 import {
-  Alert,
   Linking,
   Pressable,
   RefreshControl,
@@ -45,6 +44,7 @@ import { distanceInMeters, formatDistance } from '@/utils/distance';
 import { nearestArrondissement } from '@/utils/place-name';
 import { PARIS_CENTER } from '@/data/archive';
 import { HOME_LOCATION_CONTENT, classifyLocationContext } from '@/services/location-context';
+import { locateOrExplain } from '@/services/location-feedback';
 
 export function HomeScreen() {
   const router = useRouter();
@@ -99,16 +99,12 @@ export function HomeScreen() {
 
   const handleLocate = async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const nextCoordinate = await locate();
+    const nextCoordinate = await locateOrExplain(locate);
     if (nextCoordinate) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       return;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    Alert.alert(
-      'Position non disponible',
-      'Autorisez la localisation pour voir les photos de 1970 prises autour de vous.',
-    );
   };
 
   const handleRefresh = refresh;

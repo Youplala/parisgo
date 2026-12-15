@@ -96,8 +96,10 @@ l’Observatoire photo participatif des paysages parisiens, animée par le CAUE 
 Le [dossier App Review](app-review/README.md) réunit les consignes de recette et les éléments envoyés
 pour répondre à la demande 2.1 du build 19.
 
-L’application ne nécessite aucun compte. La position est demandée lors d’une action de localisation
-et la caméra à l’ouverture du viseur. Les nouvelles prises sont enregistrées automatiquement dans
+L’application ne nécessite aucun compte. La dernière page de l’accueil explique l’usage de
+la position ; sa seule action, « Continuer », ouvre toujours la demande système, et un refus laisse
+l’application utilisable. La demande système de la caméra apparaît directement à l’ouverture du
+viseur. Les nouvelles prises sont enregistrées automatiquement dans
 Mes photos ; la demande Photos pour la copie en ajout uniquement arrive après l’animation de la
 revue. L’import Photos utilise le sélecteur système sans lecture générale de la photothèque et
 sans nouvelle copie dans Photos. Le GPS de la prise ou de l’import est conservé dans la fiche
