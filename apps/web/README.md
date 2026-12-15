@@ -30,8 +30,9 @@ lorsque l’empreinte de son catalogue, de son code, de sa configuration ou de s
 de celle du déploiement en ligne. Le secret `CLOUDFLARE_WORKER_API_TOKEN` porte les droits
 d’écriture Workers Scripts et D1 du compte. Un relevé sans nouvelle photo ne redéploie rien.
 
-Après validation de la notice de confidentialité, activer Web Analytics dans l’onglet Metrics des
-deux projets puis les republier. Vérifier la partie du jour sur le domaine public, les liens entre
+La mesure d’audience passe par Umami, auto-hébergé sur `stats.eliebrosset.com` : le script est ajouté
+aux pages des deux sites par `prepare-cloudflare-pages.mjs`. Web Analytics de Cloudflare reste
+désactivé. Vérifier la partie du jour sur le domaine public, les liens entre
 les deux sites et le statut `404` des fichiers `photos.json`, `daily.mjs` et `daily-pool.mjs` à la
 racine du jeu.
 

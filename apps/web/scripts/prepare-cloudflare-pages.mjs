@@ -8,6 +8,20 @@ const legacyUrl = new URL('https://youplala.github.io/parisgo/');
 const parisGoUrl = new URL('https://parisgo.eliebrosset.com/');
 const parisdleUrl = new URL('https://parisdle.eliebrosset.com/');
 
+// Mesure d'audience Umami, auto-hébergée et sans cookie (voir la notice de confidentialité).
+// `data-domains` ignore les aperçus *.pages.dev et le développement local.
+export const analyticsScript = 'https://stats.eliebrosset.com/m.js';
+const analytics = {
+  parisgo: { websiteId: 'aa274a2e-2a5d-40d0-8e9a-3dcb14f08667', host: parisGoUrl.host },
+  parisdle: { websiteId: 'c4d928c2-9dbd-48c2-b0f5-a1693c4a99b4', host: parisdleUrl.host },
+};
+
+function withAnalytics(html, { websiteId, host }) {
+  if (!html.includes('</head>') || html.includes(analyticsScript)) return html;
+  return html.replace('</head>', `  <script defer src="${analyticsScript}" data-website-id="${websiteId}"`
+    + ` data-domains="${host}" data-do-not-track="true"></script>\n</head>`);
+}
+
 async function rewrite(directory, file, transform) {
   const path = join(directory, file);
   await writeFile(path, transform(await readFile(path, 'utf8')));
@@ -54,6 +68,11 @@ export async function prepareCloudflarePages(source, target, apiOrigin) {
       + canonicalGameRoutes.map((route) => `  <url><loc>${new URL(route, parisdleUrl)}</loc></url>`).join('\n')
       + '\n</urlset>\n'),
   ]);
+
+  for (const [directory, site] of [[parisGo, analytics.parisgo], [parisdle, analytics.parisdle]]) {
+    const pages = (await readdir(directory, { recursive: true })).filter((file) => file.endsWith('.html'));
+    await Promise.all(pages.map((file) => rewrite(directory, file, (html) => withAnalytics(html, site))));
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
