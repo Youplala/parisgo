@@ -14,11 +14,15 @@ Everything published lives in `apps/web/public/`; paths below are relative to it
   there. `scripts/build-today.mjs` generates the route from the shared game page. `/play/history/`
   lists every edition from `EPOCH` in `play/game-rules.mjs`. Links for a specific edition keep
   its date in `?jour=YYYY-MM-DD` so an older link reopens the same draw.
+- `play/salon/`: private rooms for up to eight players (five-letter code, synchronized rounds, chat).
+  The Worker owns the clock, guesses and scores (`worker/room*.mjs`, one Durable Object per room);
+  the page only shows what it receives. Never send a photo's place or another player's guess before
+  the reveal, and keep names, messages and codes out of D1 and analytics. The daily game stays out.
 - `apps/web/scripts/build-game-data.mjs` (`npm run build:web`) generates `play/photos.json` and `vitrine.json` from the
   snapshot with a field allowlist; `pages.yml` reruns it on every deploy and after each daily
   snapshot. Names are always « Prénom I. » (`apps/web/test/site-game.test.mjs` enforces it).
 - Map: MapLibre GL JS vendored in `play/vendor/` (the only lint exclusion) with OpenFreeMap
-  tiles: no API key, no tracking. Use the system fonts Avenir Next Condensed and New York.
+  tiles: no API key, no tracking. `play/paris-map.mjs` holds the setup shared by the game and the rooms. Use the system fonts Avenir Next Condensed and New York.
   Parisdle's campaign palette lives in `public/play/game.css`.
 - Parisdle publishes under `https://parisdle.eliebrosset.com/`. Keep its canonicals, sitemap and
   entry links on that host. See [référencement de Parisdle](../../../apps/web/README.md#référencement-de-parisdle).

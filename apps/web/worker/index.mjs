@@ -5,18 +5,16 @@ import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage 
 import { hintBounds, normalizeHintRegion } from '../public/play/hint-region.mjs';
 import { freeIds, lobby, photos, serverDailyIds } from './catalog.mjs';
 import { dailyComparison } from './daily-comparison.mjs';
+import { error, json, PHOTO_WIDTH, relayPhoto, requestBody } from './http.mjs';
+import { handleRooms, ROOMS } from './rooms.mjs';
+
+export { Room } from './room.mjs';
 
 const BASE = '/api/challenges';
 const ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const REVEALED_PHOTO = /^\/api\/challenges\/photos\/([\w-]+)\/(before|after)$/;
-const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
-const error = (code, status) => json({ error: code }, status);
 const score = (rounds) => rounds.reduce((sum, round) => sum + round.pts, 0);
-const observatoirePhoto = /^(observatoire-photo\.paris|opppp\.cartes\.xyz)\/uploads\/opppp\/images\/elements\/[a-z\d._%-]+\.(?:png|jpe?g)$/i;
-const archivePhoto = /^bibliotheques-specialisees\.paris\.fr\/in\/dz\/thumb\/(256|512)\/[a-z\d_/-]+\.jpg$/i;
-const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const hints = [HINT_PEEK_COST, HINT_FULL_COST];
-const PHOTO_WIDTH = 1600;
 // Les parties sont conservées. Celles créées sous l’ancienne règle gardent leur échéance de 30 jours.
 const NEVER = Date.UTC(9999, 11, 31);
 
@@ -80,54 +78,6 @@ async function loadCurrentPhoto(images, attempt, query) {
   return relayPhoto(images, photos.get(attempt.ids[number - 1])?.before);
 }
 
-function photoResponse(body, type) {
-  return new Response(body, { headers: {
-    'Content-Type': type,
-    'Cache-Control': 'private, no-store',
-    'Cross-Origin-Resource-Policy': 'same-origin',
-    'X-Content-Type-Options': 'nosniff',
-  } });
-}
-
-const photoType = (response) => {
-  const type = response?.ok && response.headers.get('Content-Type')?.split(';')[0];
-  return imageTypes.has(type) ? type : null;
-};
-
-/** Secours si Photon refuse une photo : Cloudflare réduit l’original et retire sa position. */
-async function resizePhoto(images, imageSource) {
-  try {
-    const original = await fetch('https://' + imageSource, { redirect: 'manual', signal: AbortSignal.timeout(9000) });
-    if (!photoType(original)) {
-      await original.body?.cancel();
-      return error('photo_unavailable', 502);
-    }
-    const resized = await images.input(original.body).transform({ width: PHOTO_WIDTH, fit: 'scale-down' })
-      .output({ format: 'image/webp', quality: 85 });
-    return photoResponse(resized.image(), 'image/webp');
-  } catch { return error('photo_unavailable', 502); }
-}
-
-async function relayPhoto(images, source, crop, width = PHOTO_WIDTH) {
-  if (!source || !(observatoirePhoto.test(source) || archivePhoto.test(source))) return error('photo_unavailable', 404);
-
-  // Photon retire les métadonnées et applique l’orientation avant le redimensionnement.
-  const params = new URLSearchParams({ ssl: '1', w: String(width), strip: 'all' });
-  if (crop) params.set('crop', crop);
-  // The new Observatoire website does not serve the original upload directory.
-  // Use its working upload host instead of relying on old Photon cache entries.
-  const imageSource = source.replace(/^observatoire-photo\.paris\/uploads\//, 'opppp.cartes.xyz/uploads/');
-  const upstream = await fetch('https://i0.wp.com/' + imageSource + '?' + params, {
-    redirect: 'manual', signal: AbortSignal.timeout(9000),
-  }).catch(() => null);
-  const type = photoType(upstream);
-  if (type) return photoResponse(upstream.body, type);
-  await upstream?.body?.cancel();
-  // Le secours ne recadre pas : le joker ciblé reste alors indisponible, sans coûter de points.
-  // La Bibliothèque historique refuse les accès directs : seul l’Observatoire est concerné.
-  return crop || !observatoirePhoto.test(source) ? error('photo_unavailable', 502) : resizePhoto(images, imageSource);
-}
-
 /** Les photos déjà révélées, quand le navigateur n’a pas pu les charger chez Photon. */
 async function loadRevealedPhoto(images, id, side) {
   const response = await relayPhoto(images, photos.get(id)?.[side]);
@@ -171,13 +121,6 @@ async function unlockHint(request, { DB: db, IMAGES: images }, attempt) {
     if (!attempt || attempt.rounds.length !== index) break;
   }
   return error('round_out_of_order', 409);
-}
-
-async function requestBody(request) {
-  if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return null;
-  const body = await request.text();
-  if (body.length > 16384) return null;
-  try { return JSON.parse(body); } catch { return null; }
 }
 
 async function startAttempt(request, env) {
@@ -271,6 +214,7 @@ async function handle(request, env) {
     if (pathname.endsWith('/photo')) return loadCurrentPhoto(env.IMAGES, attempt, searchParams);
     return currentResult(env.DB, attempt);
   }
+  if (pathname === ROOMS || pathname.startsWith(ROOMS + '/')) return handleRooms(request, env);
   const invitationId = pathname.startsWith(BASE + '/') && pathname.slice(BASE.length + 1);
   if (method === 'GET' && ID.test(invitationId)) {
     const invitation = await findInvitation(env.DB, invitationId);
@@ -287,7 +231,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin');
-    const crossOrigin = url.pathname.startsWith(BASE) && origin && origin !== url.origin;
+    const crossOrigin = url.pathname.startsWith('/api/') && origin && origin !== url.origin;
     if (crossOrigin && origin !== env.CLIENT_ORIGIN && origin !== env.PUBLIC_SITE_ORIGIN) {
       return error('origin_not_allowed', 403);
     }
@@ -296,7 +240,8 @@ export default {
       response = crossOrigin && request.method === 'OPTIONS'
         ? new Response(null, { status: 204 }) : await handle(request, env);
     } catch { response = error('unavailable', 503); }
-    if (!crossOrigin) return response;
+    // Une connexion WebSocket acceptée ne peut pas être recopiée.
+    if (!crossOrigin || response.webSocket) return response;
     const headers = new Headers(response.headers);
     headers.set('Access-Control-Allow-Origin', origin);
     headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');

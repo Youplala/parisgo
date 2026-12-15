@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://i0.wp.com">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="game.css?v=zone">
-  <link rel="stylesheet" href="lobby.css?v=zoom">
+  <link rel="stylesheet" href="game.css?v=salon">
+  <link rel="stylesheet" href="lobby.css?v=salon">
   <link rel="stylesheet" href="playfield.css?v=zone">
   <link rel="stylesheet" href="../assets/project-header.css?v=diapo">
   <title>Parisdle – Le jeu de géographie du Paris de 1970</title>
@@ -133,6 +133,11 @@
         <a class="go daily" id="daily-card" href="today/">
           <span><b id="daily-title">Jouer la partie du jour</b><span id="daily-status"></span></span>
           <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="rooms-card" id="rooms-link" href="salon/" hidden>
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.5-3.6 2.9-5.6 6.2-5.6s5.7 2 6.2 5.6M15.8 4.9a3.4 3.4 0 0 1 0 6.2M18 14.5c1.8.8 2.9 2.5 3.2 5"/></svg>
+          <span class="rooms-text"><b>Salon privé</b><span>En direct, jusqu’à huit</span></span>
+          <span class="rooms-new">Nouveau</span>
         </a>
         <button class="ghost resume" id="resume-btn" type="button" hidden>Reprendre la partie libre</button>
         <button class="free" id="verified-btn" type="button" hidden>
@@ -503,6 +508,6 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="vendor/maplibre-gl.js"></script>
-  <script type="module" src="game.js?v=zone"></script>
+  <script type="module" src="game.js?v=salon"></script>
 </body>
 </html>

@@ -76,6 +76,8 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
       assert.equal(scripts[0].getAttribute('data-website-id'), websiteId, page);
       assert.equal(scripts[0].getAttribute('data-domains'), host, page);
       assert.equal(scripts[0].getAttribute('data-do-not-track'), 'true', page);
+      // Le code d’un salon privé se trouve après le « # » : il ne doit pas entrer dans les statistiques.
+      assert.equal(scripts[0].getAttribute('data-exclude-hash'), 'true', page);
       assert.ok((await readFile(join(directory, page), 'utf8')).includes('<script type="module" src="/assets/clicks.mjs"></script>'), page);
     }
   }
@@ -96,7 +98,7 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
     assert.equal(new URL(header.querySelector('.project-brand').getAttribute('href'), url).href, appUrl);
     await access(join(directory, 'assets/project-header.css'));
   }
-  const routes = ['', 'today/', 'history/', 'regles/'];
+  const routes = ['', 'today/', 'history/', 'regles/', 'salon/'];
   const documents = await Promise.all(routes.map(async (route) =>
     parseHTML(await readFile(join(parisdle, route, 'index.html'), 'utf8')).document));
   const titles = new Set();
@@ -118,10 +120,10 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   }
   assert.equal(titles.size, routes.length);
   assert.equal(descriptions.size, routes.length);
-  const [lobby, today, history, rules] = documents;
+  const [lobby, today, history, rules, room] = documents;
   const verificationSelector = 'meta[name="google-site-verification"]';
   assert.ok(lobby.querySelector(verificationSelector)?.content);
-  for (const otherPage of [today, history, rules]) {
+  for (const otherPage of [today, history, rules, room]) {
     assert.equal(otherPage.querySelector(verificationSelector), null);
   }
   const [website, gameSchema] = JSON.parse(lobby.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
@@ -132,6 +134,8 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.equal(gameSchema.gamePlatform, 'Navigateur web');
   assert.equal(gameSchema.offers.price, 0);
   assert.ok(lobby.querySelector('.load-state a[href="regles/"]'));
+  assert.ok(lobby.querySelector('a[href="salon/"]'));
+  assert.ok(room.querySelector(`a[href^="${appUrl}confidentialite/"]`));
   assert.ok(history.querySelector('a[href="../regles/"]'));
   assert.ok(rules.querySelector('a[href="../history/"]'));
   assert.ok(rules.querySelector('main').textContent.includes('Bibliothèque historique de la Ville de Paris'));
@@ -144,7 +148,7 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.ok((await readFile(join(parisdle, 'challenge-config.mjs'), 'utf8')).includes(`${apiOrigin}/api/challenges`));
   const sitemap = await readFile(join(parisdle, 'sitemap.xml'), 'utf8');
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]),
-    [gameUrl, gameUrl + 'history/', gameUrl + 'regles/']);
+    [gameUrl, gameUrl + 'history/', gameUrl + 'regles/', gameUrl + 'salon/']);
   assert.ok((await readFile(join(parisdle, 'robots.txt'), 'utf8')).includes(`Sitemap: ${gameUrl}sitemap.xml`));
   assert.ok(!(await readFile(join(parisGo, 'sitemap.xml'), 'utf8')).includes(gameUrl));
   // llms.txt : chaque site résume ses propres pages, et tous les liens mènent à une page publiée.

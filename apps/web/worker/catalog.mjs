@@ -9,7 +9,9 @@ const missions = gameCatalog.missions ?? [];
 export const photos = new Map([...all, ...missions].map((photo) => [photo.id, photo]));
 const filename = (photo) => photo.before.split('/').at(-1).toLowerCase();
 const demos = new Set(vitrine.pairs.map(filename));
-const playable = all.filter((photo) => !demos.has(filename(photo)));
+// Fichiers supprimés à la source : ces lieux ne sont plus tirés, mais les anciennes parties les retrouvent.
+const missing = new Set(['26t', '194']);
+const playable = all.filter((photo) => !demos.has(filename(photo)) && !missing.has(photo.id));
 // Les versions déjà ouvertes de Parisdle ont encore besoin de la grille pour jouer la dernière manche.
 const grid = gameCatalog.grid ?? [];
 const arrCounts = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [i + 1, 0]));
@@ -22,6 +24,11 @@ export function lobby() {
 
 export function freeIds(settings, seen) {
   return freePhotos(playable, missions, settings, seen).map(({ id }) => id);
+}
+
+/** Les salons comparent des repères : leurs photos ont toutes un lieu exact et une vue d’aujourd’hui. */
+export function roomIds(settings, seen) {
+  return freePhotos(playable, [], settings, seen).map(({ id }) => id);
 }
 
 export async function serverDailyIds(db, date, cutover = parisDate()) {

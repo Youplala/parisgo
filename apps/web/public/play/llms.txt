@@ -11,11 +11,13 @@ In English: Parisdle is a free daily geography game. Place five 1970 photographs
 - Le défi du jour propose les mêmes cinq photos à tout le monde et change à minuit, heure de Paris
 - Une manche rapporte jusqu’à 5 000 points, si le repère est à 100 mètres ou moins du point de vue ; au-delà, le score baisse avec la distance
 - Une partie de cinq manches rapporte jusqu’à 25 000 points ; un indice coûte des points
+- Un salon privé réunit jusqu’à huit joueurs autour des mêmes photos, avec un code à cinq lettres et une discussion
 - La partie libre se joue avec ou sans chrono, dans tout Paris ou dans un arrondissement
 
 ## Pages
 
 - [Jouer](https://parisdle.eliebrosset.com/): le défi du jour et la partie libre
+- [Jouer entre amis](https://parisdle.eliebrosset.com/salon/): créer ou rejoindre un salon privé
 - [Règles et score](https://parisdle.eliebrosset.com/regles/): comment jouer et comment le score est calculé
 - [Historique](https://parisdle.eliebrosset.com/history/): rejouer les anciens défis
 - [Paris GO](https://parisgo.eliebrosset.com/): l’application pour refaire ces photos sur place

@@ -121,7 +121,8 @@ body[data-state="guess"]:not([data-round-review]) .maplibregl-canvas-container {
 .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 .maplibregl-ctrl-attrib { font-family: var(--serif); font-size: 11px; }
 
-.pin-wrap { position: relative; width: 30px; height: 34px; display: flex; justify-content: center; align-items: flex-end; }
+/* En position absolue, comme MapLibre l’attend : sinon chaque repère décale le suivant de sa hauteur. */
+.pin-wrap { position: absolute; width: 30px; height: 34px; display: flex; justify-content: center; align-items: flex-end; }
 .pin { position: relative; width: 26px; height: 26px; margin-bottom: 4px; }
 .pin::before {
   content: ""; position: absolute; inset: 0;

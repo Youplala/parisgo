@@ -34,7 +34,7 @@ test('publie toutes les pages requises par la fiche App Store', () => {
 
 test('résout chaque lien interne vers un fichier du site', () => {
   for (const relativePath of [...pages.map(([, file]) => file), '404.html', 'daily/index.html',
-    'play/index.html', 'play/history/index.html', 'play/regles/index.html']) {
+    'play/index.html', 'play/history/index.html', 'play/regles/index.html', 'play/salon/index.html']) {
     const html = read(`public/${relativePath}`);
     const links = [...html.matchAll(/(?:href|src)="([^"#?]+)"/g)]
       .map((match) => match[1])
@@ -85,6 +85,9 @@ test('la confidentialité décrit le stockage des parties Parisdle', () => {
   assert.match(privacy, /conservés sans limite de durée/);
   assert.match(privacy, /avant la version 1\.5 de cette page expirent toujours 30 jours après leur création/);
   assert.match(privacy, /base active, hébergée dans l’Union européenne/);
+  assert.match(privacy, /Le pseudo et les messages sont enregistrés chez Cloudflare, dans l’Union européenne, le temps du salon/);
+  assert.match(privacy, /10 minutes après le départ du dernier joueur, ou après 2 heures sans activité/);
+  assert.match(privacy, /sans le pseudo, les messages ni le code du salon/);
 });
 
 test('propose un canal d’assistance privé', () => {

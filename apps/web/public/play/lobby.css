@@ -40,6 +40,16 @@ body:not([data-state="loading"], [data-state="lobby"]) .project-header { display
 .lobby-copy .lead { font-size: 19px; line-height: 1.48; margin: 2px 0 10px; color: var(--ink-soft); }
 .daily { justify-content: space-between; gap: 8px; min-height: 60px; padding-inline: 21px; font-size: 20px; letter-spacing: -.01em; }
 .daily b { font-weight: 750; }
+.rooms-card {
+  display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 21px; border-radius: 8px;
+  background: var(--ink); color: var(--paper); text-decoration: none; font: 500 15px/1.3 var(--display);
+}
+.rooms-card[hidden] { display: none; }
+.rooms-card:hover { background: var(--paris); }
+.rooms-text { flex: 1; min-width: 0; }
+.rooms-text b { display: block; font-size: 18px; font-weight: 750; letter-spacing: -.01em; }
+.rooms-text span { color: #d3dade; }
+.rooms-new { flex: none; padding: 4px 9px; border-radius: 5px; background: var(--brass); color: var(--ink); font-size: 13px; font-weight: 750; }
 #daily-status:not(:empty) { display: block; font-size: 15px; font-weight: 600; margin-top: 3px; }
 
 /* Diapositive et référence du fonds de 1970 */
@@ -139,6 +149,8 @@ body:not([data-state="loading"], [data-state="lobby"]) .project-header { display
   .lobby-wordmark { font-size: min(15.5vw, 80px); }
   .lobby-copy .lead { font-size: 16px; line-height: 1.45; margin: 0 0 4px; }
   .daily { min-height: 51px; padding-inline: 16px; font-size: 18px; }
+  .rooms-card { min-height: 51px; padding: 6px 16px; gap: 12px; font-size: 14px; }
+  .rooms-text b { font-size: 17px; }
   .free, .options { font-size: 16px; padding-inline: 12px; }
   .lobby-slider { align-self: stretch; margin: 13px 3px 8px; padding: 0 8px 10px; transform: rotate(-.95deg); }
   .slide-label { min-height: 29px; font-size: 10px; gap: 12px; }

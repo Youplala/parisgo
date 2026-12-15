@@ -55,7 +55,7 @@ Les scores ne sont pas recopiés dans un historique supplémentaire.
 ## Référencement de Parisdle
 
 Le [sitemap de Parisdle](https://parisdle.eliebrosset.com/sitemap.xml) contient l’accueil, les
-archives des défis et les règles. `/today/` lance directement le défi et partage la canonique de
+archives des défis, les règles et l’entrée des salons privés. `/today/` lance directement le défi et partage la canonique de
 l’accueil, car les deux routes utilisent le même écran. Les liens d’édition, de partie et de défi
 restent accessibles avec leurs paramètres. Les pages du jeu servies par GitHub Pages indiquent
 les mêmes canoniques que Cloudflare Pages.

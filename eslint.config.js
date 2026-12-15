@@ -26,6 +26,12 @@ module.exports = defineConfig([
     languageOptions: { globals: { Buffer: 'readonly' } },
   },
   {
+    // Modules et objets fournis par Cloudflare Workers.
+    files: ['apps/web/worker/**/*.mjs'],
+    languageOptions: { globals: { WebSocketPair: 'readonly', WebSocketRequestResponsePair: 'readonly' } },
+    rules: { 'import/no-unresolved': ['error', { ignore: ['^cloudflare:'] }] },
+  },
+  {
     files: ['**/*.config.{js,cjs}', '**/scripts/**/*.{js,cjs}', 'apps/mobile/test/**/*.{js,jsx,ts,tsx}'],
     languageOptions: { globals: { __dirname: 'readonly', __filename: 'readonly' } },
   },
