@@ -13,7 +13,7 @@ import { drawDistribution } from './distribution.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
 import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs?v=quotidien';
 import { track } from '../assets/clicks.mjs';
-import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
+import { bindCompare, wiggleCompare } from '../assets/compare.mjs?v=zoom';
 import { createGameSound } from './arcade-sound.mjs';
 
 (() => {

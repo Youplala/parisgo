@@ -63,6 +63,7 @@ body:not([data-state="loading"], [data-state="lobby"]) .project-header { display
 .lobby-slider .compare {
   width: 100%; aspect-ratio: 1.42; height: auto; min-height: 0; border-radius: 2px; box-shadow: none;
 }
+.lobby-slider .compare-zoom { top: 12px; bottom: auto; }
 .lobby-slider .tag { top: auto; bottom: 12px; }
 .lobby-slider figcaption {
   display: grid; align-items: baseline; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px;

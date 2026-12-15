@@ -2,7 +2,7 @@
    Même charte que l'application (src/constants/theme.ts) et que le jeu (play/game.css) :
    papier « fog », bleu nuit, orange GO pour l'action, laiton pour les repères. */
 
-@import url("./compare.css?v=photos");
+@import url("./compare.css?v=zoom");
 
 :root {
   --ink: #0d2a3c;

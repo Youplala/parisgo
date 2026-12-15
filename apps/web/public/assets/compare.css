@@ -3,7 +3,11 @@
   --compare-handle-size: 44px;
   position: relative; overflow: hidden; background: var(--black); touch-action: pan-y;
 }
-.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.compare img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  user-select: none; -webkit-user-drag: none;
+  transform-origin: 0 0; transform: var(--compare-transform, none);
+}
 .compare .after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split, 50%)); }
 .compare .handle {
   position: absolute; top: 0; bottom: 0; left: var(--split, 50%);
@@ -29,6 +33,32 @@
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0;
   cursor: ew-resize; -webkit-appearance: none; appearance: none;
 }
+
+/* Le cadre reçoit les gestes. Le curseur natif reste accessible au clavier. */
+.compare > :is(img, .after, .range) { pointer-events: none; }
+.compare:where(:has(> .range:enabled:not([hidden]))) { cursor: ew-resize; user-select: none; }
+.compare.compare-zoomed { cursor: grab; touch-action: none; }
+.compare.compare-zoomed:active { cursor: grabbing; }
+.compare-zoom {
+  position: absolute; bottom: 12px; right: 12px; display: flex; padding: 2px;
+  background: var(--paper); color: var(--ink); cursor: default;
+  border-radius: 7px; box-shadow: 0 1px 5px #0003; touch-action: manipulation;
+}
+.compare-zoom button {
+  display: grid; place-items: center; padding: 0; width: 36px; height: 36px;
+  border: none; border-radius: 5px; background: transparent; color: inherit;
+  font: 600 22px/1 var(--display); cursor: pointer;
+}
+.compare-zoom button:nth-child(2) {
+  display: flex; justify-content: center; gap: 3px;
+  width: 56px; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--go-dark);
+}
+.compare-zoom button:nth-child(2)::after { content: " ⟲"; font-size: 13px; }
+.compare-zoom button:hover:not(:disabled) { background: var(--mist); }
+.compare-zoom button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.compare-zoom button:disabled { opacity: .4; cursor: default; }
+.compare:not(.compare-zoomed) .compare-zoom button:not(:last-child),
+.compare .range:is(:disabled, [hidden]) ~ .compare-zoom { display: none; }
 
 /* La plaque couvre la surface réservée à l’image pendant son remplacement. */
 .photo-loader {
