@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { access, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
-import { prepareCloudflarePages } from '../scripts/prepare-cloudflare-pages.mjs';
+import { analyticsScript, prepareCloudflarePages } from '../scripts/prepare-cloudflare-pages.mjs';
 import { preparePages } from '../scripts/prepare-pages.mjs';
 
 const gameUrl = 'https://parisdle.eliebrosset.com/';
@@ -36,6 +36,7 @@ test('the connected Pages build ships the existing interface without answer file
   await access(join(target, 'play/history/index.html'));
   assert.match(await readFile(join(target, 'play/challenge-config.mjs'), 'utf8'), /https:\/\/parisdle\.example\.net\/api\/challenges/);
   await access(join(target, 'assets/data/vitrine.json'));
+  assert.ok(!(await readFile(join(target, 'index.html'), 'utf8')).includes(analyticsScript));
   await assert.rejects(preparePages(source, target, 'http://parisdle.example.net'), /HTTPS/);
 });
 
@@ -57,6 +58,21 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.ok(home.includes(`<link rel="canonical" href="${appUrl}">`));
   assert.ok(home.includes(`href="${gameUrl}today/"`));
   const game = await readFile(join(parisdle, 'index.html'), 'utf8');
+  for (const [directory, websiteId, host] of [
+    [parisGo, 'aa274a2e-2a5d-40d0-8e9a-3dcb14f08667', 'parisgo.eliebrosset.com'],
+    [parisdle, 'c4d928c2-9dbd-48c2-b0f5-a1693c4a99b4', 'parisdle.eliebrosset.com'],
+  ]) {
+    const pages = (await readdir(directory, { recursive: true })).filter((file) => file.endsWith('.html'));
+    assert.ok(pages.length > 1);
+    for (const page of pages) {
+      const scripts = parseHTML(await readFile(join(directory, page), 'utf8')).document
+        .querySelectorAll(`script[src="${analyticsScript}"]`);
+      assert.equal(scripts.length, 1, page);
+      assert.equal(scripts[0].getAttribute('data-website-id'), websiteId, page);
+      assert.equal(scripts[0].getAttribute('data-domains'), host, page);
+      assert.equal(scripts[0].getAttribute('data-do-not-track'), 'true', page);
+    }
+  }
   assert.ok(game.includes(`<link rel="canonical" href="${gameUrl}">`));
   assert.ok(game.includes(`href="${appUrl}confidentialite/"`));
   for (const [html, directory, url, currentPage] of [
