@@ -2,7 +2,7 @@ import gameCatalog from '../public/play/photos.json';
 import vitrine from '../public/assets/data/vitrine.json';
 import { dailyIds } from '../public/play/daily.mjs';
 import { arrondissementNumber, parisDate, ROUNDS, shuffle, spread } from '../public/play/game-rules.mjs';
-import { freePhotos, squareContains } from '../public/play/mission.mjs';
+import { freePhotos } from '../public/play/mission.mjs';
 
 const all = gameCatalog.photos.map((photo) => ({ ...photo, arr: arrondissementNumber(photo.place) }));
 const missions = gameCatalog.missions ?? [];
@@ -10,6 +10,7 @@ export const photos = new Map([...all, ...missions].map((photo) => [photo.id, ph
 const filename = (photo) => photo.before.split('/').at(-1).toLowerCase();
 const demos = new Set(vitrine.pairs.map(filename));
 const playable = all.filter((photo) => !demos.has(filename(photo)));
+// Les versions déjà ouvertes de Parisdle ont encore besoin de la grille pour jouer la dernière manche.
 const grid = gameCatalog.grid ?? [];
 const arrCounts = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [i + 1, 0]));
 for (const photo of playable) if (photo.arr) arrCounts[photo.arr]++;
@@ -18,8 +19,6 @@ export function lobby() {
   const pair = vitrine.pairs[Math.floor(Math.random() * vitrine.pairs.length)];
   return { pair, grid, arrCounts, authors: vitrine.metrics.contributors };
 }
-
-export const isContestSquare = (point) => grid.some((bounds) => squareContains(bounds, point));
 
 export function freeIds(settings, seen) {
   return freePhotos(playable, missions, settings, seen).map(({ id }) => id);

@@ -23,9 +23,9 @@
   <link rel="preconnect" href="https://i0.wp.com">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="game.css?v=zoom">
+  <link rel="stylesheet" href="game.css?v=zone">
   <link rel="stylesheet" href="lobby.css?v=zoom">
-  <link rel="stylesheet" href="playfield.css?v=diapo">
+  <link rel="stylesheet" href="playfield.css?v=zone">
   <link rel="stylesheet" href="../assets/project-header.css?v=diapo">
   <title>Parisdle – Le jeu de géographie du Paris de 1970</title>
   <script type="application/ld+json">
@@ -259,7 +259,8 @@
     <header class="game-briefing">
       <div>
         <h1>Où se tenait le photographe<span> ?</span></h1>
-        <p>Placez votre repère sur le plan de Paris.</p>
+        <p id="guess-default">Placez votre repère sur le plan de Paris.</p>
+        <p id="guess-tip" hidden></p>
       </div>
       <details class="keyboard-help">
         <summary>Raccourcis clavier</summary>
@@ -364,15 +365,12 @@
             <div class="photo-loader" aria-hidden="true">Chargement de la photo…</div>
           </div>
           <figcaption class="mission-invite">
-            <div>
-              <h3>Cette photo attend sa reprise.</h3>
-              <p>Sur le terrain, retrouvez le point de vue dans le carré et superposez l’archive à votre viseur.</p>
-              <p class="mission-credit" id="mission-credit"></p>
+            <div class="mission-copy">
+              <h2>Cette photo n’a pas encore été refaite</h2>
+              <p>Sur place, alignez la photo de 1970 sur le décor grâce au viseur de Paris&nbsp;GO.</p>
             </div>
-            <div class="mission-actions">
-              <a class="go" href="../#app">Découvrir l’application Paris GO</a>
-              <a id="mission-source" target="_blank" rel="noopener">Archive BHVP ↗</a>
-            </div>
+            <a class="go" href="../#refaire" target="_blank" rel="noopener">Refaire la photo avec Paris GO&nbsp;↗</a>
+            <p class="mission-credit"><span id="mission-credit"></span> · <a id="mission-source" target="_blank" rel="noopener">Archive BHVP&nbsp;↗</a></p>
           </figcaption>
         </figure>
       </div>
@@ -383,6 +381,7 @@
             <span class="stamp" id="sc-stamp"></span>
           </div>
           <h1 id="res-place" tabindex="-1"></h1>
+          <p id="mission-zone" hidden>On sait seulement que la photo a été prise dans ce carré de 250&nbsp;m de côté.</p>
           <p class="res-headline" id="res-headline"></p>
         </div>
         <div class="scores">
@@ -448,7 +447,7 @@
           <h2 id="cta-title">Refaites une photo de 1970</h2>
           <p id="cta-text">Sur place, Paris GO superpose la photo d’archive à votre viseur pour retrouver le même cadrage.</p>
           <div class="cta-actions">
-            <a class="go" href="../#app" id="cta-link">Voir le viseur en action</a>
+            <a class="go" href="../#refaire" id="cta-link" rel="noopener">Voir le viseur en action</a>
           </div>
         </div>
       </aside>
@@ -504,6 +503,6 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="vendor/maplibre-gl.js"></script>
-  <script type="module" src="game.js?v=zoom"></script>
+  <script type="module" src="game.js?v=zone"></script>
 </body>
 </html>

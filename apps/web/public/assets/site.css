@@ -73,7 +73,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .link-btn.light { color: var(--brass); }
 
 /* ---------- Navigation ---------- */
-#mission, #app, #jeu { scroll-margin-top: var(--project-header-height); }
+#mission, #app, #refaire, #jeu { scroll-margin-top: var(--project-header-height); }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 21px; color: var(--ink); }
 .brand img { border-radius: 9px; }
 

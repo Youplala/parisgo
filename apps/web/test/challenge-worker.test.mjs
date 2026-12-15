@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { dailyIds, distanceMetres, parisDate, ROUNDS } from '../public/play/daily.mjs';
+import { distanceToSquare } from '../public/play/mission.mjs';
 import { pointsFor } from '../public/play/scoring.mjs';
 
 const configPath = fileURLToPath(new URL('../wrangler.jsonc', import.meta.url));
@@ -151,15 +152,27 @@ test('D1 records one score per round and lets a friend play the same photos', as
   await request('/current/photo?round=1', { token: host.token, status: 409 });
   assert.equal(first.pts, Math.max(0, pointsFor(distanceMetres(first.guess, first.photo)) - 500));
 
+  // Un repère en dehors de la grille reste une réponse valide pour la dernière photo.
+  const outsideGrid = { lat: 48.846, lon: 2.227 };
   for (let number = 2; number <= ROUNDS; number++) {
+    if (number === ROUNDS) {
+      assert.equal(state.nextPhoto.mission, true);
+      assert.equal(state.nextPhoto.hasHint, false);
+      assert.deepEqual(Object.keys(state.nextPhoto).sort(), nextFields);
+    }
     const nextImage = await server.fetch(api + '/current/photo?round=' + number, {
       headers: { Authorization: 'Bearer ' + host.token },
     });
     assert.equal(nextImage.status, 200, 'free-play photo ' + number);
     assert.equal(nextImage.headers.get('Content-Type'), 'image/jpeg');
     await nextImage.arrayBuffer();
-    state = await request('/current/guess', { token: host.token, body: { number, guess } });
+    state = await request('/current/guess', { token: host.token, body: { number, guess: number === ROUNDS ? outsideGrid : guess } });
   }
+  const last = state.rounds.at(-1);
+  assert.deepEqual(last.guess, outsideGrid);
+  assert.equal(last.d, Math.round(distanceToSquare(outsideGrid, last.photo.bounds)));
+  assert.equal(last.photo.lat, undefined);
+  assert.equal(last.photo.lon, undefined);
   assert.equal(state.nextPhoto, null);
   assert.equal(state.comparison, undefined);
   assert.notEqual(state.shareId, host.token);
@@ -184,6 +197,19 @@ test('D1 records one score per round and lets a friend play the same photos', as
   assert.equal(replay.comparison, undefined);
   assert.deepEqual(await request('/' + replay.shareId), { score: 0 });
   assert.deepEqual(await request('/' + state.shareId), { score: total });
+
+  const [west, south] = last.photo.bounds;
+  const onCorner = { lat: south, lon: west };
+  const retryMission = await request('', { body: { invite: state.shareId }, status: 201 });
+  let result;
+  for (let number = 1; number <= ROUNDS; number++) {
+    result = await request('/current/guess', {
+      token: retryMission.token, body: { number, guess: number === ROUNDS ? onCorner : null },
+    });
+  }
+  assert.deepEqual(result.rounds.at(-1).guess, onCorner);
+  assert.equal(result.rounds.at(-1).d, 0);
+  assert.equal(result.rounds.at(-1).pts, 5000);
 
   // The protected API must use the same neighbourhood-friendly scale as the browser.
   for (const [metres, expected] of [[99, 5000], [1000, 3704]]) {

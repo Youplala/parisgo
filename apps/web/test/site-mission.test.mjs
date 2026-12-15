@@ -68,7 +68,7 @@ test('a district without a checked archive still gets a last-round mission elsew
   assert.deepEqual(missionPool(missions, null), missions);
 });
 
-test('published missions use selectable squares and remain separate from the exact daily catalogue', async () => {
+test('published missions use official squares and remain separate from the exact daily catalogue', async () => {
   const data = JSON.parse(await readFile(new URL('../public/play/photos.json', import.meta.url), 'utf8'));
   assert.ok(data.missions.length >= 20);
   assert.equal(new Set(data.missions.map(({ id }) => id)).size, data.missions.length);

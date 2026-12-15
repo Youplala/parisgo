@@ -200,7 +200,8 @@ import { createGameSound } from './arcade-sound.mjs';
   let heldBounds = null;
   new ResizeObserver(() => {
     map.resize();
-    if (heldBounds) map.fitBounds(heldBounds, { padding: 0, duration: 0 });
+    if (revealedRoundIndex() !== null && !$('mission-zone').hidden) game.revealFit?.(0);
+    else if (heldBounds) map.fitBounds(heldBounds, { padding: 0, duration: 0 });
     if (document.body.dataset.state === 'end' && atlasPoints.length) fitAtlas(0);
   }).observe($('map'));
 
@@ -209,7 +210,6 @@ import { createGameSound } from './arcade-sound.mjs';
   const mapAccent = theme.getPropertyValue('--map-accent').trim();
   const mapPaper = theme.getPropertyValue('--map-paper').trim();
   const mapMuted = theme.getPropertyValue('--map-muted').trim();
-  const mapGuess = theme.getPropertyValue('--map-guess').trim();
   const PAINT = {
     background: { 'background-color': mapPaper },
     water: { 'fill-color': '#98c9e6' },
@@ -224,9 +224,6 @@ import { createGameSound } from './arcade-sound.mjs';
   };
   let labelLayers = [];
   let styleReady = false;
-  let contestSquares = [];
-  let gridFeatures = [];
-  let contestGridVisible = false;
   let activeSquares = [];
   let lineFeatures = [];
   const featureCollection = (features) => ({ type: 'FeatureCollection', features });
@@ -271,17 +268,10 @@ import { createGameSound } from './arcade-sound.mjs';
         'circle-stroke-color': mapPaper,
       },
     });
-    map.addSource('contest-grid', { type: 'geojson', data: featureCollection([]) });
-    map.addLayer({
-      id: 'contest-grid', type: 'line', source: 'contest-grid',
-      paint: { 'line-color': mapMuted, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.19, 14, 0.43] },
-    });
     map.addSource('contest-focus', { type: 'geojson', data: featureCollection([]) });
-    const squareColor = ['match', ['get', 'kind'], 'guess', mapGuess, mapAccent];
-    map.addLayer({ id: 'contest-fill', type: 'fill', source: 'contest-focus', paint: { 'fill-color': squareColor, 'fill-opacity': 0.23 } });
-    map.addLayer({ id: 'contest-outline', type: 'line', source: 'contest-focus', paint: { 'line-color': squareColor, 'line-width': 2.5 } });
+    map.addLayer({ id: 'contest-fill', type: 'fill', source: 'contest-focus', paint: { 'fill-color': mapAccent, 'fill-opacity': 0.23 } });
+    map.addLayer({ id: 'contest-outline', type: 'line', source: 'contest-focus', paint: { 'line-color': mapAccent, 'line-width': 2.5 } });
     styleReady = true;
-    setContestGrid(contestGridVisible);
     setActiveSquares(activeSquares);
     applyLabels();
   });
@@ -308,15 +298,10 @@ import { createGameSound } from './arcade-sound.mjs';
     });
     if (styleReady) map.getSource('lines')?.setData(featureCollection(lineFeatures));
   }
-  function setContestGrid(visible) {
-    contestGridVisible = visible;
-    if (styleReady) map.getSource('contest-grid')?.setData(featureCollection(visible ? gridFeatures : []));
-  }
   function setActiveSquares(squares) {
     activeSquares = squares;
     if (styleReady) map.getSource('contest-focus')?.setData(featureCollection(squares));
   }
-  const pickedSquare = (guess) => guess && contestSquares.find((bounds) => squareContains(bounds, guess));
 
   let markers = [];
   function addPin(kind, at, opts = {}) {
@@ -335,16 +320,17 @@ import { createGameSound } from './arcade-sound.mjs';
     markers.forEach((m) => m.remove());
     markers = [];
     setLines([]);
-    setContestGrid(false);
     setActiveSquares([]);
   }
-  function fitTo(points, maxZoom, { duration = 900, reserveZoom = false } = {}) {
+  function fitTo(points, maxZoom, { duration = 900, reserveZoom = false, zone = false } = {}) {
     const b = new maplibregl.LngLatBounds();
     points.forEach((p) => b.extend([p.lon, p.lat]));
     const box = $('map').getBoundingClientRect();
     const pad = Math.max(40, Math.min(90, Math.round(Math.min(box.width, box.height) * 0.16)));
     // Les étiquettes « Vous » et « 1970 » dépassent au-dessus des repères : on garde de la place en haut.
-    const padding = { top: pad + 44, bottom: pad, left: pad, right: reserveZoom ? Math.max(94, pad) : pad };
+    const padding = zone
+      ? { top: 66, bottom: 24, left: 32, right: 52 }
+      : { top: pad + 44, bottom: pad, left: pad, right: reserveZoom ? Math.max(94, pad) : pad };
     map.fitBounds(b, { padding, maxZoom, duration: reducedMotion ? 0 : duration });
   }
   function resetView(duration = 600) {
@@ -355,7 +341,7 @@ import { createGameSound } from './arcade-sound.mjs';
     const slot = $(slotId);
     if ($('map').parentElement !== slot) slot.appendChild($('map'));
     map.getCanvas().setAttribute('aria-label', slotId === 'slot-dock'
-      ? 'Plan de Paris. Flèches pour déplacer la carte, Espace pour ' + (roundIsMission() ? 'choisir le carré au centre' : 'poser le repère au centre') + ', Entrée pour valider, Échap pour réduire le plan.'
+      ? 'Plan de Paris. Flèches pour déplacer la carte, Espace pour poser le repère au centre, Entrée pour valider, Échap pour réduire le plan.'
       : 'Plan de Paris avec les emplacements révélés.');
     requestAnimationFrame(() => map.resize());
   }
@@ -396,7 +382,6 @@ import { createGameSound } from './arcade-sound.mjs';
     document.body.dataset.state = state;
   }
   const current = () => game.photos[game.index];
-  const roundIsMission = () => !!(current()?.mission || current()?.bounds);
   const total = () => game.rounds.reduce((s, r) => s + r.pts, 0);
   const isDaily = () => game.kind === 'daily';
   const kindLabel = () => isDaily() ? 'Partie du jour' : game.kind === 'challenge' ? 'Défi' : 'Partie libre';
@@ -533,7 +518,7 @@ import { createGameSound } from './arcade-sound.mjs';
     game.verified.shareId = state.shareId;
     game.verified.comparison = state.comparison;
     game.opponent = state.opponent;
-    game.photos = state.rounds.map(({ photo }) => photo.unavailable ? photo : { ...photo, arr: arrondissementNumber(photo.place) });
+    game.photos = state.rounds.map(({ photo }) => photo.unavailable || photo.bounds ? photo : { ...photo, arr: arrondissementNumber(photo.place) });
     game.rounds = state.rounds.map(({ photo, ...round }) => ({ ...round, id: photo.id }));
     if (state.nextPhoto) game.photos.push(state.nextPhoto);
   }
@@ -632,8 +617,8 @@ import { createGameSound } from './arcade-sound.mjs';
     stage.classList.remove('loaded', 'blinked', 'photo-failed', 'hint-full');
     $('photo-enlarge').disabled = true;
     const { blink, mono, nozoom, nolabels } = game.settings.modes;
-    const mission = roundIsMission();
-    game.guess = mission && !pickedSquare(progress?.guess) ? null : progress?.guess ?? null;
+    const mission = !!(photo.mission || photo.bounds);
+    game.guess = progress?.guess ?? null;
     game.guessMarker = null;
     game.hintCost = mission ? 0 : photo.hintCost ?? progress?.hintCost ?? 0;
     game.hintRegion = game.verified ? photo.hintRegion ?? null : progress?.hintRegion ?? null;
@@ -649,10 +634,15 @@ import { createGameSound } from './arcade-sound.mjs';
     setLabelsHidden(nolabels);
     mountMap('slot-dock');
     setState('guess');
-    setContestGrid(mission);
-    const missionOutsideArea = photo.bounds && game.settings.area === 'quartier' && photo.arr !== game.settings.arr;
-    $('dock-title').textContent = missionOutsideArea ? 'Mission terrain · Tout Paris' : mission ? 'Mission terrain · carré de 250 m' : 'Plan de Paris';
-    game.validateLabel = mission ? 'Valider ce carré' : 'Valider ce point';
+    const allParis = mission && (game.verified ? photo.allParis
+      : game.settings.area === 'quartier' && photo.arr !== game.settings.arr);
+    $('guess-tip').hidden = !mission;
+    if (mission) {
+      $('guess-tip').textContent = 'Cette photo n’a pas encore été refaite. '
+        + (allParis ? 'Pour cette manche, cherchez dans tout Paris.' : 'Placez votre repère comme d’habitude.');
+    }
+    $('guess-default').hidden = mission;
+    $('dock-title').textContent = allParis ? 'Tout Paris' : 'Plan de Paris';
     setDockOpen(dockPinned, { instant: true });
     document.querySelector('.result').scrollTop = 0;
     window.scrollTo(0, 0);
@@ -743,7 +733,7 @@ import { createGameSound } from './arcade-sound.mjs';
   function setAction(label, enabled) {
     const button = $('action-btn');
     const instruction = $('dock-instruction');
-    const text = enabled ? game.validateLabel || 'Valider' : label;
+    const text = enabled ? 'Valider ce point' : label;
     button.disabled = !enabled;
     if (button.textContent !== text) button.textContent = text;
     if (instruction.textContent !== label) instruction.textContent = enabled ? '' : label;
@@ -755,18 +745,12 @@ import { createGameSound } from './arcade-sound.mjs';
     else if (!stage.classList.contains('loaded')) {
       setAction(stage.classList.contains('photo-failed') ? 'Photo indisponible' : 'Chargement de la photo…', false);
     } else {
-      setAction(roundIsMission() ? 'Choisissez un carré sur le plan' : 'Posez votre repère sur le plan', !!game.guess);
+      setAction('Posez votre repère sur le plan', !!game.guess);
     }
   }
   function placeGuess(lngLat) {
     if (document.body.dataset.state !== 'guess' || reviewIndex !== null || game.verified?.pending || !mapReady || !$('stage').classList.contains('loaded')) return;
-    const guess = { lat: lngLat.lat, lon: lngLat.lng };
-    const square = roundIsMission() && pickedSquare(guess);
-    if (roundIsMission() && !square) {
-      toast('Sélectionnez un carré du concours sur le plan.');
-      return;
-    }
-    game.guess = square ? squareCenter(square) : guess;
+    game.guess = { lat: lngLat.lat, lon: lngLat.lng };
     sound.play('pin');
     showGuess();
     updateAction();
@@ -774,11 +758,6 @@ import { createGameSound } from './arcade-sound.mjs';
   }
   function showGuess() {
     if (reviewIndex !== null) return;
-    const bounds = roundIsMission() && pickedSquare(game.guess);
-    if (bounds) {
-      setActiveSquares([squareFeature(bounds, 'guess')]);
-      return;
-    }
     const { lon, lat } = game.guess;
     if (game.guessMarker) {
       game.guessMarker.setLngLat([lon, lat]);
@@ -1138,36 +1117,35 @@ import { createGameSound } from './arcade-sound.mjs';
     game.revealFit = null;
     if (!photo.unavailable) {
       const guessed = round.guess;
-      const truth = mission ? squareCenter(photo.bounds) : photo;
+      if (guessed) addPin('guess', guessed, { label: 'Vous' });
       if (mission) {
-        const selected = pickedSquare(guessed);
+        setActiveSquares([squareFeature(photo.bounds, 'answer')]);
         if (guessed && !hit) setLines([[guessed, nearestPointInSquare(guessed, photo.bounds)]]);
-        setActiveSquares([
-          ...(selected && !hit ? [squareFeature(selected, 'guess')] : []),
-          squareFeature(photo.bounds, 'answer'),
-        ]);
+        map.getCanvas().setAttribute('aria-label', 'Zone de prise de vue de 250 mètres de côté' + (guessed ? ' et votre repère.' : '.'));
       } else {
-        if (guessed) {
-          setLines([[guessed, truth]]);
-          addPin('guess', guessed, { label: 'Vous' });
-        }
-        addPin('truth', truth, { label: '1970', pulse: true });
+        if (guessed) setLines([[guessed, photo]]);
+        addPin('truth', photo, { label: '1970', pulse: true });
       }
+      const points = targetPoints(photo);
+      if (guessed) points.push(guessed);
       game.revealFit = (duration) => {
         if (revealedRoundIndex() === index && game.photos[index] === photo) {
-          fitTo(guessed ? [guessed, truth] : [truth], mission ? 15.8 : guessed ? 17 : 15.5, { duration });
+          fitTo(points, mission ? 17.5 : guessed ? 17 : 15.5, { duration, zone: mission });
         }
       };
       const fitRound = game.revealFit;
       setTimeout(() => fitRound(), 60);
     }
 
-    $('res-kicker').textContent = 'Manche ' + (index + 1) + ' / ' + ROUNDS + (photo.arr ? ' · ' + arrLabel(photo.arr) + ' arrondissement' : '');
-    $('res-place').textContent = photo.unavailable ? 'Photo retirée' : photoTitle(photo);
+    const district = photo.arr && arrLabel(photo.arr) + ' arrondissement';
+    const detail = mission ? photoTitle(photo) : district;
+    $('res-kicker').textContent = 'Manche ' + (index + 1) + ' / ' + ROUNDS + (detail ? ' · ' + detail : '');
+    $('res-place').textContent = photo.unavailable ? 'Photo retirée' : mission ? district || 'Paris' : photoTitle(photo);
+    $('mission-zone').hidden = !mission;
     const headline = $('res-headline');
     headline.hidden = round.d != null;
     headline.textContent = round.reason === 'photo' ? 'Photo indisponible · manche passée.'
-      : mission ? 'Temps écoulé · aucun carré choisi.' : 'Temps écoulé · aucun repère posé.';
+      : 'Temps écoulé · aucun repère posé.';
 
     cancelAnimationFrame(sweepId);
     $('result-photo').hidden = !!photo.unavailable || mission;
@@ -1184,12 +1162,12 @@ import { createGameSound } from './arcade-sound.mjs';
       renderCredits(photo);
     }
 
-    $('sc-distance-label').textContent = mission ? 'Carré' : 'Distance';
+    $('sc-distance-label').textContent = hit ? 'Carré' : 'Distance';
     $('sc-distance').textContent = hit ? 'Trouvé' : formatDistance(round.d);
     $('sc-walk').textContent = mission ? (round.d != null && !hit ? 'du carré' : '') : walkLabel(round.d);
     const stamp = $('sc-stamp');
     stamp.textContent = round.reason === 'photo' ? 'Manche passée' : round.d == null ? 'Temps écoulé'
-      : mission ? (hit ? 'Carré trouvé' : 'Hors du carré') : STAMP[tier(round)];
+      : hit ? 'Dans le carré' : STAMP[mission ? Math.min(4, tier(round)) : tier(round)];
     stamp.className = 'stamp t' + (round.d == null ? 0 : tier(round));
     void stamp.offsetWidth;
     stamp.classList.add('in');
@@ -1227,7 +1205,6 @@ import { createGameSound } from './arcade-sound.mjs';
     game.guessMarker = null;
     mountMap('slot-dock');
     setLabelsHidden(game.settings.modes.nolabels);
-    setContestGrid(roundIsMission());
     if (game.guess) showGuess();
     map.resize();
     if (reviewCamera) map.jumpTo(reviewCamera);
@@ -1386,10 +1363,16 @@ import { createGameSound } from './arcade-sound.mjs';
     };
   }
 
+  // Être dans le bon carré ne signifie pas avoir retrouvé le lieu exact à 0 m.
+  function closestDistance() {
+    const distances = game.rounds.flatMap((round, i) => round.d != null && !game.photos[i].bounds ? [round.d] : []);
+    return distances.length ? Math.min(...distances) : null;
+  }
+
   function renderEndStats() {
-    const scored = game.rounds.filter((r) => r.d != null);
+    const closest = closestDistance();
     const stats = [];
-    if (scored.length) stats.push([formatDistance(Math.min(...scored.map((r) => r.d))), 'au plus près']);
+    if (closest != null) stats.push([formatDistance(closest), 'au plus près']);
     const best = Math.max(...game.rounds.map((r) => r.pts));
     stats.push([fmtInt.format(best) + ' pts', 'meilleure manche']);
     const perfect = game.rounds.filter((r) => tier(r) === 5).length;
@@ -1397,6 +1380,12 @@ import { createGameSound } from './arcade-sound.mjs';
     $('end-stats').innerHTML = stats.map(([v, k]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('');
   }
 
+  // Pour une archive seule, le cadre doit inclure toute la zone connue.
+  function targetPoints(photo) {
+    if (!photo.bounds) return [photo];
+    const [west, south, east, north] = photo.bounds;
+    return [{ lon: west, lat: south }, { lon: east, lat: north }];
+  }
   let selectedRecap = 0;
   let recapFocused = false;
   let atlasPoints = [];
@@ -1410,11 +1399,7 @@ import { createGameSound } from './arcade-sound.mjs';
       fitTo(atlasPoints, 15, { duration, reserveZoom: true });
       return;
     }
-    let points = [photo];
-    if (photo.bounds) {
-      const [west, south, east, north] = photo.bounds;
-      points = [{ lon: west, lat: south }, { lon: east, lat: north }];
-    }
+    const points = targetPoints(photo);
     const { guess } = game.rounds[selectedRecap];
     if (guess) points.push(guess);
     fitTo(points, 17.5, { duration, reserveZoom: true });
@@ -1443,12 +1428,13 @@ import { createGameSound } from './arcade-sound.mjs';
       recapButtons[index] = control;
       if (photo.unavailable) return;
 
-      const point = photo.bounds ? squareCenter(photo.bounds) : photo;
-      atlasPoints.push(point);
+      atlasPoints.push(...targetPoints(photo));
       if (round.guess) {
         atlasPoints.push(round.guess);
-        atlasPaths[index] = [round.guess, photo.bounds ? nearestPointInSquare(round.guess, photo.bounds) : point];
+        atlasPaths[index] = [round.guess, photo.bounds ? nearestPointInSquare(round.guess, photo.bounds) : photo];
       }
+      // Le carré lui-même représente la photo, sans épingle qui suggérerait une adresse.
+      if (photo.bounds) return;
       const thumbnail = document.createElement('button');
       thumbnail.type = 'button';
       thumbnail.className = 'atlas-pin';
@@ -1462,7 +1448,7 @@ import { createGameSound } from './arcade-sound.mjs';
       thumbnail.append(image, number);
       thumbnail.addEventListener('click', () => selectRecap(index, true));
       const marker = new maplibregl.Marker({ element: thumbnail, anchor: 'bottom' })
-        .setLngLat([point.lon, point.lat]).addTo(map);
+        .setLngLat([photo.lon, photo.lat]).addTo(map);
       markers.push(marker);
       atlasButtons[index] = thumbnail;
     });
@@ -1482,7 +1468,8 @@ import { createGameSound } from './arcade-sound.mjs';
     recapButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
     atlasButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
     setLines(atlasPaths, index);
-    $('recap-title').textContent = photo.unavailable ? 'Photo retirée' : photoTitle(photo);
+    $('recap-title').textContent = photo.unavailable ? 'Photo retirée' : photoTitle(photo)
+      + (photo.bounds ? ' · 250 m de côté' : '');
     let distance = '';
     if (round.d != null) {
       if (photo.bounds && round.guess && squareContains(photo.bounds, round.guess)) distance = ' · Carré trouvé';
@@ -1500,6 +1487,7 @@ import { createGameSound } from './arcade-sound.mjs';
     $('recap-source').hidden = !!photo.unavailable;
     if (!photo.unavailable) {
       $('recap-view').textContent = photo.bounds ? 'Voir la photo de 1970' : 'Comparer les photos';
+      $('recap-go').querySelector('summary').textContent = photo.bounds ? 'Aller au centre du carré' : 'Y aller';
       fillGoMenu($('recap-go'), photo);
       $('recap-source').textContent = photo.bounds ? 'Archive BHVP ↗' : 'Fiche de l’Observatoire ↗';
       $('recap-source').href = photo.source || FICHE_URL + encodeURIComponent(photo.id);
@@ -1522,11 +1510,12 @@ import { createGameSound } from './arcade-sound.mjs';
     photo.hidden = false;
     photo.onerror = () => { photo.hidden = true; };
     photo.classList.toggle('cta-archive', !!mission);
-    $('cta-kicker').textContent = mission ? 'Votre mission terrain' : 'De la carte au terrain';
-    $('cta-title').textContent = mission ? 'À vous de refaire cette photo' : 'Refaites une photo de 1970';
-    $('cta-text').textContent = mission ? 'Sur place, retrouvez le point de vue dans le ' + photoTitle(mission).toLowerCase()
-      + '. Paris GO superpose la photo de 1970 à votre viseur.' : 'Sur place, Paris GO superpose la photo d’archive à votre viseur pour retrouver le même cadrage.';
-    $('cta-link').textContent = mission ? 'Découvrir l’application Paris GO' : 'Voir le viseur en action';
+    $('cta-kicker').textContent = mission ? photoTitle(mission) + ' · 250 m de côté' : 'De la carte au terrain';
+    $('cta-title').textContent = mission ? 'Et si vous refaisiez cette photo ?' : 'Refaites une photo de 1970';
+    $('cta-text').textContent = mission ? 'Cette photo n’a pas encore été refaite. Sur place, Paris GO vous aide à retrouver le cadrage de 1970.'
+      : 'Sur place, Paris GO superpose la photo d’archive à votre viseur pour retrouver le même cadrage.';
+    $('cta-link').textContent = mission ? 'Refaire la photo avec Paris GO ↗' : 'Voir le viseur en action';
+    $('cta-link').target = mission ? '_blank' : '_self';
   }
 
   // ---------- Partage et défis ----------
@@ -1577,8 +1566,7 @@ import { createGameSound } from './arcade-sound.mjs';
   function shareScore() {
     const head = GAME_NAME + ' · ' + modeLabel();
     const ranking = rankingSummary(game.verified?.comparison);
-    const scored = game.rounds.filter((r) => r.d != null);
-    const best = scored.length ? Math.min(...scored.map((r) => r.d)) : null;
+    const best = closestDistance();
     const text = head + '\n' + game.rounds.map((r) => EMOJI[tier(r)]).join('') + '  ' + fmtInt.format(total()) + ' / 25 000'
       + (ranking ? '\n' + ranking : '')
       + (best != null ? '\n📍 au plus près : ' + formatDistance(best).replace(/ /g, ' ') : '');
@@ -2161,8 +2149,6 @@ import { createGameSound } from './arcade-sound.mjs';
         photosById = new Map([...allPhotos, ...missions].map((p) => [p.id, p]));
         for (const p of allPhotos) if (p.arr) arrCounts.set(p.arr, (arrCounts.get(p.arr) || 0) + 1);
       }
-      contestSquares = data.grid ?? [];
-      gridFeatures = contestSquares.map((bounds) => squareFeature(bounds, 'grid'));
       $('home-btn').disabled = false;
       const sel = $('arr-select');
       for (let n = 1; n <= 20; n++) {

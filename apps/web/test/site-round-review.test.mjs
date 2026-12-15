@@ -32,7 +32,7 @@ function reviewGame(state) {
     $, document, map, game, progressButtons, reviewIndex: null, reviewCamera: null, heldBounds: null, ROUNDS: 5,
     window: { scrollTo() {} }, setLabelsHidden: (hidden) => calls.push(['labels', hidden]),
     showRoundResult: (index) => calls.push(['result', index]), total: () => game.rounds.reduce((sum, round) => sum + round.pts, 0),
-    fmtInt: new Intl.NumberFormat('fr-FR'), tier: () => 1, setContestGrid() {}, roundIsMission: () => false, clearMap() {},
+    fmtInt: new Intl.NumberFormat('fr-FR'), tier: () => 1, clearMap() {},
     mountMap: (slot) => calls.push(['mount', slot]), showGuess: () => calls.push(['guess', game.guess]),
     startRound: () => calls.push(['start', game.index]),
   });

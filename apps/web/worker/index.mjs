@@ -3,7 +3,7 @@ import { distanceToSquare } from '../public/play/mission.mjs';
 import { MAX_POINTS, pointsFor } from '../public/play/scoring.mjs';
 import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage } from '../public/play/storage.mjs';
 import { hintBounds, normalizeHintRegion } from '../public/play/hint-region.mjs';
-import { freeIds, isContestSquare, lobby, photos, serverDailyIds } from './catalog.mjs';
+import { freeIds, lobby, photos, serverDailyIds } from './catalog.mjs';
 import { dailyComparison } from './daily-comparison.mjs';
 
 const BASE = '/api/challenges';
@@ -53,6 +53,7 @@ function attemptState(attempt) {
     })),
     nextPhoto: complete ? null : {
       unavailable: !photo, mission: !!photo?.bounds, hasHint: !!photo?.after && !attempt.settings.modes.blink,
+      ...(photo?.bounds && attempt.settings.area === 'quartier' && photo.arr !== attempt.settings.arr ? { allParis: true } : {}),
       hintCost: attempt.hint_cost, stripX: hintOffset(attempt, index) / 100,
       ...(attempt.hint_region ? { hintRegion: JSON.parse(attempt.hint_region) } : {}),
     },
@@ -188,7 +189,6 @@ async function submitGuess(request, db, attempt) {
   const index = number - 1;
   const photo = photos.get(attempt.ids[index]);
   const guess = photo && body.guess ? { lat: body.guess.lat, lon: body.guess.lon } : null;
-  if (guess && photo.bounds && !isContestSquare(guess)) return error('invalid_request', 400);
   const distance = guess ? photo.bounds ? distanceToSquare(guess, photo.bounds) : distanceMetres(guess, photo) : null;
   const max = photo?.bounds && distance > 0 ? MAX_POINTS - 1 : MAX_POINTS;
   for (let tries = 0; tries < 3; tries++) {
