@@ -141,4 +141,14 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
     [gameUrl, gameUrl + 'history/', gameUrl + 'regles/']);
   assert.ok((await readFile(join(parisdle, 'robots.txt'), 'utf8')).includes(`Sitemap: ${gameUrl}sitemap.xml`));
   assert.ok(!(await readFile(join(parisGo, 'sitemap.xml'), 'utf8')).includes(gameUrl));
+  // llms.txt : chaque site résume ses propres pages, et tous les liens mènent à une page publiée.
+  for (const [directory, title] of [[parisGo, 'Paris GO'], [parisdle, 'Parisdle']]) {
+    const summary = await readFile(join(directory, 'llms.txt'), 'utf8');
+    assert.ok(summary.startsWith(`# ${title}\n\n> `));
+    assert.doesNotMatch(summary, /youplala\.github\.io/);
+    for (const [, url] of summary.matchAll(/\]\((https:\/\/paris[^)]+)\)/g)) {
+      const root = url.startsWith(gameUrl) ? parisdle : parisGo;
+      await access(join(root, new URL(url).pathname, 'index.html'));
+    }
+  }
 });

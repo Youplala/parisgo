@@ -1,0 +1,28 @@
+# Paris GO
+
+> Application gratuite et open source pour refaire, aujourd’hui et au même endroit, les photos de Paris prises en 1970.
+
+En 1970, la FNAC et la Ville de Paris lancent le concours « C’était Paris en 1970 » : environ 2 800 photographes amateurs photographient la capitale, carré de 250 mètres par carré. Paris GO vous emmène à l’endroit exact où ils se tenaient. Sur place, la photo de 1970 se pose en transparence sur le viseur pour retrouver le même cadrage.
+
+In English: Paris GO is a free, open-source app to retake 1970 photographs of Paris from the exact same spot.
+
+- Application conçue pour iPhone et Android, en français
+- Gratuite, sans compte, sans publicité, sans achat intégré
+- Les photos restent sur le téléphone ; rien n’est envoyé automatiquement
+- Projet amateur d’Élie Brosset, en partenariat avec le CAUE de Paris, qui anime l’Observatoire photo participatif des paysages parisiens
+
+## Pages
+
+- [Paris GO](https://youplala.github.io/parisgo/): le projet, la carte de progression et des comparaisons 1970 / aujourd’hui
+- [Parisdle](https://youplala.github.io/parisgo/play/): le jeu quotidien, cinq photos de 1970 à situer sur la carte de Paris
+- [Sources et crédits](https://youplala.github.io/parisgo/sources/): origine des photos et des données
+- [Assistance](https://youplala.github.io/parisgo/support/): aide et contact
+
+## Code
+
+- [Youplala/parisgo](https://github.com/Youplala/parisgo): code de l’application et du site, sous licence MIT
+
+## Optional
+
+- [Confidentialité](https://youplala.github.io/parisgo/confidentialite/)
+- [Conditions d’utilisation](https://youplala.github.io/parisgo/conditions/)

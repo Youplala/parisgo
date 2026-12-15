@@ -116,7 +116,7 @@ test('plan du site, robots et partage utilisent les URL publiques', () => {
   assert.ok(read('public/daily/index.html').includes(`<link rel="canonical" href="${gameUrl}">`));
   assert.ok(read('public/robots.txt').includes(`Sitemap: ${new URL('sitemap.xml', pagesUrl)}`));
   assert.ok(read('public/play/game.js').includes(pagesUrl.href));
-  for (const file of [...pages.map(([, name]) => name), '404.html', 'robots.txt', 'sitemap.xml', 'play/game.js']) {
+  for (const file of [...pages.map(([, name]) => name), '404.html', 'robots.txt', 'sitemap.xml', 'llms.txt', 'play/game.js']) {
     assert.doesNotMatch(read('public/' + file), /youplala\.github\.io\/reprise\/|(?:src|href)="\/reprise\//i);
   }
 });
