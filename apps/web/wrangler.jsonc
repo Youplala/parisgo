@@ -19,5 +19,8 @@
     // Identifiant réservé à l’émulateur local.
     "database_id": "00000000-0000-4000-8000-000000000001",
     "migrations_dir": "worker/migrations"
-  }]
+  }],
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "ratelimits": [{ "name": "ROOM_ATTEMPTS", "namespace_id": "1970", "simple": { "limit": 20, "period": 60 } }]
 }

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2a3c">
+  <meta name="description" content="Jouez à Parisdle entre amis : créez un salon privé, partagez son code à cinq lettres et retrouvez ensemble les lieux de cinq photos de 1970.">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:title" content="Parisdle entre amis – Salon privé">
+  <meta property="og:description" content="Un salon privé, un code à cinq lettres, cinq photos de Paris en 1970 : qui retrouvera les lieux le plus précisément ?">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Parisdle">
+  <meta property="og:url" content="https://parisdle.eliebrosset.com/salon/">
+  <meta property="og:image" content="https://parisdle.eliebrosset.com/parisdle-partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Parisdle, le jeu de géographie du Paris de 1970">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://parisdle.eliebrosset.com/salon/">
+  <link rel="icon" type="image/png" sizes="256x256" href="../parisdle-favicon.png">
+  <link rel="apple-touch-icon" href="../parisdle-favicon.png">
+  <link rel="preconnect" href="https://i0.wp.com">
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+  <link rel="stylesheet" href="../vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="../game.css?v=salon">
+  <link rel="stylesheet" href="../lobby.css?v=salon">
+  <link rel="stylesheet" href="salon.css?v=3">
+  <title>Parisdle entre amis – Salon privé</title>
+</head>
+<body class="salon" data-state="door">
+  <a class="skip-link" href="#room-main">Aller au salon</a>
+  <header class="top">
+    <div class="top-left">
+      <a class="game-name" href="../" aria-label="Parisdle, accueil du jeu">
+        <svg class="game-logo" viewBox="0 0 60 60" aria-hidden="true"><use href="../viewfinder.svg#mark"/></svg>
+        <span>Paris<span class="logo-tail">dle</span></span>
+      </a>
+      <p class="top-mode" id="room-label"></p>
+    </div>
+    <div class="hud hud-progress">
+      <p class="hud-round"><span class="sr">Manche </span><b id="hud-round"></b></p>
+      <ol class="round-marks" id="round-marks" aria-hidden="true"></ol>
+    </div>
+    <div class="top-right">
+      <p class="hud hud-timer" id="timer" role="timer" hidden><b id="timer-value"></b> <span>s</span></p>
+      <button class="top-button" id="chat-open" type="button" aria-expanded="false" aria-controls="chat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4H4v13h4v4l5-4h7Z"/></svg>
+        <span class="label">Discussion</span> <span class="unread" id="unread" hidden></span>
+      </button>
+      <button class="top-button" id="leave" type="button">Quitter</button>
+    </div>
+    <div class="time-bar" id="time-bar" aria-hidden="true" hidden><span></span></div>
+  </header>
+  <p class="link-status" id="link-status" role="status" hidden>Connexion perdue, reconnexion en cours…</p>
+
+  <main id="room-main" tabindex="-1">
+    <!-- ============ Entrée ============ -->
+    <section class="door" aria-labelledby="door-title">
+      <form class="door-card" id="door-form" novalidate>
+        <div>
+          <p class="kicker">Parisdle entre amis</p>
+          <h1 id="door-title">Ouvrez un salon privé</h1>
+        </div>
+        <p class="lead" id="door-lead">Cinq photos de 1970, les mêmes pour tout le monde, jusqu’à huit joueurs. Sans compte : un pseudo suffit.</p>
+        <p class="notice" id="door-notice" role="alert" hidden></p>
+        <label class="field" for="name">Votre pseudo
+          <input id="name" name="name" type="text" maxlength="16" autocomplete="nickname" required>
+        </label>
+        <button class="go" id="create" type="submit">Créer un salon</button>
+        <p class="or"><span>ou rejoignez des amis</span></p>
+        <div class="join-row">
+          <label class="field" for="code">Code du salon
+            <input class="code-input" id="code" name="code" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="·····">
+          </label>
+          <button class="ghost" id="join" type="button">Rejoindre</button>
+        </div>
+        <button class="text-button" id="create-instead" type="button" hidden>Créer plutôt un nouveau salon</button>
+        <p class="small">Le pseudo et les messages sont effacés à la fermeture du salon. <a href="../../confidentialite/#site">Confidentialité</a></p>
+        <noscript><p class="notice">Activez JavaScript pour jouer à Parisdle.</p></noscript>
+      </form>
+      <figure class="slides" aria-hidden="true"></figure>
+    </section>
+
+    <section class="joining" aria-live="polite">
+      <p id="joining-text"></p>
+      <button class="text-button" id="joining-cancel" type="button">Choisir un autre salon</button>
+    </section>
+
+    <div class="room">
+      <!-- ============ Attente ============ -->
+      <section class="waiting panel" aria-labelledby="waiting-title">
+        <div class="waiting-main">
+          <div>
+            <p class="kicker">Salon privé</p>
+            <h1 id="waiting-title">Partagez ce code</h1>
+          </div>
+          <p class="code-tiles" id="code-tiles"></p>
+          <div class="invite">
+            <button class="go" id="share" type="button">Copier le lien</button>
+            <p class="small" id="share-status" role="status"></p>
+          </div>
+          <fieldset class="settings" id="settings">
+            <legend>Réglages de la partie</legend>
+            <div class="opt-row">
+              <span>Temps par photo</span>
+              <div class="segmented" role="radiogroup" aria-label="Temps par photo">
+                <button type="button" role="radio" data-setting="timer" data-value="30">30&nbsp;s</button>
+                <button type="button" role="radio" data-setting="timer" data-value="60">1&nbsp;min</button>
+                <button type="button" role="radio" data-setting="timer" data-value="120">2&nbsp;min</button>
+              </div>
+            </div>
+            <div class="opt-row">
+              <span>Terrain</span>
+              <div class="segmented" role="radiogroup" aria-label="Terrain">
+                <button type="button" role="radio" data-setting="area" data-value="paris">Tout Paris</button>
+                <button type="button" role="radio" data-setting="area" data-value="quartier">Un quartier</button>
+              </div>
+            </div>
+            <label class="opt-row" id="district-row" hidden>
+              <span>Arrondissement</span>
+              <select id="district"></select>
+            </label>
+          </fieldset>
+          <div class="launch">
+            <button class="go big" id="start" type="button">Lancer la partie</button>
+            <p class="small" id="start-help"></p>
+          </div>
+        </div>
+        <div class="waiting-side">
+          <figure class="slides" aria-hidden="true"></figure>
+          <ol class="steps" aria-label="Déroulé de la partie">
+            <li>La même photo de 1970 apparaît chez tout le monde.</li>
+            <li>Chacun pose son repère sur le plan avant la fin du temps.</li>
+            <li>Les repères se dévoilent ensemble : le plus proche marque le plus.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ Manche ============ -->
+      <section class="table" aria-labelledby="round-title">
+        <header class="brief">
+          <div>
+            <h1 id="round-title" tabindex="-1">Où se tenait le photographe&nbsp;?</h1>
+            <p id="round-text"></p>
+          </div>
+          <span class="stamp" id="stamp" hidden></span>
+        </header>
+        <div class="photo-frame">
+          <div class="compare compare-only-before" id="compare">
+            <img id="before" alt="Photographie de Paris prise en 1970 : retrouvez où elle a été prise" decoding="async" draggable="false">
+            <div class="after"><img id="after" alt="Le même lieu aujourd’hui" decoding="async" draggable="false"></div>
+            <div class="handle" aria-hidden="true"><span></span></div>
+            <div class="photo-loader" aria-hidden="true">Chargement de la photo…</div>
+            <span class="tag tag-before">1970</span>
+            <span class="tag tag-after">Aujourd’hui</span>
+            <input class="range" id="range" type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer 1970 et aujourd’hui">
+          </div>
+          <p class="photo-error notice" id="photo-error" role="status" hidden>La photo ne s’est pas chargée. <button class="ghost compact" id="photo-retry" type="button">Réessayer</button></p>
+        </div>
+        <div class="plan panel slot" id="plan"><div id="map"></div></div>
+        <div class="action">
+          <button class="go" id="action" type="button" disabled></button>
+          <p class="action-text" id="action-text"></p>
+        </div>
+      </section>
+
+      <!-- ============ Classement final ============ -->
+      <section class="final panel" aria-labelledby="final-title">
+        <div class="final-head">
+          <div>
+            <p class="kicker" id="final-kicker"></p>
+            <h1 id="final-title" tabindex="-1"></h1>
+            <div class="final-actions">
+              <button class="go" id="again" type="button">Rejouer</button>
+              <button class="ghost" id="change" type="button">Changer les réglages</button>
+              <p class="small" id="final-help"></p>
+            </div>
+          </div>
+          <ol class="podium" id="podium"></ol>
+        </div>
+        <div class="atlas" id="atlas">
+          <div class="atlas-map slot" id="final-map">
+            <button class="ghost compact" id="atlas-back" type="button" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>
+              Les cinq lieux
+            </button>
+          </div>
+          <section class="atlas-detail" id="atlas-detail" aria-live="polite" hidden>
+            <h2 id="atlas-place"></h2>
+            <ol id="atlas-guesses"></ol>
+          </section>
+        </div>
+        <ol class="recap-list" id="recap" aria-label="Les cinq lieux de la partie"></ol>
+      </section>
+
+      <!-- ============ Joueurs et discussion ============ -->
+      <aside class="company" aria-label="Joueurs et discussion">
+        <section class="standings panel" aria-labelledby="players-title">
+          <header>
+            <h2 id="players-title">Joueurs</h2>
+            <span class="small" id="players-count"></span>
+          </header>
+          <ol class="seats" id="seats"></ol>
+          <p class="locked" id="locked" hidden>Plus personne ne peut entrer. <button class="text-button" id="unlock" type="button">Rouvrir le salon</button></p>
+        </section>
+        <section class="chat panel" id="chat" aria-labelledby="chat-title">
+          <header>
+            <h2 id="chat-title">Discussion</h2>
+            <button class="text-button" id="chat-close" type="button">Fermer</button>
+          </header>
+          <ol class="messages" id="messages" role="log" aria-live="polite" tabindex="0" aria-label="Messages du salon"></ol>
+          <p class="small chat-status" id="chat-status" role="status"></p>
+          <form class="chat-form" id="chat-form">
+            <label class="sr" for="message">Votre message</label>
+            <input id="message" type="text" maxlength="200" autocomplete="off" placeholder="Écrire au salon" enterkeyhint="send">
+            <button class="go" type="submit" aria-label="Envoyer le message">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script defer src="../vendor/maplibre-gl.js"></script>
+  <script type="module" src="salon.js?v=3"></script>
+</body>
+</html>

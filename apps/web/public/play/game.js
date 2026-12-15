@@ -8,6 +8,7 @@ import { editionUrl, playUrl, todayUrl } from './daily-urls.mjs';
 import { hintBandAt, hintBounds } from './hint-region.mjs?v=bande';
 import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squareContains, squareFeature } from './mission.mjs';
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
+import { createParisMap, mapTheme, PARIS, paintParisMap, STYLE_URL } from './paris-map.mjs';
 import { bestRound, peerStats, rankingSummary, roundFact } from './ranking.mjs';
 import { drawDistribution } from './distribution.mjs';
 import { challengeApi, verifiedChallenges } from './challenge-config.mjs';
@@ -23,8 +24,6 @@ import { createGameSound } from './arcade-sound.mjs';
   const SITE_URL = 'https://youplala.github.io/parisgo/';
   const FICHE_URL = 'https://observatoire-photo.paris/map#/fiche/element/';
   const onTodayPage = location.pathname === todayUrl.pathname;
-  const PARIS = [[2.2242, 48.8156], [2.4699, 48.9022]];
-  const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
   const $ = (id) => document.getElementById(id);
   const maplibregl = window.maplibregl;
@@ -148,23 +147,7 @@ import { createGameSound } from './arcade-sound.mjs';
   // ---------- Carte : OpenFreeMap, sans clé ni traçage, aux teintes de l'app ----------
   let map;
   try {
-    map = new maplibregl.Map({
-      container: 'map',
-      style: STYLE_URL,
-      bounds: PARIS,
-      fitBoundsOptions: { padding: 20 },
-      maxBounds: [[2.05, 48.72], [2.64, 48.99]],
-      minZoom: 9.6,
-      maxZoom: 18.5,
-      dragRotate: false,
-      pitchWithRotate: false,
-      attributionControl: false,
-      locale: {
-        'NavigationControl.ZoomIn': 'Zoomer sur le plan',
-        'NavigationControl.ZoomOut': 'Dézoomer sur le plan',
-        'AttributionControl.ToggleAttribution': 'Afficher les crédits de la carte',
-      },
-    });
+    map = createParisMap('map');
   } catch {
     setStateOnLoadError('La carte ne peut pas s’ouvrir dans ce navigateur.');
     return;
@@ -201,10 +184,6 @@ import { createGameSound } from './arcade-sound.mjs';
     map.setStyle(STYLE_URL, { diff: false });
     updateAction();
   });
-  map.touchZoomRotate.disableRotation();
-  map.keyboard.disableRotation();
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
   map.on('webglcontextlost', showMapError);
   map.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   /** Pendant que la mini-carte grandit ou rétrécit, elle garde la même étendue : on agrandit le plan, on ne dézoome pas. */
@@ -216,47 +195,14 @@ import { createGameSound } from './arcade-sound.mjs';
     if (document.body.dataset.state === 'end' && atlasPoints.length) fitAtlas(0);
   }).observe($('map'));
 
-  const theme = getComputedStyle(document.documentElement);
-  const mapInk = theme.getPropertyValue('--map-ink').trim();
-  const mapAccent = theme.getPropertyValue('--map-accent').trim();
-  const mapPaper = theme.getPropertyValue('--map-paper').trim();
-  const mapMuted = theme.getPropertyValue('--map-muted').trim();
-  const PAINT = {
-    background: { 'background-color': mapPaper },
-    water: { 'fill-color': '#98c9e6' },
-    waterway: { 'line-color': '#98c9e6' },
-    park: { 'fill-color': '#c9e0bb', 'fill-opacity': 1 },
-    landcover_wood: { 'fill-color': '#c9e0bb' },
-    landuse_residential: { 'fill-color': '#f4ecd8' },
-    building: { 'fill-color': '#e7dcc6', 'fill-outline-color': '#dbcdb5' },
-    highway_minor: { 'line-color': '#fffdf9' },
-    highway_major_inner: { 'line-color': '#ffffff' },
-    highway_major_casing: { 'line-color': '#ddd5c8' },
-  };
+  const { ink: mapInk, accent: mapAccent, paper: mapPaper, muted: mapMuted } = mapTheme();
   let labelLayers = [];
   let styleReady = false;
   let activeSquares = [];
   let lineFeatures = [];
   const featureCollection = (features) => ({ type: 'FeatureCollection', features });
   map.on('style.load', () => {
-    for (const [id, paint] of Object.entries(PAINT)) {
-      if (!map.getLayer(id)) continue;
-      for (const [k, v] of Object.entries(paint)) {
-        try { map.setPaintProperty(id, k, v); } catch { /* propriété absente */ }
-      }
-    }
-    labelLayers = [];
-    for (const layer of map.getStyle().layers) {
-      if (layer.type !== 'symbol') continue;
-      labelLayers.push(layer.id);
-      if (!/shield/.test(layer.id)) {
-        try { map.setLayoutProperty(layer.id, 'text-field', ['coalesce', ['get', 'name:fr'], ['get', 'name']]); } catch { /* sans texte */ }
-      }
-      try {
-        map.setPaintProperty(layer.id, 'text-color', layer.id.startsWith('water') ? '#4d6f80' : mapInk);
-        map.setPaintProperty(layer.id, 'text-halo-color', mapPaper);
-      } catch { /* sans texte */ }
-    }
+    labelLayers = paintParisMap(map);
     map.addSource('lines', { type: 'geojson', data: featureCollection(lineFeatures) });
     map.addLayer({
       id: 'lines', type: 'line', source: 'lines',
@@ -2148,6 +2094,8 @@ import { createGameSound } from './arcade-sound.mjs';
     return data;
   }
   const params = new URLSearchParams(location.search);
+  // Les salons ont besoin du serveur de jeu.
+  $('rooms-link').hidden = !verifiedChallenges;
   (verifiedChallenges ? loadLobby() : loadClassicCatalog())
     .catch(() => {
       setStateOnLoadError('Impossible de charger le catalogue des photos.');

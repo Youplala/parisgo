@@ -73,6 +73,27 @@ démonstration restent publiques et sont exclues des nouveaux tirages protégés
 antérieures à la bascule gardent leur sélection historique. La protection vise les données visibles
 dans les outils du navigateur. Les archives publiques et les tentatives sur plusieurs profils restent possibles.
 
+### Salons privés
+
+Ouvrir [un salon en local](http://127.0.0.1:8787/play/salon/) dans plusieurs profils de navigateur :
+deux onglets du même profil partagent la même place. Chaque salon est un Durable Object
+(`apps/web/worker/room.mjs`) adressé par son code de cinq lettres. Il tient les connexions WebSocket,
+le chrono et la discussion. Le déroulé de la partie est dans `room-game.mjs`, sans réseau ni stockage :
+le temps y est un paramètre, ce qui permet de tester les délais sans attendre.
+
+- Le serveur envoie le lieu et les repères des autres à la révélation seulement. Il calcule les scores.
+- Le jeton d’un joueur passe dans l’en-tête `Sec-WebSocket-Protocol`, jamais dans une adresse. Le code
+  suit le `#` du lien et n’entre pas dans les mesures d’audience.
+- `ROOM_ATTEMPTS` limite les créations et les essais de codes par adresse IP. Exclure quelqu’un ferme
+  l’entrée du salon jusqu’à ce que la personne qui anime la rouvre.
+- Un salon se ferme 10 minutes après le départ du dernier joueur, ou après 2 heures sans activité.
+  Son contenu est effacé. D1 garde une ligne par joueur et par partie (`kind` vaut `room`, `game` relie
+  les joueurs d’une même partie), sans pseudo, message ni code.
+- `ROOM_JURISDICTION` impose l’Union européenne en production. L’émulateur local ne connaît pas ce réglage.
+
+L’offre gratuite de Cloudflare suffit. Si sa limite quotidienne est atteinte, les salons s’arrêtent
+jusqu’à minuit UTC sans frais. Le choix est expliqué dans [l’ADR 0007](adr/0007-salons-durable-objects.md).
+
 ### Brancher GitHub Pages
 
 1. Utiliser `apps/web/wrangler.production.jsonc` pour déployer le Worker lié à la base D1 de
