@@ -82,7 +82,8 @@ test('la confidentialité décrit le stockage des parties Parisdle', () => {
   const privacy = read('public/confidentialite/index.html');
   assert.match(privacy, /enregistre chez Cloudflare un identifiant aléatoire de partie/);
   assert.match(privacy, /un jeton de reprise/);
-  assert.match(privacy, /expirent 30 jours après leur création/);
+  assert.match(privacy, /conservés sans limite de durée/);
+  assert.match(privacy, /avant la version 1\.5 de cette page expirent toujours 30 jours après leur création/);
   assert.match(privacy, /base active, hébergée dans l’Union européenne/);
 });
 
