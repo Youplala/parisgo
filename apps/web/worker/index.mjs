@@ -16,7 +16,8 @@ const archivePhoto = /^bibliotheques-specialisees\.paris\.fr\/in\/dz\/thumb\/(25
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const hints = [HINT_PEEK_COST, HINT_FULL_COST];
 const PHOTO_WIDTH = 1600;
-const ATTEMPT_LIFETIME = 30 * 86400000;
+// Les parties sont conservées. Celles créées sous l’ancienne règle gardent leur échéance de 30 jours.
+const NEVER = Date.UTC(9999, 11, 31);
 
 function readAttempt(row) {
   if (!row) return null;
@@ -169,9 +170,9 @@ async function startAttempt(request, env) {
     opponent_score: invitation ? score(invitation.rounds)
       : Number.isInteger(body.legacy?.score) && body.legacy.score >= 0 && body.legacy.score <= MAX_POINTS * ROUNDS ? body.legacy.score : null,
   };
-  await env.DB.prepare(`INSERT INTO challenge_attempts (token, share_id, photo_ids, opponent_score, game_options, expires_at)
-    VALUES (?, ?, ?, ?, ?, ?)`).bind(attempt.token, attempt.share_id, JSON.stringify(ids), attempt.opponent_score,
-    JSON.stringify(options), Date.now() + ATTEMPT_LIFETIME).run();
+  await env.DB.prepare(`INSERT INTO challenge_attempts (token, share_id, photo_ids, opponent_score, game_options, created_at, expires_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(attempt.token, attempt.share_id, JSON.stringify(ids), attempt.opponent_score,
+    JSON.stringify(options), Date.now(), NEVER).run();
   return json({ token: attempt.token, ...attemptState(attempt) }, 201);
 }
 

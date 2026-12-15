@@ -319,8 +319,10 @@ test('D1 records one score per round and lets a friend play the same photos', as
   });
 
   const now = Date.now();
-  const expiry = await env.DB.prepare('SELECT expires_at FROM challenge_attempts WHERE token = ?').bind(host.token).first('expires_at');
-  assert.ok(expiry <= now + 30 * 86400000 && expiry > now + 29 * 86400000);
+  const dates = await env.DB.prepare('SELECT created_at, expires_at FROM challenge_attempts WHERE token = ?').bind(host.token).first();
+  assert.ok(dates.created_at <= now && dates.created_at > now - 86400000);
+  assert.ok(dates.expires_at > now + 1000 * 365 * 86400000);
+  // Une partie créée sous l’ancienne règle expire toujours, et elle seule.
   await env.DB.prepare('UPDATE challenge_attempts SET expires_at = ? WHERE token = ?').bind(now - 1, host.token).run();
   await request('/current', { token: host.token, status: 404 });
   await request('/' + state.shareId, { status: 404 });
