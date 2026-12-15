@@ -1,13 +1,14 @@
 /* Parisdle — le jeu de Paris GO
    Une photo de 1970, une carte d'aujourd'hui : posez votre repère.
    Données : photos.json, généré par scripts/build-game-data.mjs depuis le snapshot public.
-   Tout reste dans le navigateur : scores, réglages et parties sont dans localStorage. */
+   Les parties vérifiées et leur classement sont calculés par le Worker. */
 import { arrondissementNumber, dayNumber, distanceMetres, isDailyDate, parisDate, parisMidnight, ROUNDS, shuffle } from './game-rules.mjs';
 import { DEFAULT_SETTINGS, HINT_FULL_COST, HINT_PEEK_COST, normalizeGameStorage, readGameStorage, STORE_KEY } from './storage.mjs?v=bande';
 import { editionUrl, playUrl, todayUrl } from './daily-urls.mjs';
 import { hintBandAt, hintBounds } from './hint-region.mjs?v=bande';
 import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squareContains, squareFeature } from './mission.mjs';
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
+import { bestRound, peerStats, placeLabel, position, rankingSummary, topLabel } from './ranking.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
 import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs?v=quotidien';
 import { track } from '../assets/clicks.mjs';
@@ -26,6 +27,7 @@ import { createGameSound } from './arcade-sound.mjs';
 
   const $ = (id) => document.getElementById(id);
   const maplibregl = window.maplibregl;
+  const fmtEdition = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone: 'UTC' });
   const fmtInt = new Intl.NumberFormat('fr-FR');
   const fmtKm = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -417,7 +419,7 @@ import { createGameSound } from './arcade-sound.mjs';
     $('arr-wrap').hidden = s.area !== 'quartier';
     $('arr-select').value = String(s.arr);
     const active = describeSettings(s).filter((label) => label !== 'Sans chrono' && label !== 'Tout Paris');
-    $('free-summary').textContent = active.length ? active.join(' · ') : 'Tout Paris';
+    $('free-summary').textContent = active.join(' · ');
   }
   function describeSettings(s) {
     const chips = [s.timer ? s.timer + ' s par manche' : 'Sans chrono', s.area === 'quartier' ? arrLabel(s.arr) + ' arrondissement' : 'Tout Paris'];
@@ -447,24 +449,24 @@ import { createGameSound } from './arcade-sound.mjs';
     $('resume-btn').hidden = !recent || (recent.rounds?.length ?? 0) >= ROUNDS;
 
     const today = parisDate();
-    $('lobby-number').textContent = dayNumber(today);
     const saved = verifiedChallenges ? savedAttempt('day:' + today) : store.days[today];
-    const done = saved && saved.rounds && saved.rounds.length >= ROUNDS;
-    const started = saved && !done;
-    if (done) {
-      const sum = saved.rounds.reduce((s, r) => s + r.pts, 0);
-      $('daily-title').textContent = fmtInt.format(sum) + ' pts  ' + saved.rounds.map((r) => EMOJI[tier(r)]).join('');
-      $('daily-status').textContent = 'Revoir ma partie · la suivante dans ' + untilParisMidnight();
-    } else if (started) {
-      $('daily-title').textContent = 'Partie en cours';
-      $('daily-status').textContent = 'Reprendre à la manche ' + (saved.rounds.length + 1) + '/' + ROUNDS + ' →';
-    } else {
-      $('daily-title').textContent = ROUNDS + ' photos à retrouver';
-      $('daily-status').textContent = 'Jouer →';
-    }
-
+    renderDailyCard(today, saved?.rounds ?? []);
     $('record').textContent = store.best ? 'Votre record : ' + fmtInt.format(store.best) + ' pts' : '';
     reportStorageRepair();
+  }
+
+  function renderDailyCard(today, rounds) {
+    $('lobby-number').textContent = dayNumber(today);
+    $('lobby-date').dateTime = today;
+    $('lobby-date').textContent = capitalise(fmtEdition.format(new Date(today)));
+    if (rounds.length >= ROUNDS) {
+      const sum = rounds.reduce((s, r) => s + r.pts, 0);
+      $('daily-title').textContent = fmtInt.format(sum) + ' pts  ' + rounds.map((r) => EMOJI[tier(r)]).join('');
+      $('daily-status').textContent = 'Revoir ma partie · la suivante dans ' + untilParisMidnight();
+    } else {
+      $('daily-title').textContent = rounds.length ? 'Reprendre la partie du jour' : 'Jouer la partie du jour';
+      $('daily-status').textContent = rounds.length ? 'Manche ' + (rounds.length + 1) + '/' + ROUNDS : '';
+    }
   }
 
   /** Le slider de l'accueil : une vraie paire avant/après, qui se balance une fois pour inviter à glisser. */
@@ -474,10 +476,10 @@ import { createGameSound } from './arcade-sound.mjs';
     $('lob-full').disabled = false;
     const cmp = $('lobby-compare');
     showComparison(cmp, pair, 'lob-before', 'lob-after', 'lob-range');
-    // Même légende que sur l'accueil du site : le lieu, puis les deux auteurs.
-    $('lob-caption').innerHTML = '<b>' + esc(capitalise(pair.place || 'Paris')) + '</b><br>1970 · ' + esc(pair.author1970) + ', BHVP'
-      + (pair.callNumber ? ' · ' + esc(pair.callNumber) : '')
-      + '<br>Aujourd’hui · ' + esc(pair.author || 'Contributeur anonyme') + ', Observatoire photo participatif';
+    $('lob-number').textContent = pair.callNumber || '';
+    $('lob-place').textContent = capitalise(pair.place || 'Paris');
+    $('lob-archive').textContent = '1970 · ' + pair.author1970 + ', BHVP' + (pair.callNumber ? ' · ' + pair.callNumber : '');
+    $('lob-present').textContent = 'Aujourd’hui · ' + (pair.author || 'Contributeur anonyme') + ', Observatoire photo participatif';
     wiggleCompare(cmp, lobbySplit, reducedMotion);
   }
 
@@ -528,6 +530,7 @@ import { createGameSound } from './arcade-sound.mjs';
 
   function applyVerifiedState(state) {
     game.verified.shareId = state.shareId;
+    game.verified.comparison = state.comparison;
     game.opponent = state.opponent;
     game.photos = state.rounds.map(({ photo }) => photo.unavailable ? photo : { ...photo, arr: arrondissementNumber(photo.place) });
     game.rounds = state.rounds.map(({ photo, ...round }) => ({ ...round, id: photo.id }));
@@ -653,7 +656,7 @@ import { createGameSound } from './arcade-sound.mjs';
     document.querySelector('.result').scrollTop = 0;
     window.scrollTo(0, 0);
     resetView(0);
-    $('mode-label').textContent = modeLabel();
+    $('mode-label').textContent = isDaily() ? 'Défi n°' + dayNumber(game.date) : modeLabel();
     $('hud-timer-wrap').hidden = true;
     renderHud();
     $('mount-n').textContent = 'N° ' + (game.index + 1);
@@ -1330,6 +1333,7 @@ import { createGameSound } from './arcade-sound.mjs';
     bar.style.width = '0%';
     requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = (sum / (ROUNDS * MAX_POINTS) * 100) + '%'; }));
     renderEndStats();
+    renderRanking(game.verified?.comparison, sum);
     const vs = $('end-versus');
     if (game.opponent != null) {
       const diff = sum - game.opponent;
@@ -1348,7 +1352,30 @@ import { createGameSound } from './arcade-sound.mjs';
     window.scrollTo(0, 0);
   }
 
-  /** Deux chiffres qui donnent envie de partager : le plus près et la meilleure manche. */
+  function renderRanking(comparison, sum) {
+    $('ranking').hidden = !comparison;
+    $('average-mark').hidden = !comparison?.rank;
+    $('ranking-pending').hidden = !!comparison?.rank;
+    $('ranking-details').hidden = !comparison?.rank;
+    if (!comparison?.rank) return;
+    const { count, average, rounds } = comparison;
+    $('ranking-top').textContent = topLabel(comparison);
+    $('ranking-place').textContent = position(comparison, count) + ' parties';
+    $('average-mark').style.left = average / (ROUNDS * MAX_POINTS) * 100 + '%';
+    $('ranking-average').textContent = fmtInt.format(average) + ' pts';
+    const gap = sum - average;
+    $('ranking-gap').textContent = gap ? (gap > 0 ? '+' : '−') + fmtInt.format(Math.abs(gap)) + ' pts' : '';
+    const index = bestRound(rounds);
+    const best = $('ranking-best');
+    best.hidden = rounds[index].tied === count;
+    best.textContent = 'Meilleur rang · ' + placeLabel(rounds[index]) + ' à la manche ' + (index + 1);
+    best.onclick = () => {
+      selectRecap(index, true);
+      recapButtons[index].focus({ preventScroll: true });
+      $('recap-detail').scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+    };
+  }
+
   function renderEndStats() {
     const scored = game.rounds.filter((r) => r.d != null);
     const stats = [];
@@ -1451,7 +1478,12 @@ import { createGameSound } from './arcade-sound.mjs';
       if (photo.bounds && round.guess && squareContains(photo.bounds, round.guess)) distance = ' · Carré trouvé';
       else distance = ' · À ' + formatDistance(round.d) + (photo.bounds ? ' du carré' : ' du lieu');
     }
-    $('recap-result').textContent = fmtInt.format(round.pts) + ' pts' + distance;
+    const comparison = game.verified?.comparison;
+    const standing = comparison?.rounds?.[index];
+    $('recap-result').textContent = fmtInt.format(round.pts) + ' pts' + distance
+      + (standing ? ' · ' + position(standing, comparison.count) : '');
+    $('recap-ranking').hidden = !standing;
+    if (standing) $('recap-ranking').textContent = peerStats(standing, comparison.count);
     $('recap-view').hidden = !!photo.unavailable;
     $('recap-go').hidden = !!photo.unavailable;
     $('recap-source').hidden = !!photo.unavailable;
@@ -1533,9 +1565,11 @@ import { createGameSound } from './arcade-sound.mjs';
   }
   function shareScore() {
     const head = GAME_NAME + ' · ' + modeLabel();
+    const ranking = rankingSummary(game.verified?.comparison);
     const scored = game.rounds.filter((r) => r.d != null);
     const best = scored.length ? Math.min(...scored.map((r) => r.d)) : null;
     const text = head + '\n' + game.rounds.map((r) => EMOJI[tier(r)]).join('') + '  ' + fmtInt.format(total()) + ' / 25 000'
+      + (ranking ? '\n' + ranking : '')
       + (best != null ? '\n📍 au plus près : ' + formatDistance(best).replace(/ /g, ' ') : '');
     const url = isDaily() ? editionUrl(game.date, game.verified ? playUrl : new URL('play/', SITE_URL)).href
       : game.verified ? verifiedChallengeUrl(game.verified.shareId) : challengeUrl(game.photos, game.settings, total());

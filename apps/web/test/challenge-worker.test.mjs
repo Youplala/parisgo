@@ -161,6 +161,7 @@ test('D1 records one score per round and lets a friend play the same photos', as
     state = await request('/current/guess', { token: host.token, body: { number, guess } });
   }
   assert.equal(state.nextPhoto, null);
+  assert.equal(state.comparison, undefined);
   assert.notEqual(state.shareId, host.token);
   const total = state.rounds.reduce((sum, round) => sum + round.pts, 0);
   assert.deepEqual(await request('/' + state.shareId), { score: total });
@@ -180,6 +181,7 @@ test('D1 records one score per round and lets a friend play the same photos', as
     replay = await request('/current/guess', { token: friend.token, body: { number, guess: null } });
   }
   assert.deepEqual(replay.rounds.map(({ photo }) => photo.id), state.rounds.map(({ photo }) => photo.id));
+  assert.equal(replay.comparison, undefined);
   assert.deepEqual(await request('/' + replay.shareId), { score: 0 });
   assert.deepEqual(await request('/' + state.shareId), { score: total });
 
@@ -219,6 +221,52 @@ test('D1 records one score per round and lets a friend play the same photos', as
     const archiveIds = await env.DB.prepare('SELECT photo_ids FROM challenge_attempts WHERE token = ?').bind(archive.token).first('photo_ids');
     assert.deepEqual(JSON.parse(archiveIds), dailyIds(date));
   }
+
+  await t.test('only completed, unexpired daily games on the same draw contribute to the comparison', async () => {
+    async function finishDaily(token, point) {
+      let result;
+      for (let number = 1; number <= ROUNDS; number++) {
+        result = await request('/current/guess', { token, body: { number, guess: point, pts: 99999 } });
+        if (number < ROUNDS) assert.equal(result.comparison, undefined);
+      }
+      return result;
+    }
+    const first = await finishDaily(daily.token, guess);
+    assert.deepEqual(first.comparison, { count: 1 });
+    const skipped = await finishDaily(again.token, null);
+    assert.equal(skipped.comparison, undefined);
+    const added = [];
+    for (const point of [guess, { lat: 0, lon: 0 }, { lat: 0, lon: 0 }, guess]) {
+      const { token } = await request('', { body: { date: today }, status: 201 });
+      added.push({ token, ...await finishDaily(token, point) });
+    }
+    assert.deepEqual(added[2].comparison, { count: 4 });
+    const sum = first.rounds.reduce((n, r) => n + r.pts, 0);
+    const expected = {
+      count: 5, rank: 1, tied: 3, average: Math.round(sum / 2),
+      rounds: first.rounds.map(({ pts }) => ({ rank: 1, tied: 3, average: Math.round(pts / 2), hints: 0 })),
+    };
+    assert.deepEqual(added[3].comparison, expected);
+    assert.deepEqual((await request('/current', { token: daily.token })).comparison, expected);
+    const retry = await request('/current/guess', { token: daily.token, body: { number: 5, guess: null } });
+    assert.deepEqual(retry.comparison, expected);
+    const last = await request('/current', { token: added[1].token });
+    assert.equal(last.comparison.rank, 4);
+    assert.equal(last.comparison.tied, 2);
+    assert.equal(last.comparison.average, Math.round(3 * sum / 4));
+    assert.equal(last.comparison.rounds[0].rank, 4);
+    await env.DB.prepare("UPDATE challenge_attempts SET rounds = json_set(rounds, '$[0].hintCost', 500) WHERE token = ?")
+      .bind(added[0].token).run();
+    const updated = await request('/current', { token: daily.token });
+    assert.deepEqual(updated.comparison.rounds.map((r) => r.hints), [1, 0, 0, 0, 0]);
+    assert.equal((await request('/current', { token: added[0].token })).comparison.rounds[0].hints, 0);
+    await env.DB.prepare('UPDATE challenge_attempts SET expires_at = 0 WHERE token = ?').bind(added[0].token).run();
+    await env.DB.prepare('UPDATE challenge_attempts SET photo_ids = ? WHERE token = ?')
+      .bind(JSON.stringify([...drawn].reverse()), added[1].token).run();
+    await env.DB.prepare("UPDATE challenge_attempts SET game_options = json_set(game_options, '$.date', ?) WHERE token = ?")
+      .bind(date, added[2].token).run();
+    assert.deepEqual((await request('/current', { token: daily.token })).comparison, { count: 2 });
+  });
 
   const now = Date.now();
   const expiry = await env.DB.prepare('SELECT expires_at FROM challenge_attempts WHERE token = ?').bind(host.token).first('expires_at');
