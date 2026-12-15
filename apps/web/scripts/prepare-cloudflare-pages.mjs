@@ -19,7 +19,7 @@ const analytics = {
 function withAnalytics(html, { websiteId, host }) {
   if (!html.includes('</head>') || html.includes(analyticsScript)) return html;
   return html.replace('</head>', `  <script defer src="${analyticsScript}" data-website-id="${websiteId}"`
-    + ` data-domains="${host}" data-do-not-track="true"></script>\n</head>`);
+    + ` data-domains="${host}" data-do-not-track="true"></script>\n  <script type="module" src="/assets/clicks.mjs"></script>\n</head>`);
 }
 
 async function rewrite(directory, file, transform) {

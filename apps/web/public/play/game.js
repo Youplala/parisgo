@@ -10,6 +10,7 @@ import { distanceToSquare, freePhotos, nearestPointInSquare, squareCenter, squar
 import { MAX_POINTS, pointsFor } from './scoring.mjs';
 import { verifiedChallenges } from './challenge-config.mjs';
 import { createAttempt, fetchRoundHint, fetchRoundPhoto, inspectInvite, INVITE_PARAM, loadLobby, rememberAttempt, resumeAttempt, savedAttempt, sendGuess, verifiedChallengeUrl } from './verified-challenge.mjs?v=quotidien';
+import { track } from '../assets/clicks.mjs';
 import { bindCompare, wiggleCompare } from '../assets/compare.mjs';
 import { createGameSound } from './arcade-sound.mjs';
 
@@ -395,6 +396,7 @@ import { createGameSound } from './arcade-sound.mjs';
   const roundIsMission = () => !!(current()?.mission || current()?.bounds);
   const total = () => game.rounds.reduce((s, r) => s + r.pts, 0);
   const isDaily = () => game.kind === 'daily';
+  const kindLabel = () => isDaily() ? 'Partie du jour' : game.kind === 'challenge' ? 'Défi' : 'Partie libre';
   const playKey = () => game.kind === 'challenge' ? location.search : 'free';
   const stateSlot = () => game.kind === 'challenge' ? 'challenge' : 'active';
   const setNotice = (message = '') => {
@@ -493,6 +495,7 @@ import { createGameSound } from './arcade-sound.mjs';
     game.photos = dailyPhotos(date, photosById, saved?.ids);
     game.rounds = saved?.rounds?.slice() ?? [];
     game.index = game.rounds.length;
+    if (!saved) track('Partie commencée', kindLabel());
     if (game.index >= ROUNDS) finish(true);
     else startRound(saved?.progress);
     reportStorageRepair();
@@ -510,6 +513,7 @@ import { createGameSound } from './arcade-sound.mjs';
     game.photos = photos;
     game.rounds = saved?.rounds?.slice() ?? [];
     game.index = game.rounds.length;
+    if (!saved) track('Partie commencée', kindLabel());
     if (game.index >= ROUNDS) finish(true);
     else startRound(saved?.progress);
     reportStorageRepair();
@@ -537,6 +541,7 @@ import { createGameSound } from './arcade-sound.mjs';
     game.verified = { key, token, pending: false, shareId: null };
     applyVerifiedState(state);
     game.index = game.rounds.length;
+    if (!saved) track('Partie commencée', kindLabel());
     if (game.index === ROUNDS) {
       persistProgress(false);
       finish(true);
@@ -1298,7 +1303,10 @@ import { createGameSound } from './arcade-sound.mjs';
     }
   }
   function finish(replay) {
-    if (!replay) sound.play('finish');
+    if (!replay) {
+      sound.play('finish');
+      track('Partie terminée', kindLabel());
+    }
     stopTimers();
     const sum = total();
     const latest = load() ?? store;
@@ -1995,9 +2003,13 @@ import { createGameSound } from './arcade-sound.mjs';
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && document.body.dataset.state === 'lobby') openLobby();
   });
-  $('share-btn').addEventListener('click', shareScore);
+  $('share-btn').addEventListener('click', () => {
+    track('Score partagé', kindLabel());
+    shareScore();
+  });
   $('recap-view').addEventListener('click', () => openViewer(game.photos[selectedRecap], 50));
   $('defi-btn').addEventListener('click', () => {
+    track('Ami défié', kindLabel());
     const url = game.verified ? verifiedChallengeUrl(game.verified.shareId) : challengeUrl(game.photos, game.settings, total());
     shareOrCopy(GAME_NAME + ' : ' + fmtInt.format(total()) + ' pts. À vous de battre ce score sur les mêmes photos de 1970.', url, 'Lien du défi copié.');
   });
