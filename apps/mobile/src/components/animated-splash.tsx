@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     inset: 0,
     zIndex: 100,
-    backgroundColor: '#FCF6F0',
+    backgroundColor: Palette.fog,
     alignItems: 'center',
     justifyContent: 'center',
   },

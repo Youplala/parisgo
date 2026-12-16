@@ -52,7 +52,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FCF6F0",
+          "backgroundColor": "#F4F1EC",
           "image": "./assets/images/parisgo-splash.png",
           "imageWidth": 184
         }
