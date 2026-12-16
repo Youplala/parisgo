@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/Youplala/parisgo/compare/v1.1.0...v1.1.1) (2026-12-16)
+
+
+### 🐛 Bug Fixes
+
+* **mobile:** isolate Play submission and use native dev clients ([#72](https://github.com/Youplala/parisgo/issues/72)) ([5ee6254](https://github.com/Youplala/parisgo/commit/5ee6254cdd54fa2fb98949810fc84aae6d3d6fbaed67050632d5a182501c7b73))
+* **mobile:** match the splash background to the new icon ([#71](https://github.com/Youplala/parisgo/issues/71)) ([d9c29ba](https://github.com/Youplala/parisgo/commit/d9c29ba45f9f276df5ec03d65c5ef0411c1ec10343a3a801e26ab4a41a3caf37))
+
 ## [1.1.0](https://github.com/Youplala/parisgo/compare/v1.0.0...v1.1.0) (2026-12-16)
 
 
