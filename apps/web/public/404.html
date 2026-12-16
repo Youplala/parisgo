@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0F233A">
   <meta name="robots" content="noindex">
-  <link rel="icon" href="/parisgo/assets/app-icon.png">
-  <link rel="stylesheet" href="/parisgo/assets/styles.css">
+  <link rel="icon" type="image/png" sizes="256x256" href="/parisgo/assets/favicon.png?v=montmartre">
+  <link rel="stylesheet" href="/parisgo/assets/styles.css?v=montmartre">
   <title>Page introuvable — Paris GO</title>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   <nav class="site-nav" aria-label="Navigation principale">
     <div class="container nav-inner">
-      <a class="brand" href="/parisgo/"><img src="/parisgo/assets/app-icon.png" alt="" width="36" height="36"><span>Paris GO</span></a>
+      <a class="brand" href="/parisgo/">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/parisgo/assets/paris-go-nuit.svg">
+          <img src="/parisgo/assets/paris-go.svg" alt="Paris GO" width="129" height="32">
+        </picture>
+      </a>
       <div class="nav-links"><a href="/parisgo/">Accueil</a><a href="/parisgo/support/">Assistance</a></div>
     </div>
   </nav>

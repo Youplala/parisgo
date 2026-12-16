@@ -61,6 +61,7 @@ export async function prepareCloudflarePages(source, target, apiOrigin) {
     })),
     rewrite(parisdle, 'salon/index.html', (contents) => contents.replaceAll('href="../../confidentialite/', `href="${parisGoUrl.href}confidentialite/`)),
     rewrite(parisdle, '404.html', (contents) => contents.replaceAll(`"${legacyUrl.pathname}`, '"/')
+      .replace('href="/assets/favicon.png?v=montmartre"', 'href="/parisdle-favicon.png?v=viseur"')
       .replaceAll('href="/support/"', `href="${new URL('support/', parisGoUrl).href}"`)),
     rewrite(parisGo, 'robots.txt', rewritePublicUrls),
     rewrite(parisGo, 'sitemap.xml', rewritePublicUrls),

@@ -19,7 +19,7 @@
     "android": {
       "package": "fr.youplala.parisgo",
       "adaptiveIcon": {
-        "backgroundColor": "#FCF6F0",
+        "backgroundColor": "#F4F1EC",
         "foregroundImage": "./assets/images/parisgo-android-foreground.png",
         "backgroundImage": "./assets/images/parisgo-android-background.png",
         "monochromeImage": "./assets/images/parisgo-android-monochrome.png"

@@ -10,6 +10,21 @@ import { preparePages } from '../scripts/prepare-pages.mjs';
 
 const gameUrl = 'https://parisdle.eliebrosset.com/';
 
+function checkPreview(document, siteName, imageUrl) {
+  const og = (key) => document.querySelector(`meta[property="og:${key}"]`)?.content;
+  const twitter = (key) => document.querySelector(`meta[name="twitter:${key}"]`)?.content;
+  assert.equal(og('site_name'), siteName);
+  assert.equal(og('image'), imageUrl);
+  assert.equal(og('image:type'), 'image/jpeg');
+  assert.equal(og('image:width'), '1200');
+  assert.equal(og('image:height'), '630');
+  assert.equal(twitter('card'), 'summary_large_image');
+  for (const key of ['title', 'description', 'image', 'image:alt']) {
+    assert.ok(og(key), key);
+    assert.equal(twitter(key), og(key), key);
+  }
+}
+
 test('the connected Pages build ships the existing interface without answer files', async (t) => {
   const source = fileURLToPath(new URL('../public/', import.meta.url));
   const tmp = await mkdtemp(join(tmpdir(), 'parisdle-pages-'));
@@ -25,6 +40,7 @@ test('the connected Pages build ships the existing interface without answer file
   assert.equal(await readFile(join(target, 'play/index.html'), 'utf8'), await readFile(join(source, 'play/index.html'), 'utf8'));
   const landing = parseHTML(await readFile(join(target, 'index.html'), 'utf8')).document;
   assert.equal(landing.querySelector('.project-nav a:last-child').href, gameUrl);
+  checkPreview(landing, 'Paris GO', 'https://youplala.github.io/parisgo/assets/paris-go-partage.jpg');
   const today = await readFile(join(target, 'play/today/index.html'), 'utf8');
   assert.match(today, /<base href="\.\.\/">/);
   assert.ok(today.includes(`<link rel="canonical" href="${gameUrl}">`));
@@ -70,8 +86,17 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
     assert.ok(pages.length > 1);
     await access(join(directory, 'assets/clicks.mjs'));
     for (const page of pages) {
-      const scripts = parseHTML(await readFile(join(directory, page), 'utf8')).document
-        .querySelectorAll(`script[src="${analyticsScript}"]`);
+      const { document } = parseHTML(await readFile(join(directory, page), 'utf8'));
+      const scripts = document.querySelectorAll(`script[src="${analyticsScript}"]`);
+      const base = document.querySelector('base')?.getAttribute('href') ?? './';
+      const baseUrl = new URL(base, new URL(page, `https://${host}/`));
+      const icon = new URL(document.querySelector('link[rel="icon"]').href, baseUrl);
+      assert.equal(icon.origin, `https://${host}`, page);
+      assert.equal(icon.pathname, directory === parisGo ? '/assets/favicon.png' : '/parisdle-favicon.png', page);
+      await access(join(directory, icon.pathname));
+      if (directory === parisGo && page !== '404.html') {
+        checkPreview(document, 'Paris GO', appUrl + 'assets/paris-go-partage.jpg');
+      }
       assert.equal(scripts.length, 1, page);
       assert.equal(scripts[0].getAttribute('data-website-id'), websiteId, page);
       assert.equal(scripts[0].getAttribute('data-domains'), host, page);
@@ -84,18 +109,29 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.ok(game.includes(`<link rel="canonical" href="${gameUrl}">`));
   assert.ok(game.includes(`href="${appUrl}confidentialite/"`));
   for (const [html, directory, url, currentPage] of [
-    [home, parisGo, appUrl, 'Le projet'],
+    [home, parisGo, appUrl, 'Paris GO'],
     [game, parisdle, gameUrl, 'Parisdle'],
   ]) {
     const { document } = parseHTML(html);
     const header = document.querySelector('.project-header');
-    const links = [...header.querySelectorAll('.project-nav a')];
-    assert.deepEqual(links.map((link) => [link.textContent, new URL(link.getAttribute('href'), url).href]), [
-      ['Le projet', appUrl],
-      ['Parisdle', gameUrl],
-    ]);
-    assert.deepEqual(links.filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent), [currentPage]);
-    assert.equal(new URL(header.querySelector('.project-brand').getAttribute('href'), url).href, appUrl);
+    const links = header.querySelectorAll('.project-nav a');
+    assert.equal(header.querySelectorAll('a').length, 2);
+    for (const [link, name, target, symbol] of [
+      [links[0], 'Paris GO', appUrl, 'paris-go'],
+      [links[1], 'Parisdle', gameUrl, 'parisdle'],
+    ]) {
+      const logo = link.querySelector('img');
+      const active = name === currentPage;
+      const asset = `assets/${symbol}${active ? '' : '-nuit'}.svg`;
+      assert.equal(new URL(link.getAttribute('href'), url).href, target);
+      assert.equal(link.getAttribute('aria-current'), active ? 'page' : null);
+      assert.equal(logo.alt, name);
+      assert.equal(new URL(logo.getAttribute('src'), url).href, new URL(asset, url).href);
+      await access(join(directory, asset));
+    }
+    const footerLogo = document.querySelector('.footer .brand img');
+    assert.equal(footerLogo.alt, 'Paris GO');
+    assert.equal(new URL(footerLogo.getAttribute('src'), url).href, new URL('assets/paris-go.svg', url).href);
     await access(join(directory, 'assets/project-header.css'));
   }
   const routes = ['', 'today/', 'history/', 'regles/', 'salon/'];
@@ -109,14 +145,12 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
     assert.equal(document.querySelector('link[rel="canonical"]').href, expectedCanonical);
     assert.equal(document.querySelector('meta[property="og:url"]').content, gameUrl + route);
     assert.equal(document.querySelector('meta[name="robots"]').content, 'max-image-preview:large');
-    assert.equal(document.querySelector('meta[name="twitter:card"]').content, 'summary_large_image');
-    assert.equal(document.querySelector('meta[property="og:site_name"]').content, 'Parisdle');
-    assert.equal(document.querySelector('meta[property="og:image"]').content, gameUrl + 'parisdle-partage.jpg');
+    checkPreview(document, 'Parisdle', gameUrl + 'parisdle-partage.jpg?v=diapo');
     titles.add(document.title);
     descriptions.add(document.querySelector('meta[name="description"]').content);
     const base = document.querySelector('base')?.getAttribute('href') ?? './';
-    const icon = document.querySelector('link[rel="icon"]').href;
-    assert.equal(new URL(icon, new URL(base, gameUrl + route)).href, gameUrl + 'parisdle-favicon.png');
+    const icon = document.querySelector('link[rel="apple-touch-icon"]').href;
+    assert.equal(new URL(icon, new URL(base, gameUrl + route)).href, gameUrl + 'parisdle-favicon.png?v=viseur');
   }
   assert.equal(titles.size, routes.length);
   assert.equal(descriptions.size, routes.length);
@@ -141,6 +175,9 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.ok(rules.querySelector('main').textContent.includes('Bibliothèque historique de la Ville de Paris'));
   assert.equal(today.querySelector('script[type="application/ld+json"]'), null);
   assert.equal(today.querySelector('base').getAttribute('href'), '../');
+  assert.equal(today.querySelector('meta[name="twitter:title"]').content, today.title);
+  assert.equal(today.querySelector('meta[name="twitter:description"]').content, today.querySelector('meta[name="description"]').content);
+  await access(join(parisGo, 'assets/paris-go-partage.jpg'));
   await access(join(parisdle, 'parisdle-favicon.png'));
   await access(join(parisdle, 'parisdle-partage.jpg'));
   await access(join(parisdle, 'game.js'));
