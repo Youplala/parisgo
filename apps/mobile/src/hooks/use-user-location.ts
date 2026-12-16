@@ -2,6 +2,7 @@ import * as Location from 'expo-location';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 
 import { PARIS_CENTER } from '@/data/archive';
+import { acquirePosition } from '@/services/current-position';
 import { shouldAutoLocate } from '@/services/location-preference';
 import {
   createUserLocationState,
@@ -12,6 +13,16 @@ import type { Coordinate } from '@/types/station';
 type UseUserLocationOptions = {
   autoLocate?: boolean;
 };
+
+/**
+ * Une recherche restée sans réponse à l'accueil enregistre aussi « manuel ». Si le système autorise la
+ * position, c'est lui qui fait foi : ne jamais priver durablement de proximité quelqu'un qui a accepté.
+ */
+async function canAutoLocate(): Promise<boolean> {
+  if (await shouldAutoLocate()) return true;
+  const permission = await Location.getForegroundPermissionsAsync().catch(() => undefined);
+  return permission?.granted ?? false;
+}
 
 export function useUserLocation({ autoLocate = false }: UseUserLocationOptions = {}) {
   const requestVersion = useRef(0);
@@ -29,6 +40,7 @@ export function useUserLocation({ autoLocate = false }: UseUserLocationOptions =
       let active = true;
       const isActive = () => active && version === requestVersion.current;
       let timeout: ReturnType<typeof setTimeout> | undefined;
+      const acquisition = new AbortController();
       dispatch({ type: 'start' });
       try {
         const permission = await Location.requestForegroundPermissionsAsync();
@@ -53,7 +65,7 @@ export function useUserLocation({ autoLocate = false }: UseUserLocationOptions =
               requiredAccuracy: 100,
             }).catch(() => null);
             if (!isActive()) return undefined;
-            return cached ?? Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+            return cached ?? acquirePosition(acquisition.signal);
           })(),
           new Promise<never>((_, reject) => {
             cancelRequest.current = () => {
@@ -75,6 +87,7 @@ export function useUserLocation({ autoLocate = false }: UseUserLocationOptions =
         return undefined;
       } finally {
         active = false;
+        acquisition.abort();
         clearTimeout(timeout);
         if (version === requestVersion.current) {
           cancelRequest.current = undefined;
@@ -90,7 +103,7 @@ export function useUserLocation({ autoLocate = false }: UseUserLocationOptions =
     let cancelled = false;
     if (!autoLocate) return;
     const initialVersion = requestVersion.current;
-    void shouldAutoLocate()
+    void canAutoLocate()
       .then((enabled) => {
         // Une demande explicite a priorité sur une préférence encore en lecture.
         if (cancelled || requestVersion.current !== initialVersion) return;
@@ -106,7 +119,7 @@ export function useUserLocation({ autoLocate = false }: UseUserLocationOptions =
 
   useEffect(() => () => {
     requestVersion.current += 1;
-    // L'API native ponctuelle n'est pas annulable : on libère le délai et ignore sa réponse.
+    // On libère le délai, on arrête le suivi et on ignore toute réponse native tardive.
     cancelRequest.current?.();
     cancelRequest.current = undefined;
     inFlight.current = undefined;
