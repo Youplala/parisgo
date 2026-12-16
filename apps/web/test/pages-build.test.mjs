@@ -84,18 +84,29 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.ok(game.includes(`<link rel="canonical" href="${gameUrl}">`));
   assert.ok(game.includes(`href="${appUrl}confidentialite/"`));
   for (const [html, directory, url, currentPage] of [
-    [home, parisGo, appUrl, 'Le projet'],
+    [home, parisGo, appUrl, 'Paris GO'],
     [game, parisdle, gameUrl, 'Parisdle'],
   ]) {
     const { document } = parseHTML(html);
     const header = document.querySelector('.project-header');
-    const links = [...header.querySelectorAll('.project-nav a')];
-    assert.deepEqual(links.map((link) => [link.textContent, new URL(link.getAttribute('href'), url).href]), [
-      ['Le projet', appUrl],
-      ['Parisdle', gameUrl],
-    ]);
-    assert.deepEqual(links.filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent), [currentPage]);
-    assert.equal(new URL(header.querySelector('.project-brand').getAttribute('href'), url).href, appUrl);
+    const links = header.querySelectorAll('.project-nav a');
+    assert.equal(header.querySelectorAll('a').length, 2);
+    for (const [link, name, target, symbol] of [
+      [links[0], 'Paris GO', appUrl, 'paris-go'],
+      [links[1], 'Parisdle', gameUrl, 'parisdle'],
+    ]) {
+      const logo = link.querySelector('img');
+      const active = name === currentPage;
+      const asset = `assets/${symbol}${active ? '' : '-nuit'}.svg`;
+      assert.equal(new URL(link.getAttribute('href'), url).href, target);
+      assert.equal(link.getAttribute('aria-current'), active ? 'page' : null);
+      assert.equal(logo.alt, name);
+      assert.equal(new URL(logo.getAttribute('src'), url).href, new URL(asset, url).href);
+      await access(join(directory, asset));
+    }
+    const footerLogo = document.querySelector('.footer .brand img');
+    assert.equal(footerLogo.alt, 'Paris GO');
+    assert.equal(new URL(footerLogo.getAttribute('src'), url).href, new URL('assets/paris-go.svg', url).href);
     await access(join(directory, 'assets/project-header.css'));
   }
   const routes = ['', 'today/', 'history/', 'regles/', 'salon/'];

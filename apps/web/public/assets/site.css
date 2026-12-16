@@ -74,8 +74,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- Navigation ---------- */
 #mission, #app, #refaire, #jeu { scroll-margin-top: var(--project-header-height); }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 21px; color: var(--ink); }
-.brand img { border-radius: 9px; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- Comparateur de la page d’accueil ---------- */
 .slide .tag-before { top: auto; bottom: 12px; }
