@@ -20,9 +20,10 @@ workflow Release. Les PR de site et de Parisdle sont publiées par le workflow G
 3. Le workflow `release.yml` prépare alors les builds EAS iOS et Android. Ils attendent
    l'**approbation du propriétaire** dans l'environnement GitHub `store` (notification GitHub,
    bouton « Review deployments », y compris depuis l'app mobile GitHub).
-4. Une fois approuvés, EAS construit et envoie automatiquement :
-   - iOS sur **TestFlight** (App Store Connect, app `6799068813`) ;
-   - Android sur la **piste de test interne** du Play Store, en brouillon.
+4. Après approbation, EAS compile les deux applications en profil `production`.
+   Sur iOS, l’envoi à **TestFlight** reste automatique (App Store Connect, app `6799068813`).
+   Sur Android, le workflow attend la fin de la compilation du **bundle AAB**. Une étape distincte
+   envoie ce build précis sur la **piste interne** de Google Play, en brouillon.
 
 Les numéros de build sont incrémentés par EAS (`appVersionSource: remote`). La soumission à la
 revue App Store ou la promotion vers la production du Play Store restent manuelles, dans les
@@ -36,6 +37,25 @@ attend lui aussi l'approbation dans l'environnement `store`.
 Le workflow exporte les fichiers versionnés du commit sélectionné, puis lance EAS en mode sans
 Git. EAS attend un hash SHA-1 pour ses métadonnées Git. Le SHA-256 du dépôt figure dans le
 résumé du job GitHub et dans le message du build EAS.
+
+## Reprendre un envoi Android sans recompiler
+
+Si l’étape Google Play échoue, vérifier d’abord dans Play Console si le code de version est
+déjà présent, y compris dans un brouillon. Dans ce cas, reprendre ce brouillon. Ne pas renvoyer
+le même code de version.
+
+Si le bundle manque, corriger la cause indiquée par EAS. Pour l’erreur
+`Google Service Account Keys cannot be set up in --non-interactive mode`, vérifier
+l’association du compte de service décrite ci-dessous. La signature Android et la clé Google
+Maps ne permettent pas d’envoyer une application sur Google Play.
+
+Pour réessayer l’envoi seul, copier l’**ID du build Android** depuis le résumé du job ou la
+page EAS du build terminé. Dans **Actions → Release → Run workflow**, sélectionner
+`android`, cocher `submit` et renseigner `android_build_id`. Le propriétaire approuve
+toujours l’environnement `store`. Le workflow vérifie l’application, la plateforme, le profil,
+la distribution et l’état du build avant l’envoi. Cette opération réutilise le bundle choisi
+sans augmenter le code de version ni relancer iOS. Laisser le champ vide pour une compilation
+normale. Relancer le job initial en entier déclencherait une nouvelle compilation.
 
 ## Rôle des agents de code
 
@@ -54,11 +74,14 @@ résumé du job GitHub et dans le message du build EAS.
    (Settings → Environments → store → Environment secrets).
 2. **iOS** : dans `apps/mobile`, `eas credentials --platform ios` → configurer la clé API App
    Store Connect pour les soumissions, afin qu'EAS envoie sur TestFlight sans interaction.
-3. **Android** : créer l'app dans la Play Console, y téléverser une première fois un AAB à la main
-   (exigence de Google), puis enregistrer la clé de compte de service Google avec
-   `eas credentials --platform android`.
+3. **Android** — Dans le projet Expo `@youplala/reprise`, ouvrir **Credentials → Android →
+   fr.youplala.parisgo → Service credentials**. Associer une clé de compte de service sous
+   **Google service account key for Expo Submit**. Ce compte doit avoir accès à Paris GO et le
+   droit de publier sur les pistes de test dans Play Console. Privilégier la clé déjà prévue pour
+   cette application. Une clé présente sur le compte Expo doit aussi être associée à l’identifiant
+   Android de l’application. Ne pas ajouter son JSON au dépôt ni aux journaux.
+   Voir le [guide Expo Submit pour Android](https://docs.expo.dev/submit/android/).
 4. **Variables EAS** : `GOOGLE_MAPS_API_KEY` dans l'environnement EAS `production`.
 
-Tant qu'une plateforme n'est pas prête, lancer le workflow manuellement sur l'autre plateforme
-seulement ; un build automatique de release échouera sur la plateforme non configurée sans bloquer
-l'autre.
+Pour construire sans envoyer, lancer manuellement **Release** avec `submit` décoché.
+Un échec de l’envoi Android reste visible dans la CI et ne bloque pas la livraison iOS.
