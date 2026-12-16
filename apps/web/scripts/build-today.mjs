@@ -10,8 +10,8 @@ export async function buildTodayPage(site) {
   const today = game
     .replace('<head>', '<head>\n  <base href="../">')
     .replace(/<title>[^<]+<\/title>/, `<title>${title}</title>`)
-    .replace(/(<meta property="og:title" content=")[^"]+/, `$1${title}`)
-    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]+/g, `$1${description}`)
+    .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]+/g, `$1${title}`)
+    .replace(/(<meta (?:name="(?:twitter:)?description"|property="og:description") content=")[^"]+/g, `$1${description}`)
     .replace(/(<meta property="og:url" content="[^"]+)"/, '$1today/"')
     .replace(/(<p class="load-intro">)[^<]+/, `$1${description}`)
     .replace(/\n  <script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
