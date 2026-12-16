@@ -22,11 +22,12 @@ Full process for humans: `docs/RELEASE.md`. This skill is the agent's checklist.
    (`release-please-config.json`, `.release-please-manifest.json`). It bumps
    `apps/mobile/package.json` and `app.json` and writes `apps/mobile/CHANGELOG.md`.
 2. Merging it tags `vX.Y.Z` and publishes the GitHub release.
-3. `release.yml` then queues `eas build --profile production --auto-submit` for iOS and
-   Android in the `store` environment; after approval, iOS goes to TestFlight and Android to
-   the Play internal track (draft).
-4. On request: `gh workflow run release.yml -f platform=ios -f submit=true` (also waits for
-   approval).
+3. After the owner approves the `store` environment, iOS uses EAS auto-submit for TestFlight.
+   Android waits for a finished AAB and submits its exact ID to the internal track as a draft.
+4. On request, dispatch `release.yml` for the chosen platforms. Leave `android_build_id` empty
+   for a new build. If only Play submission failed, check for an existing draft in Play Console
+   before retrying. With owner approval, set `platform=android`, `submit=true` and the exact
+   finished production build ID to retry submission without a new build. Never use `--latest`.
 
 ## Configuration (`apps/mobile/eas.json`)
 
@@ -43,7 +44,8 @@ UIScene lifecycle that Expo provides since SDK 58. Changing the image requires a
 Connect app `6799068813` and the Play `internal` track.
 
 Secrets live outside the repository: `EXPO_TOKEN` in the `store` environment, App Store Connect
-API key and Google service account in EAS credentials, `GOOGLE_MAPS_API_KEY` in the EAS
+API key in EAS and Google service account assigned to Expo Submit for `fr.youplala.parisgo`,
+`GOOGLE_MAPS_API_KEY` in the EAS
 `production` environment (`app.config.js` fails the Android production build without it).
 
 ## Before asking the owner to release

@@ -22,6 +22,10 @@ on:
         description: Envoyer sur TestFlight et la piste interne du Play Store
         type: boolean
         default: true
+      android_build_id:
+        description: ID EAS existant pour réessayer uniquement l’envoi Android (android + submit)
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -60,6 +64,12 @@ jobs:
       matrix:
         platform: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.platform != 'all' && format('["{0}"]', inputs.platform) || '["ios","android"]') }}
     steps:
+      - name: Vérifier les options de reprise
+        if: inputs.android_build_id != '' && (inputs.platform != 'android' || !inputs.submit)
+        run: |
+          echo "::error::Pour réutiliser un build, sélectionnez android et cochez submit."
+          exit 1
+
       - name: Récupérer le code
         uses: actions/checkout@v7
         with:
@@ -84,7 +94,7 @@ jobs:
       - name: Installer EAS
         uses: expo/expo-github-action@9.0.2
         with:
-          eas-version: latest
+          eas-version: 28.4.1
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
 
@@ -97,18 +107,36 @@ jobs:
           mkdir "$source_dir"
           git archive HEAD | tar -xf - -C "$source_dir"
           commit_sha=$(git rev-parse HEAD)
-          printf 'path=%s\ncommit=%s\n' "$source_dir" "$commit_sha" >> "$GITHUB_OUTPUT"
+          printf 'path=%s\n' "$source_dir" >> "$GITHUB_OUTPUT"
+          printf 'EAS_NO_VCS=1\nEAS_PROJECT_ROOT=%s\nPARISGO_SOURCE_COMMIT=%s\n' "$source_dir" "$commit_sha" >> "$GITHUB_ENV"
           printf 'Sources EAS pour %s — `%s`\n' '${{ matrix.platform }}' "$commit_sha" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Installer les dépendances
         working-directory: ${{ steps.eas-source.outputs.path }}
         run: npm ci
 
-      - name: Construire et envoyer
+      - name: Construire pour iOS et envoyer sur TestFlight si demandé
+        if: matrix.platform == 'ios'
         working-directory: ${{ steps.eas-source.outputs.path }}/apps/mobile
         env:
-          EAS_NO_VCS: '1'
-          EAS_PROJECT_ROOT: ${{ steps.eas-source.outputs.path }}
-          PARISGO_SOURCE_COMMIT: ${{ steps.eas-source.outputs.commit }}
           SUBMIT: ${{ (github.event_name == 'push' || inputs.submit) && '--auto-submit' || '' }}
-        run: eas build --platform ${{ matrix.platform }} --profile production --non-interactive --message "Paris GO $PARISGO_SOURCE_COMMIT" $SUBMIT
+        run: eas build --platform ios --profile production --non-interactive --message "Paris GO $PARISGO_SOURCE_COMMIT" $SUBMIT
+
+      - name: Construire ou retrouver le bundle Android
+        if: matrix.platform == 'android'
+        working-directory: ${{ steps.eas-source.outputs.path }}/apps/mobile
+        id: android
+        env:
+          ANDROID_BUILD_ID: ${{ inputs.android_build_id }}
+        run: node ../../scripts/resolve-android-build.mjs
+
+      - name: Envoyer le bundle sur Google Play en brouillon interne
+        if: matrix.platform == 'android' && (github.event_name == 'push' || inputs.submit)
+        working-directory: ${{ steps.eas-source.outputs.path }}/apps/mobile
+        env:
+          BUILD_ID: ${{ steps.android.outputs.id }}
+        run: |
+          if ! eas submit --platform android --profile production --id "$BUILD_ID" --non-interactive --wait; then
+            echo "::error::Le bundle $BUILD_ID est construit. Vérifiez la soumission et le compte de service Google Play dans EAS avant de réessayer avec android_build_id (docs/RELEASE.md)."
+            exit 1
+          fi

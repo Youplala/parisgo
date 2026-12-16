@@ -15,9 +15,13 @@ npm run ios       # development build sur le simulateur (depuis la racine)
 npm run android   # development build sur l'émulateur
 ```
 
-Un *development build* est nécessaire : l'app utilise `react-native-maps`, `expo-camera`,
-`expo-media-library` et `expo-glass-effect`, absents d'Expo Go. Pour un iPhone branché :
-`npx expo run:ios --device`.
+La première fois et après chaque changement de dépendance native, recompiler l’application
+avec les commandes ci-dessus. Pour un iPhone branché, lancer `npx expo run:ios --device`
+depuis `apps/mobile`. Ensuite, `npm start` lance Metro pour le client de développement de
+Paris GO (`expo-dev-client`). Expo Go ne contient pas tous les modules natifs du projet.
+
+Seul le profil EAS `development` active le client de développement. Le profil `production`
+génère un AAB Android et une application iOS pour appareil, tous deux destinés aux stores.
 
 ## Vérifications
 
