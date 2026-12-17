@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 import { deliveryImageUrls } from './image-delivery.mjs';
 import { SOURCE_URL } from './observatoire-source.mjs';
+import { archiveViewIds, selectStationImages } from './photo-pairs.mjs';
 import { assertNoPersonalData, sanitizePublicText } from './privacy-guard.mjs';
 
 const OFFICIAL_FICHE = 'https://observatoire-photo.paris/map#/fiche/';
@@ -140,19 +141,24 @@ function coordinateOf(element) {
 
 // --- normalisation : seuls les champs listés ici sortent de la moulinette -------------------
 
-function toStation(element, coordinate, categoryIds, archiveCatalog) {
+function toStation(element, coordinate, categoryIds, archiveCatalog, archiveViews) {
   const isRecapture1970 = categoryIds.includes(CATEGORY.RECAPTURE_1970);
   const images = deliveryImageUrls(element.images);
-
-  // Sur une reprise, image[0] est l'original 1970 et la dernière la reprise contemporaine.
-  const referenceImage = images[0];
-  const recaptureImage = images.length > 1 ? images[images.length - 1] : undefined;
+  const id = String(element.id);
+  const { referenceImage, recaptureImage, needsReview } = selectStationImages(
+    id, images, isRecapture1970 ? archiveViews : undefined,
+  );
+  if (needsReview) {
+    // Ne jamais recopier dans les journaux les noms de fichiers ni le contenu de la fiche.
+    const label = /^[A-Za-z0-9]{1,24}$/.test(id) ? ` (fiche ${id})` : '';
+    process.stderr.write(`::warning::Ordre des photos à vérifier${label}. Paire conservée.\n`);
+  }
   const archiveMetadata = isRecapture1970
     ? archiveMetadataFromImage(referenceImage, archiveCatalog)
     : undefined;
 
   return {
-    id: String(element.id),
+    id,
     name: firstString(element.name) ?? 'Point de vue parisien',
     coordinate,
     kind: isRecapture1970 ? 'recapture-1970' : 'station-2022',
@@ -372,7 +378,7 @@ async function main() {
   const { data } = await response.json();
   if (!Array.isArray(data)) throw new Error('API amont : charge utile inattendue');
 
-  const stations = [];
+  const stationInputs = [];
   const squares = [];
   const fondsRegistry = [];
   const metadataRegistry = [];
@@ -409,11 +415,16 @@ async function main() {
       categoryIds.includes(CATEGORY.RECAPTURE_1970) ||
       categoryIds.includes(CATEGORY.PHOTOS_2022)
     ) {
-      stations.push(toStation(element, coordinate, categoryIds, archiveCatalog));
+      stationInputs.push({ element, coordinate, categoryIds });
     } else {
       skipped += 1;
     }
   }
+
+  // Les fiches peuvent précéder les carrés qui répertorient leurs archives.
+  const archiveViews = archiveViewIds(squares, fondsRegistry);
+  const stations = stationInputs.map(({ element, coordinate, categoryIds }) =>
+    toStation(element, coordinate, categoryIds, archiveCatalog, archiveViews));
 
   process.stdout.write(`Lecture de la grille officielle\n`);
   const gridIndex = await fetchGridIndex();
@@ -437,18 +448,7 @@ async function main() {
     else orphanRecaptures += 1;
   }
 
-  // Quelques permaliens sont rattachés à deux mailles voisines : sommer les `photoCount`
-  // compterait ces photos deux fois. Le dénominateur public doit être le nombre de vues
-  // distinctes, sinon on sous-estime la couverture.
-  const distinctPhotos = new Set();
-  for (const square of squares) {
-    for (const [index, document, views] of square.refs) {
-      const list = Array.isArray(views) ? views : Array.from({ length: views }, (_, i) => i + 1);
-      for (const view of list) distinctPhotos.add(`${index}/${document}/${view}`);
-    }
-  }
-
-  const archivePhotos = distinctPhotos.size;
+  const archivePhotos = archiveViews.size;
   const squaresOpened = squares.filter((square) => square.recaptureCount > 0).length;
 
   // Deux dénominateurs, deux vérités — et surtout pas le nombre d'éléments de l'API, qui
