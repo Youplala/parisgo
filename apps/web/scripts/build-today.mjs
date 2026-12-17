@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export async function buildTodayPage(site) {
   const game = await readFile(join(site, 'play/index.html'), 'utf8');
-  const title = 'Défi du jour – Parisdle';
+  const title = 'Le défi du jour de Parisdle';
   const description = 'Jouez au défi du jour de Parisdle : cinq photos de Paris en 1970 à placer sur la carte, les mêmes pour tout le monde.';
   // Le défi démarre directement sur cette URL, avec le même document que l’accueil.
   const today = game
