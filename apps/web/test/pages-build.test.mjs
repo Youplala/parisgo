@@ -146,6 +146,11 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
     assert.equal(document.querySelector('meta[property="og:url"]').content, gameUrl + route);
     assert.equal(document.querySelector('meta[name="robots"]').content, 'max-image-preview:large');
     checkPreview(document, 'Parisdle', gameUrl + 'parisdle-partage.jpg?v=diapo');
+    assert.equal(document.querySelector('meta[property="og:title"]').content, document.title);
+    assert.doesNotMatch(document.head.textContent, /[\u2013\u2014]/u, route);
+    for (const meta of document.querySelectorAll('meta[content]')) {
+      assert.doesNotMatch(meta.content, /[\u2013\u2014]/u, route);
+    }
     titles.add(document.title);
     descriptions.add(document.querySelector('meta[name="description"]').content);
     const base = document.querySelector('base')?.getAttribute('href') ?? './';
@@ -164,7 +169,12 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   assert.equal(website['@type'], 'WebSite');
   assert.equal(website.url, gameUrl);
   assert.equal(website.name, 'Parisdle');
+  assert.equal(website.alternateName, new URL(gameUrl).hostname);
   assert.equal(gameSchema['@type'], 'VideoGame');
+  assert.equal(gameSchema.image, lobby.querySelector('meta[property="og:image"]').content);
+  assert.equal(gameSchema.description, lobby.querySelector('meta[name="description"]').content);
+  assert.equal(gameSchema.description, lobby.querySelector('meta[property="og:description"]').content);
+  assert.equal(gameSchema.description, lobby.querySelector('.load-intro').textContent);
   assert.equal(gameSchema.gamePlatform, 'Navigateur web');
   assert.equal(gameSchema.offers.price, 0);
   assert.ok(lobby.querySelector('.load-state a[href="regles/"]'));
