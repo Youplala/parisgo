@@ -62,7 +62,10 @@ request would have to fetch and parse it (Workers free plan: 10 ms CPU per reque
   contemporary photos. Use approved institution logos and seek explicit consent for any new logo.
 - The Observatoire campaign was extended by six months beyond 30 November 2026: never announce an
   end date.
-- iOS and Android are both « bientôt » on the stores.
+- Paris GO is free on the [French App Store](https://apps.apple.com/fr/app/paris-go/id6799068813)
+  for iPhone. Android is not yet publicly available. Keep the official
+  [French badge](https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/fr-fr)
+  and [GitHub mark](https://brand.github.com/foundations/logo) in `assets/`.
 - A friendly independent web version of the Observatoire exists
   (`https://paris-1970-2026.legras.me/`, by Cyrille Legras, still a mockup): link it with a
   button, never print the raw URL.

@@ -10,6 +10,20 @@ import { preparePages } from '../scripts/prepare-pages.mjs';
 
 const gameUrl = 'https://parisdle.eliebrosset.com/';
 
+function checkAppLinks(document) {
+  const appId = '6799068813';
+  const storeUrl = `https://apps.apple.com/fr/app/paris-go/id${appId}`;
+  assert.equal(document.querySelector('meta[name="apple-itunes-app"]')?.content, `app-id=${appId}`);
+  for (const section of ['.hero', '#app']) {
+    const badge = document.querySelector(`${section} a[href="${storeUrl}"] img`);
+    assert.equal(badge?.getAttribute('src'), 'assets/app-store-fr.svg', section);
+    assert.match(badge.alt, /Télécharger Paris GO.*App Store/);
+  }
+  const github = document.querySelector('#app a[href="https://github.com/Youplala/parisgo"]');
+  assert.equal(github.textContent.trim(), 'Star on GitHub');
+  assert.ok(github.querySelector('img[src="assets/github-mark.svg"][alt=""]'));
+}
+
 function checkPreview(document, siteName, imageUrl) {
   const og = (key) => document.querySelector(`meta[property="og:${key}"]`)?.content;
   const twitter = (key) => document.querySelector(`meta[name="twitter:${key}"]`)?.content;
@@ -40,6 +54,7 @@ test('the connected Pages build ships the existing interface without answer file
   assert.equal(await readFile(join(target, 'play/index.html'), 'utf8'), await readFile(join(source, 'play/index.html'), 'utf8'));
   const landing = parseHTML(await readFile(join(target, 'index.html'), 'utf8')).document;
   assert.equal(landing.querySelector('.project-nav a:last-child').href, gameUrl);
+  checkAppLinks(landing);
   checkPreview(landing, 'Paris GO', 'https://youplala.github.io/parisgo/assets/paris-go-partage.jpg');
   const today = await readFile(join(target, 'play/today/index.html'), 'utf8');
   assert.match(today, /<base href="\.\.\/">/);
@@ -77,7 +92,9 @@ test('the Cloudflare builds separate the two sites and keep the game catalog pri
   const missionLink = parseHTML(game).document.querySelector('.mission-invite .go');
   assert.equal(missionLink.href, appUrl + '#refaire');
   assert.equal(missionLink.target, '_blank');
-  assert.equal(parseHTML(home).document.getElementById('refaire').dataset.screen, 'camera');
+  const landing = parseHTML(home).document;
+  assert.equal(landing.getElementById('refaire').dataset.screen, 'camera');
+  checkAppLinks(landing);
   for (const [directory, websiteId, host] of [
     [parisGo, 'aa274a2e-2a5d-40d0-8e9a-3dcb14f08667', 'parisgo.eliebrosset.com'],
     [parisdle, 'c4d928c2-9dbd-48c2-b0f5-a1693c4a99b4', 'parisdle.eliebrosset.com'],

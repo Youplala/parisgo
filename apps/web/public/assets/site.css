@@ -87,9 +87,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   max-width: var(--content); margin: 0 auto; padding: clamp(36px, 7vw, 90px) var(--gutter) clamp(50px, 8vw, 110px);
   display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 70px); align-items: center;
 }
-.hero h1 { font-weight: 800; font-size: clamp(52px, 7.4vw, 104px); line-height: 0.9; letter-spacing: -0.015em; margin-bottom: 20px; }
+.hero h1 { font-weight: 800; font-size: clamp(48px, 7.4vw, 90px); line-height: 0.9; letter-spacing: -0.015em; margin-bottom: 20px; text-wrap: balance; }
 .hero .lead { margin: 0 0 26px; max-width: 34em; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero .actions, .store { align-items: center; gap: 16px; }
+.app-store img { display: block; width: auto; height: 56px; }
+.hero .actions .ghost, .store .ghost { padding: 12px 18px; font-size: 17px; }
 .stats { display: flex; flex-wrap: wrap; gap: 14px 30px; margin: 34px 0 0; }
 .stats div { display: flex; flex-direction: column-reverse; }
 .stats dd { margin: 0; font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -164,7 +167,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .promises { list-style: none; margin: 30px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .promises li { padding: 8px 14px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); font-family: var(--display); font-weight: 600; font-size: 16px; }
 .promises li::before { content: "✓ "; color: var(--lichen); font-weight: 800; }
-.store { margin: 26px 0 0; font-size: 16px; color: var(--ink-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.store { margin: 26px 0 0; font-size: 16px; color: var(--ink-soft); display: flex; flex-wrap: wrap; }
 .store p { margin: 0; flex-basis: 100%; }
 
 .friend {
@@ -220,7 +223,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 900px) {
   .hero, .mission, .game { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 28px; }
-  .slide { order: -1; }
   .slide .compare { border-width: 7px; }
   .slide figcaption { flex-direction: column; gap: 6px; }
   .story { grid-template-columns: minmax(0, 1fr); }
@@ -231,6 +233,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .inline-shot { display: block; width: min(300px, 80%); margin: 20px auto 0; border-radius: 30px; border: 8px solid var(--ink); box-shadow: var(--shadow); aspect-ratio: 390 / 844; object-fit: cover; object-position: top; }
   .footer-grid { grid-template-columns: minmax(0, 1fr); }
   .legend { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 1000px) {
+  .hero .actions, .store { gap: 12px; }
+  .app-store img { height: 44px; }
+  .hero .actions .ghost, .store .ghost { padding: 8px 12px; font-size: 15px; }
+  .store .ghost img { width: 20px; height: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
