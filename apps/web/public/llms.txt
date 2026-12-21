@@ -6,7 +6,7 @@ En 1970, la FNAC et la Ville de Paris lancent le concours « C’était Paris en
 
 In English: Paris GO is a free, open-source app to retake 1970 photographs of Paris from the exact same spot.
 
-- Application conçue pour iPhone et Android, en français
+- [Télécharger Paris GO sur l’App Store en France](https://apps.apple.com/fr/app/paris-go/id6799068813) pour iPhone. La version Android est en préparation.
 - Gratuite, sans compte, sans publicité, sans achat intégré
 - Les photos restent sur le téléphone ; rien n’est envoyé automatiquement
 - Projet amateur d’Élie Brosset, en partenariat avec le CAUE de Paris, qui anime l’Observatoire photo participatif des paysages parisiens
