@@ -165,6 +165,18 @@ test('le site attribue le partenariat à l’application Paris GO et conserve le
   }
 });
 
+test('la page d’accueil renvoie vers l’Observatoire officiel et annonce la prolongation', () => {
+  const landing = read('public/index.html');
+  const mission = /<section\b[^>]*\bid="mission"[^>]*>[\s\S]*?<\/section>/.exec(landing)?.[0] ?? '';
+  const footer = /<footer\b[^>]*>[\s\S]*?<\/footer>/.exec(landing)?.[0] ?? '';
+
+  assert.match(mission, /<a\b[^>]*\bhref="https:\/\/observatoire-photo\.paris\/"[^>]*>Explorer l’Observatoire sur le web/);
+  assert.match(mission.replaceAll('&nbsp;', ' '), /campagne[^<]*prolongée jusqu’au 31 mai 2027/);
+  assert.match(footer, /<a\b[^>]*\bhref="https:\/\/observatoire-photo\.paris\/"[^>]*>Observatoire photo participatif/);
+  assert.match(footer, /Cyrille Legras/);
+  assert.doesNotMatch(landing, /href="https:\/\/paris-1970-2026\.legras\.me\//);
+});
+
 test('Parisdle regroupe les trois logos et les crédits photographiques dans le pied de page', () => {
   const game = read('public/play/index.html');
   const footer = /<footer class="footer">[\s\S]*?<\/footer>/.exec(game)[0];
