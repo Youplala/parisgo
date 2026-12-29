@@ -20,6 +20,9 @@ avec les commandes ci-dessus. Pour un iPhone branché, lancer `npx expo run:ios 
 depuis `apps/mobile`. Ensuite, `npm start` lance Metro pour le client de développement de
 Paris GO (`expo-dev-client`). Expo Go ne contient pas tous les modules natifs du projet.
 
+Sous Windows, `.gitattributes` impose les fins de ligne LF. Le lien `.claude/skills` demande en plus
+le mode développeur et `git clone -c core.symlinks=true` ; sans cela, Git en fait un simple fichier texte.
+
 Seul le profil EAS `development` active le client de développement. Le profil `production`
 génère un AAB Android et une application iOS pour appareil, tous deux destinés aux stores.
 

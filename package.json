@@ -21,7 +21,7 @@
     "build:web": "npm run build --workspace @parisgo/web",
     "data:test": "npm test --workspace @parisgo/data",
     "lint:commit": "node scripts/lint-commit.mjs",
-    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
     "eslint": "^9.0.0",
