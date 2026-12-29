@@ -75,7 +75,7 @@ test('la confidentialité décrit le traitement local et le dépôt tiers manuel
   assert.match(privacy, /transmises directement à l’Observatoire/);
   assert.match(privacy, /OpenStreetMap/);
   assert.match(privacy, /Automattic/);
-  assert.match(privacy, /mailto:eliebrosset@gmail\.com/);
+  assert.match(privacy, /mailto:parisgo@eliebrosset\.com/);
 });
 
 test('la confidentialité décrit le stockage des parties Parisdle', () => {
@@ -92,7 +92,7 @@ test('la confidentialité décrit le stockage des parties Parisdle', () => {
 
 test('propose un canal d’assistance privé', () => {
   const support = read('public/support/index.html');
-  assert.match(support, /mailto:eliebrosset@gmail\.com/);
+  assert.match(support, /mailto:parisgo@eliebrosset\.com/);
   assert.match(support, /Assistance privée/);
 });
 
