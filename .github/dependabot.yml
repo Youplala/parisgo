@@ -29,6 +29,9 @@ updates:
       - dependency-name: "react-native-*"
       - dependency-name: "@react-native-*/*"
       - dependency-name: "typescript"
+      # ESLint 10 : eslint-plugin-react et eslint-plugin-import (eslint-config-expo) s'arrêtent à la 9.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
     groups:
       outillage:
         dependency-type: development
