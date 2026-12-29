@@ -37,9 +37,9 @@ Le contrôle des parcours de signalement, d’import et de partage reste distinc
   la date/GPS de l’import séparés du fichier ré-encodé, la copie Photos en ajout uniquement,
   le partage et le formulaire sans dépôt réel. Relever modèle, OS, build et résultat.
 
-Le propriétaire a retenu **1.0.0 (19)** pour la première publication et reporté le raccordement
-[PostHog #11](https://github.com/Youplala/parisgo/issues/11) après la première publication le
-9 décembre 2026. Le groupe externe `caue` contenait uniquement le build **1.0.0 (17)** et zéro
+Le propriétaire a retenu **1.0.0 (19)** pour la première publication le 9 décembre 2026. Le
+raccordement PostHog ([#11](https://github.com/Youplala/parisgo/issues/11)), d’abord reporté, est
+abandonné depuis le 29 décembre 2026. Le groupe externe `caue` contenait uniquement le build **1.0.0 (17)** et zéro
 testeur le 12 décembre. Le build 19 était marqué comme traité dans TestFlight.
 
 ## Pour une prochaine réponse à Apple

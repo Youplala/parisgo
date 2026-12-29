@@ -257,10 +257,11 @@ ne valident pas les bibliothèques natives ; Expo Go ne remplace pas un developm
 | Accès externe `caue` | Vérifier l’installation et la recette du build distribué sur appareil physique | Build 17 seul dans le groupe, zéro testeur au 12 décembre |
 | App Store public | Décision d’Apple et confirmation des usages tiers encore ouverts | Build 19 resoumis le 9 décembre à 19 h 19 ; « Waiting for Review » confirmé le 12 décembre |
 
-La première soumission iOS préparée utilise **1.0.0 (19)**. Le raccordement
-[PostHog #11](https://github.com/Youplala/parisgo/issues/11) est reporté après la première
-publication par décision du 9 décembre 2026. Pour la version qui l’intégrera, réexaminer la
-politique publique et les déclarations des deux stores avant de soumettre son binaire.
+La première soumission iOS préparée utilise **1.0.0 (19)**. L’app n’intègre aucune mesure
+d’audience : le raccordement PostHog
+([#11](https://github.com/Youplala/parisgo/issues/11)) est abandonné depuis le 29 décembre 2026.
+Si une mesure est ajoutée un jour, réexaminer la politique publique et les déclarations des deux
+stores avant de soumettre son binaire.
 
 Le 9 décembre, App Store Connect affichait une version destinée à la France, trois captures iPhone,
 une publication manuelle et une classification **13+**. Le 12 décembre, les URL publiques de
